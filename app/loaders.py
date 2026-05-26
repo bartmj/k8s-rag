@@ -1,9 +1,11 @@
 from pathlib import Path
 from typing import TypedDict
 
+
 class RawDocument(TypedDict):
     path: str
     text: str
+
 
 # funkcja przyjmuje string (directory) i zwraca listę słowników o strukturze RawDocument
 def load_markdown_files(directory: str) -> list[RawDocument]:
@@ -27,4 +29,4 @@ def load_markdown_files(directory: str) -> list[RawDocument]:
 
     return documents
 
-docs = load_markdown_files("/home/bart/Projects/k8s-rag/data/raw/")
+# docs = load_markdown_files("/home/bart/Projects/k8s-rag/data/raw/")
