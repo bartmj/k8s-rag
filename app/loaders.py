@@ -11,7 +11,7 @@ class RawDocument(TypedDict):
 def load_markdown_files(directory: str) -> list[RawDocument]:
     # tworzy obiekt Path, który reprezentuje ścieżkę systemową
     base_path = Path(directory)
-    print("base",base_path)
+    
     if not base_path.exists():
         raise FileNotFoundError(f"Directory does not exist: {directory}")
     
@@ -28,5 +28,3 @@ def load_markdown_files(directory: str) -> list[RawDocument]:
             })
 
     return documents
-
-# docs = load_markdown_files("/home/bart/Projects/k8s-rag/data/raw/")

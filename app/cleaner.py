@@ -5,6 +5,7 @@ import re
 def remove_front_matter(text: str) -> str:
     return re.sub(pattern=r"^---\n.*?\n---\n", repl="", string=text, flags=re.DOTALL)
 
+
 # usuwa shortcodes Hugo - frameworku do markdown
 def remove_hugo_shortcodes(text: str) -> str:
     # usuwa {{< >}}
@@ -24,4 +25,6 @@ def normalize_whitespace(text: str) -> str:
 
 def clean_markdown(text: str) -> str:
     text = remove_front_matter(text)
+    text = remove_hugo_shortcodes(text)
+    text = normalize_whitespace(text)
     return text
