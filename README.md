@@ -7,10 +7,20 @@ docker run -it --rm k8s-rag bash
 docker compose up -d --build
 ### przebudowa bez cache
 docker compose build --no-cache app
-#### deveopment
+### deveopment
 docker compose run --rm app bash
-#### konretny skrypt
+### konretny skrypt
 docker compose run --rm app python app/ingest.py
+### uruchamia bazę wektorową
+docker compose up -d qdrant
 
-## Python
-python ./app/chunker.py
+## eksperymenty
+### środowisko wirtualne
+conda create -n k8s-rag python=3.11
+conda activate k8s-rag
+pip install -r requirements.txt
+### odpala eksperyment
+python -m experiments.benchmark_hnsw
+
+https://qdrant.tech/course/essentials/day-2/pitstop-project/#step-3-upload-and-time
+
