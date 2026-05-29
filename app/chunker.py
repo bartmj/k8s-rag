@@ -41,3 +41,5 @@ def chunk_markdown(text: str, source_path: str) -> list[dict]:
                     **doc.metadata,
                 }
             })
+
+    return chunks
