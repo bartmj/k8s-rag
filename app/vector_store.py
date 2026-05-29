@@ -1,27 +1,39 @@
-from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams, PointStruct
 from uuid import uuid4
-from app.config import QDRANT_API_KEY, QDRANT_URL, QDRANT_COLLECTION
 
-# klasa służąca do zarządzania kolekcją Qdrant
+from qdrant_client import QdrantClient
+from qdrant_client.models import Distance, PointStruct, VectorParams
+from tqdm import tqdm
+
+from app.config import QDRANT_API_KEY, QDRANT_COLLECTION, QDRANT_URL
+
+
+# zarządza kolekcją Qdrant
 class VectorStore:
-    def __init__(self, host: str = "qdrant", port: int = 6333, collection: str = "k8s_docs"):
+    def __init__(self):
         self.client = QdrantClient(
             url=QDRANT_URL,
             api_key=QDRANT_API_KEY,
+            timeout=60.0,
         )
         self.collection = QDRANT_COLLECTION
-    # funkcja tworząca na nowo kolekcję
-    def recreate_collection(self, vector_size: int):
+
+    # tworzy kolekcję od nowa
+    def recreate_collection(self, vector_size: int) -> None:
         self.client.recreate_collection(
-        collection_name=self.collection,
-        vectors_config=VectorParams(
-            size=vector_size,
-            distance=Distance.COSINE
-        ),
-    )
-    # zapisuje chunki dokumentów i ich embeddingi do kolekcji Qdrant
-    def upsert_chunks(self, chunks: list[dict], vectors: list[list[float]]):
+            collection_name=self.collection,
+            vectors_config=VectorParams(
+                size=vector_size,
+                distance=Distance.COSINE,
+            ),
+        )
+
+    # zapisuje chunki i embeddingi do kolekcji
+    def upsert_chunks(
+        self,
+        chunks: list[dict],
+        vectors: list[list[float]],
+        batch_size: int = 100,
+    ) -> None:
         points = []
 
         for chunk, vector in zip(chunks, vectors):
@@ -35,12 +47,14 @@ class VectorStore:
                     },
                 )
             )
-    
-        self.client.upsert(
-            collection_name=self.collection,
-            points=points,
-        )
-            
-        
-            
-        
+
+        for i in tqdm(
+            range(0, len(points), batch_size),
+            desc="uploading batches",
+        ):
+            batch = points[i:i + batch_size]
+
+            self.client.upsert(
+                collection_name=self.collection,
+                points=batch,
+            )

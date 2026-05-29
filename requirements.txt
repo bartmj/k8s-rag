@@ -2,3 +2,4 @@ langchain-text-splitters
 sentence-transformers
 qdrant-client
 dotenv
+tqdm
