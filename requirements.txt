@@ -3,3 +3,4 @@ sentence-transformers
 qdrant-client
 dotenv
 tqdm
+numpy
