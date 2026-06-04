@@ -4,3 +4,4 @@ qdrant-client
 dotenv
 tqdm
 numpy
+datasets

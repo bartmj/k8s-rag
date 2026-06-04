@@ -7,5 +7,10 @@ HNSW_CONFIGS = [
 ]
 
 COLLECTIONS = {
-    "baseline": "k8s_docs_baseline_v0",
+    "k8s": "k8s_docs_baseline_v0",
+    "dbpedia": "dbpedia_baseline_v0",
 }
+
+# COLLECTIONS = {
+#     "baseline": "k8s_docs_baseline_v0",
+# }

@@ -10,8 +10,12 @@ from app.cleaner import clean_markdown
 from app.chunker import chunk_markdown
 from experiments.configs import HNSW_CONFIGS, COLLECTIONS
 import numpy as np
+from datasets import load_dataset
 
-def prepare_dataset():
+
+# przygotowuje dane z katalogu RAW_DOCS_DIR, ładując pliki markdown, 
+# czyszcząc je i dzieląc na chunki zgodnie z logiką w app.chunker
+def prepare_k8_dataset():
     docs = load_markdown_files(RAW_DOCS_DIR)
 
     all_chunks = []
@@ -29,183 +33,268 @@ def prepare_dataset():
     return all_chunks
 
 
-def get_encoder() -> SentenceTransformer:
-    return SentenceTransformer("all-MiniLM-L6-v2")
+# pobiera fragment datasetu DBpedia z Hugging Face
+# i zamienia go na format zgodny z chunkami używanymi w projekcie
+def prepare_dbpedia_dataset(limit: int = 10_000) -> list[dict]:
 
-
-def create_collections(store: VectorStore) -> None:
-
-    for config in HNSW_CONFIGS:
-        collection_name = f"{COLLECTIONS['baseline']}_{config['name']}"
-        if store.client.collection_exists(collection_name=collection_name):
-            store.client.delete_collection(collection_name=collection_name)
-
-        store.client.create_collection(
-            collection_name=collection_name,
-            vectors_config=models.VectorParams(size=384, distance=models.Distance.COSINE),
-            hnsw_config=models.HnswConfigDiff(
-                m=config["m"],
-                ef_construct=config["ef_construct"],
-                full_scan_threshold=10,  # force HNSW instead of full scan
-            ),
-            optimizers_config=models.OptimizersConfigDiff(
-                indexing_threshold=10
-            ),  # Force indexing even on small sets for demo
-        )
-        print(f"Created collection: {collection_name}")
-
-
-def get_collection_names(store: VectorStore) -> list[str]:
-    names = []
-
-    for c in store.client.get_collections().collections:
-        names.append(c.name)
-
-    return names
-
-
-# funkcja generuje embeddingi dla tekstów, tworzy punkty Qdrant z metadanymi, 
-# uploaduje je do kolekcji i mierzy czas całego uploadu dla różnych konfiguracji HNSW
-def upload_with_timing(
-    store: VectorStore,
-    encoder: SentenceTransformer,
-    collection_name: str,
-    data: list[dict],
-    config_name: str,
-) -> float:
-    embeddings = encoder.encode([item["text"] for item in data], show_progress_bar=True).tolist()
- 
-    points = []
-    for i, item in enumerate(data):
-        embedding = embeddings[i]
-
-        points.append(
-            models.PointStruct(
-                id=i,
-                vector=embedding,
-                payload={
-                    **item,
-                    "length": len(item["text"]),
-                    "word_count": len(item["text"].split()),
-                    "has_keywords": any(
-                        keyword in item["text"].lower() for keyword in ["pod", "deployment"]
-                    ),
-                },
-            )
-        )
-
-    # Warmup
-    store.client.query_points(collection_name=collection_name, query=points[0].vector, limit=1)
-
-    # zapisuje punkty do Qdrant i mierzy czas całego uploadu dla danej konfiguracji HNSW
-    start_time = time.time()
-    store.client.upload_points(collection_name=collection_name, points=points)
-    upload_time = time.time() - start_time
-
-    print(f"{config_name}: Uploaded {len(points)} points to {collection_name} in {upload_time:.2f} seconds")
-    return upload_time
-
-def wait_for_indexing(collection_name: str, timeout: int = 60, poll_interval: int = 1, store: VectorStore = None) -> None:
-    print(f"Waiting for collection '{collection_name}' to be indexed...")
-    start_time = time.time()
-
-    while time.time() - start_time < timeout:
-        info = store.client.get_collection(collection_name=collection_name)
-
-        if info.indexed_vectors_count > 0 and info.status == models.CollectionStatus.GREEN:
-            print(f"Success! Collection '{collection_name}' is indexed and ready.")
-            print(f" - Status: {info.status.value}")
-            print(f" - Indexed vectors: {info.indexed_vectors_count}")
-            return
-
-        print(f" - Status: {info.status.value}, Indexed vectors: {info.indexed_vectors_count}. Waiting...")
-        time.sleep(poll_interval)
-
-    info = store.client.get_collection(collection_name=collection_name)
-    raise Exception(
-        f"Timeout reached after {timeout} seconds. Collection '{collection_name}' is not ready. "
-        f"Final status: {info.status.value}, Indexed vectors: {info.indexed_vectors_count}"
+    # pobiera pierwsze 'limit' rekordów ze splitu train
+    ds = load_dataset(
+        "Qdrant/dbpedia-entities-openai3-text-embedding-3-large-1536-100K",
+        split=f"train[:{limit}]",
     )
 
-def benchmark_search(collection_name, query_embedding, ef_values=[64, 128, 256],  store: VectorStore = None):
-    # Warmup
-    store.client.query_points(collection_name=collection_name, query=query_embedding, limit=1)
+    # tworzy listę słowników w formacie zgodnym z resztą pipeline'u
+    return [
+        {
+            # główna treść dokumentu, z której później powstanie embedding
+            "text": row["text"],
 
-    # hnsw_ef: higher = better recall, but slower. Tune per your latency goal.
-    results = {}
-    for hnsw_ef in ef_values:
-        times = []
+            # informacja o źródle danych
+            "source": "dbpedia",
 
-        # Run multiple queries for more reliable timing
-        for _ in range(25):
-            start_time = time.time()
+            # tytuł encji z DBpedii
+            # jeśli pole nie istnieje, zwróć pusty string
+            "title": row.get("title", ""),
 
-            _ = store.client.query_points(
-                collection_name=collection_name,
-                query=query_embedding,
-                limit=10,
-                search_params=models.SearchParams(hnsw_ef=hnsw_ef),
-                with_payload=False,
-            )
-
-            times.append((time.time() - start_time) * 1000)
-
-        results[hnsw_ef] = {
-            "avg_time": np.mean(times),
-            "min_time": np.min(times),
-            "max_time": np.max(times),
+            # sztuczna ścieżka podobna do tej używanej w dokumentacji Kubernetes
+            # ułatwia identyfikację rekordów podczas debugowania
+            "path": f"dbpedia/{i}",
         }
 
-    return results
+        # enumerate dodaje numer rekordu:
+        # i = 0, 1, 2, ...
+        # row = pojedynczy rekord datasetu
+        for i, row in enumerate(ds)
+
+        # pomiń rekordy bez pola text lub z pustym textem
+        if row.get("text")
+    ]
 
 
+class HNSWBenchmark:
+    def __init__(self, store, encoder, configs, collections):
+        self.store = store
+        self.client = store.client
+        self.encoder = encoder
+        self.configs = configs
+        self.collections = collections
+
+    def get_collection_name(self, dataset_name: str, config_name: str) -> str:
+        return f"{self.collections[dataset_name]}_{config_name}"
+
+    def create_collections(self, dataset_name: str) -> None:
+        for config in HNSW_CONFIGS:
+            collection_name = self.get_collection_name(dataset_name, config["name"])
+
+            if self.client.collection_exists(collection_name=collection_name):
+                self.client.delete_collection(collection_name=collection_name)
+
+            self.client.create_collection(
+                collection_name=collection_name,
+                vectors_config=models.VectorParams(
+                    size=384,
+                    distance=models.Distance.COSINE,
+                ),
+                hnsw_config=models.HnswConfigDiff(
+                    m=config["m"],
+                    ef_construct=config["ef_construct"],
+                    full_scan_threshold=10,
+                ),
+                optimizers_config=models.OptimizersConfigDiff(
+                    indexing_threshold=10,
+                ),
+            )
+
+            print(f"Created collection: {collection_name}")
+
+    def get_collection_names(self) -> list[str]:
+        names = []
+
+        for collection in self.client.get_collections().collections:
+            names.append(collection.name)
+
+        return names
+
+    # funkcja generuje embeddingi dla tekstów, tworzy punkty Qdrant z metadanymi, 
+    # uploaduje je do kolekcji i mierzy czas całego uploadu dla różnych konfiguracji HNSW
+    def upload_with_timing(
+        self,
+        collection_name: str,
+        data: list[dict],
+        config_name: str,
+    ) -> float:
+        embeddings = self.encoder.encode([item["text"] for item in data], show_progress_bar=True).tolist()
+    
+        points = []
+        for i, item in enumerate(data):
+            embedding = embeddings[i]
+
+            points.append(
+                models.PointStruct(
+                    id=i,
+                    vector=embedding,
+                    payload={
+                        **item,
+                        "length": len(item["text"]),
+                        "word_count": len(item["text"].split()),
+                        "has_keywords": any(
+                            keyword in item["text"].lower() for keyword in ["pod", "deployment"]
+                        ),
+                    },
+                )
+            )
+
+        # Warmup
+        # store.client.query_points(collection_name=collection_name, query=points[0].vector, limit=1)
+
+        # zapisuje punkty do Qdrant i mierzy czas całego uploadu dla danej konfiguracji HNSW
+        start_time = time.time()
+        self.client.upload_points(collection_name=collection_name, points=points)
+        upload_time = time.time() - start_time
+
+        print(f"{config_name}: Uploaded {len(points)} points to {collection_name} in {upload_time:.2f} seconds")
+        return upload_time
+
+    # czeka na zakończenie indeksowania kolekcji po uploadzie, 
+    # sprawdzając status i liczbę zindeksowanych wektorów co sekundę
+    def wait_for_indexing(self, collection_name: str, timeout: int = 60, poll_interval: int = 1) -> None:
+        print(f"Waiting for collection '{collection_name}' to be indexed...")
+        start_time = time.time()
+
+        while time.time() - start_time < timeout:
+            info = self.client.get_collection(collection_name=collection_name)
+
+            if info.indexed_vectors_count > 0 and info.status == models.CollectionStatus.GREEN:
+                print(f"Success! Collection '{collection_name}' is indexed and ready.")
+                print(f" - Status: {info.status.value}")
+                print(f" - Indexed vectors: {info.indexed_vectors_count}")
+                return
+
+            print(f" - Status: {info.status.value}, Indexed vectors: {info.indexed_vectors_count}. Waiting...")
+            time.sleep(poll_interval)
+
+        info = self.client.get_collection(collection_name=collection_name)
+
+        # jeżeli czas oczekiwania został przekroczony, a kolekcja nadal nie jest gotowa, 
+        # wyrzuca wyjątek z informacją o statusie i liczbie zindeksowanych wektorów
+        raise Exception(
+            f"Timeout reached after {timeout} seconds. Collection '{collection_name}' is not ready. "
+            f"Final status: {info.status.value}, Indexed vectors: {info.indexed_vectors_count}"
+        )
+
+
+    def benchmark_search(self, collection_name, query_embedding, ef_values=[64, 128, 256]):
+        # Warmup
+        self.client.query_points(collection_name=collection_name, query=query_embedding, limit=1)
+
+        # hnsw_ef: higher = better recall, but slower. Tune per your latency goal.
+        results = {}
+        for hnsw_ef in ef_values:
+            times = []
+
+            # wysyła 25 zapytań do kolekcji z tym samym embeddingiem, 
+            # mierząc czas odpowiedzi dla każdego zapytania
+            for _ in range(25):
+                start_time = time.time()
+
+                _ = self.client.query_points(
+                    collection_name=collection_name,
+                    query=query_embedding,
+                    limit=10,
+                    search_params=models.SearchParams(hnsw_ef=hnsw_ef),
+                    with_payload=False,
+                )
+
+                times.append((time.time() - start_time) * 1000)
+
+            results[hnsw_ef] = {
+                "avg_time": np.mean(times),
+                "min_time": np.min(times),
+                "max_time": np.max(times),
+            }
+
+        return results
+
+
+    def show_search_results(
+        self,
+        collection_name: str,
+        query_text: str,
+        limit: int = 3,
+    ) -> None:
+
+        query_embedding = self.encoder.encode(query_text).tolist()
+
+        response = self.client.query_points(
+            collection_name=collection_name,
+            query=query_embedding,
+            limit=limit,
+        )
+
+        print(f"\nQuery: {query_text}")
+        print(f"Found {len(response.points)} results\n")
+
+        for i, point in enumerate(response.points, start=1):
+            title = point.payload.get("title", "N/A")
+            score = point.score
+            text = point.payload.get("text", "")
+
+            print(f"{i}. {title}")
+            print(f"   Score: {score:.4f}")
+            print(f"   Text: {text[:500]}")
+            print()
+            
 
 def run():
     store = VectorStore()
-    encoder = get_encoder()
-    dataset = prepare_dataset()
+    encoder = SentenceTransformer("all-MiniLM-L6-v2")
 
-    create_collections(store)
+    benchmark = HNSWBenchmark(
+        store=store,
+        encoder=encoder,
+        configs=HNSW_CONFIGS,
+        collections=COLLECTIONS,
+    )
 
-    # Upload to each collection
-    upload_times = {}
+    benchmark.show_search_results(
+        collection_name=benchmark.get_collection_name("dbpedia", "balanced"),
+        query_text="What is artificial intelligence?",
+    )
 
-    for config in HNSW_CONFIGS:
-        collection_name = f"{COLLECTIONS['baseline']}_{config['name']}"
+    # dbpedia_dataset = prepare_dbpedia_dataset()
 
-        upload_times[config["name"]] = upload_with_timing(
-            store,
-            encoder,
-            collection_name,
-            dataset,
-            config["name"],
-        )
+    # benchmark.create_collections("dbpedia")
 
-    for config in HNSW_CONFIGS:
-        if config["m"] > 0:  # m=0 has no HNSW to wait for
-            collection_name = f"my_domain_{config['name']}"
-            wait_for_indexing(collection_name)
+    # upload_times = {}
 
-    test_query = "your test query"
-    query_embedding = encoder.encode(test_query).tolist()
+    # for config in HNSW_CONFIGS:
+    #     collection_name = benchmark.get_collection_name("dbpedia", config["name"])
 
-    performance_results = {}
-    for config in HNSW_CONFIGS:
-        if config["m"] > 0:  # Skip m=0 collections for search
-            collection_name = f"my_domain_{config['name']}"
-            performance_results[config["name"]] = benchmark_search(
-                collection_name, query_embedding
-            )
+    #     upload_times[config["name"]] = benchmark.upload_with_timing(
+    #         collection_name,
+    #         dbpedia_dataset,
+    #         config["name"],
+    #     )
 
-    print("\n1) Upload Performance:")
-    for config_name, time_taken in upload_times.items():
-        print(f"   {config_name}: {time_taken:.2f}s")
+    # for config in HNSW_CONFIGS:
+    #     if config["m"] > 0:
+    #         collection_name = benchmark.get_collection_name("dbpedia", config["name"])
+    #         benchmark.wait_for_indexing(collection_name, timeout=180)
+
+    # test_query = "What is artificial intelligence?"
+    # query_embedding = encoder.encode(test_query).tolist()
+
+    # performance_results = {}
+
+    # for config in HNSW_CONFIGS:
+    #     if config["m"] > 0:
+    #         collection_name = benchmark.get_collection_name("dbpedia", config["name"])
+
+    #         performance_results[config["name"]] = benchmark.benchmark_search(
+    #             collection_name,
+    #             query_embedding,
+    #         )
     
-
-    
-
-
-
 
 if __name__ == "__main__":
     run()
