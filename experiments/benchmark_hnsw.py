@@ -343,6 +343,37 @@ class HNSWBenchmark:
             "with_index": time_with_index,
             "speedup": speedup,
         }
+
+    
+def save_summary(
+    self,
+    path: str,
+    upload_times: dict,
+    indexing_times: dict,
+    performance_results: dict,
+    filtering_results: dict,
+) -> None:
+    with open(path, "w", encoding="utf-8") as file:
+        file.write("PERFORMANCE OPTIMIZATION RESULTS\n")
+        file.write("=" * 60 + "\n\n")
+
+        file.write("1) Upload Performance:\n")
+        for config_name, time_taken in upload_times.items():
+            file.write(f"   {config_name}: {time_taken:.2f}s\n")
+
+        file.write("\n2) Indexing Performance:\n")
+        for config_name, time_taken in indexing_times.items():
+            file.write(f"   {config_name}: {time_taken:.2f}s\n")
+
+        file.write("\n3) Search Performance (hnsw_ef=128):\n")
+        for config_name, results in performance_results.items():
+            if 128 in results:
+                file.write(f"   {config_name}: {results[128]['avg_time']:.2f}ms\n")
+
+        file.write("\n4) Filtering Impact:\n")
+        file.write(f"   Without index: {filtering_results['without_index']:.2f}ms\n")
+        file.write(f"   With index: {filtering_results['with_index']:.2f}ms\n")
+        file.write(f"   Speedup: {filtering_results['speedup']:.1f}x\n")
             
 
 def run():
@@ -422,6 +453,14 @@ def run():
     print(f"   Without index: {filtering_results['without_index']:.2f}ms")
     print(f"   With index: {filtering_results['with_index']:.2f}ms")
     print(f"   Speedup: {filtering_results['speedup']:.1f}x")
+
+    benchmark.save_summary(
+        path="experiments/results/hnsw_benchmark_summary.txt",
+        upload_times=upload_times,
+        indexing_times=indexing_times,
+        performance_results=performance_results,
+        filtering_results=filtering_results,
+    )
     
 
 if __name__ == "__main__":
