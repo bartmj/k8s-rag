@@ -1,4 +1,5 @@
 import time
+from xmlrpc import client
 
 from qdrant_client import models
 from sentence_transformers import SentenceTransformer
@@ -157,20 +158,34 @@ class HNSWBenchmark:
 
     # czeka na zakończenie indeksowania kolekcji po uploadzie, 
     # sprawdzając status i liczbę zindeksowanych wektorów co sekundę
-    def wait_for_indexing(self, collection_name: str, timeout: int = 60, poll_interval: int = 1) -> None:
+    def wait_for_indexing(
+        self,
+        collection_name: str,
+        timeout: int = 60,
+        poll_interval: int = 1,
+    ) -> float:
         print(f"Waiting for collection '{collection_name}' to be indexed...")
+
         start_time = time.time()
 
         while time.time() - start_time < timeout:
-            info = self.client.get_collection(collection_name=collection_name)
+            info = self.client.get_collection(
+                collection_name=collection_name
+            )
 
-            if info.indexed_vectors_count > 0 and info.status == models.CollectionStatus.GREEN:
-                print(f"Success! Collection '{collection_name}' is indexed and ready.")
-                print(f" - Status: {info.status.value}")
-                print(f" - Indexed vectors: {info.indexed_vectors_count}")
-                return
+            if (
+                info.indexed_vectors_count > 0
+                and info.status == models.CollectionStatus.GREEN
+            ):
+                indexing_time = time.time() - start_time
 
-            print(f" - Status: {info.status.value}, Indexed vectors: {info.indexed_vectors_count}. Waiting...")
+                print(
+                    f"Collection indexed in "
+                    f"{indexing_time:.2f}s"
+                )
+
+                return indexing_time
+
             time.sleep(poll_interval)
 
         info = self.client.get_collection(collection_name=collection_name)
@@ -243,6 +258,96 @@ class HNSWBenchmark:
             print(f"   Score: {score:.4f}")
             print(f"   Text: {text[:500]}")
             print()
+
+    
+    def test_filtering_performance(self, collection_name):
+        query_embedding = self.encoder.encode("test query").tolist()
+        
+        # Test filter without index
+        filter_condition = models.Filter(
+            must=[models.FieldCondition(key="length", range=models.Range(gte=10, lte=1000))]
+        )
+
+        # Demo only: unindexed_filtering_retrieve=True forces a scan; turn it off right after measuring.
+        self.client.update_collection(
+            collection_name=collection_name,
+            strict_mode_config=models.StrictModeConfig(unindexed_filtering_retrieve=True),
+        )
+
+        # Warmup
+        self.client.query_points(
+            collection_name=collection_name,
+            query=query_embedding,
+            limit=1
+        )
+
+        # Timing without payload index
+        times = []
+
+        for _ in range(25):
+            start_time = time.time()
+
+            _ = self.client.query_points(
+                collection_name=collection_name,
+                query=query_embedding,
+                query_filter=filter_condition,
+                limit=10,
+                with_payload=False,
+            )
+
+            times.append((time.time() - start_time) * 1000)
+
+        time_without_index = np.mean(times)
+
+        # tworzy indeks na polu "length"
+        self.client.create_payload_index(
+            collection_name=collection_name,
+            field_name="length",
+            field_schema=models.PayloadSchemaType.INTEGER,
+            wait=True,
+        )
+
+        # HNSW was already built; adding the payload index doesn’t rebuild it.
+        # Bump ef_construct (+1) once to trigger a safe rebuild.
+        base_ef = self.client.get_collection(
+            collection_name=collection_name
+        ).config.hnsw_config.ef_construct
+        new_ef_construct = base_ef + 1 
+
+        self.client.update_collection(
+            collection_name=collection_name,
+            hnsw_config=models.HnswConfigDiff(ef_construct=new_ef_construct),
+            strict_mode_config=models.StrictModeConfig(
+                unindexed_filtering_retrieve=False
+            ),  # Turn off scanning and use payload index instead.
+        )
+
+        self.wait_for_indexing(collection_name)
+
+        # Warmup
+        self.client.query_points(collection_name=collection_name, query=query_embedding, limit=1)
+
+        # Timing with index
+        times = []
+        for _ in range(25):
+            start_time = time.time()
+            _ = self.client.query_points(
+                collection_name=collection_name,
+                query=query_embedding,
+                query_filter=filter_condition,
+                limit=10,
+                with_payload=False,
+            )
+            times.append((time.time() - start_time) * 1000)
+        time_with_index = np.mean(times)
+
+        speedup = time_without_index / time_with_index
+
+        return {
+            "without_index": time_without_index,
+            "with_index": time_with_index,
+            "speedup": speedup,
+        }
             
 
 def run():
@@ -258,42 +363,70 @@ def run():
 
     benchmark.show_search_results(
         collection_name=benchmark.get_collection_name("dbpedia", "balanced"),
-        query_text="What is artificial intelligence?",
+        query_text="Which pianist played Mozart pieces really well?",
     )
 
-    # dbpedia_dataset = prepare_dbpedia_dataset()
 
-    # benchmark.create_collections("dbpedia")
+    dbpedia_dataset = prepare_dbpedia_dataset()
 
-    # upload_times = {}
+    benchmark.create_collections("dbpedia")
 
-    # for config in HNSW_CONFIGS:
-    #     collection_name = benchmark.get_collection_name("dbpedia", config["name"])
+    upload_times = {}
 
-    #     upload_times[config["name"]] = benchmark.upload_with_timing(
-    #         collection_name,
-    #         dbpedia_dataset,
-    #         config["name"],
-    #     )
+    for config in HNSW_CONFIGS:
+        collection_name = benchmark.get_collection_name("dbpedia", config["name"])
 
-    # for config in HNSW_CONFIGS:
-    #     if config["m"] > 0:
-    #         collection_name = benchmark.get_collection_name("dbpedia", config["name"])
-    #         benchmark.wait_for_indexing(collection_name, timeout=180)
+        upload_times[config["name"]] = benchmark.upload_with_timing(
+            collection_name,
+            dbpedia_dataset,
+            config["name"],
+        )
 
-    # test_query = "What is artificial intelligence?"
-    # query_embedding = encoder.encode(test_query).tolist()
+    for config in HNSW_CONFIGS:
+        if config["m"] > 0:
+            collection_name = benchmark.get_collection_name("dbpedia", config["name"])
+            benchmark.wait_for_indexing(collection_name, timeout=180)
 
-    # performance_results = {}
+    test_query = "What is artificial intelligence?"
+    query_embedding = encoder.encode(test_query).tolist()
 
-    # for config in HNSW_CONFIGS:
-    #     if config["m"] > 0:
-    #         collection_name = benchmark.get_collection_name("dbpedia", config["name"])
+    performance_results = {}
 
-    #         performance_results[config["name"]] = benchmark.benchmark_search(
-    #             collection_name,
-    #             query_embedding,
-    #         )
+    for config in HNSW_CONFIGS:
+        if config["m"] > 0:
+            collection_name = benchmark.get_collection_name("dbpedia", config["name"])
+
+            performance_results[config["name"]] = benchmark.benchmark_search(
+                collection_name,
+                query_embedding,
+            )
+
+    filtering_collection_name = benchmark.get_collection_name(
+        "dbpedia",
+        "balanced",
+    )
+
+    filtering_results = benchmark.test_filtering_performance(
+        filtering_collection_name
+    )
+
+    print("=" * 60)
+    print("PERFORMANCE OPTIMIZATION RESULTS")
+    print("=" * 60)
+
+    print("\n1) Upload Performance:")
+    for config_name, time_taken in upload_times.items():
+        print(f"   {config_name}: {time_taken:.2f}s")
+
+    print("\n2) Search Performance (hnsw_ef=128):")
+    for config_name, results in performance_results.items():
+        if 128 in results:
+            print(f"   {config_name}: {results[128]['avg_time']:.2f}ms")
+
+    print("\n3) Filtering Impact:")
+    print(f"   Without index: {filtering_results['without_index']:.2f}ms")
+    print(f"   With index: {filtering_results['with_index']:.2f}ms")
+    print(f"   Speedup: {filtering_results['speedup']:.1f}x")
     
 
 if __name__ == "__main__":
