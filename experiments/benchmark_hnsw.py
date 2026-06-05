@@ -178,12 +178,7 @@ class HNSWBenchmark:
                 and info.status == models.CollectionStatus.GREEN
             ):
                 indexing_time = time.time() - start_time
-
-                print(
-                    f"Collection indexed in "
-                    f"{indexing_time:.2f}s"
-                )
-
+                print(f"Collection indexed in {indexing_time:.2f}s")
                 return indexing_time
 
             time.sleep(poll_interval)
@@ -361,12 +356,6 @@ def run():
         collections=COLLECTIONS,
     )
 
-    benchmark.show_search_results(
-        collection_name=benchmark.get_collection_name("dbpedia", "balanced"),
-        query_text="Which pianist played Mozart pieces really well?",
-    )
-
-
     dbpedia_dataset = prepare_dbpedia_dataset()
 
     benchmark.create_collections("dbpedia")
@@ -382,10 +371,12 @@ def run():
             config["name"],
         )
 
+    indexing_times = {}
+
     for config in HNSW_CONFIGS:
         if config["m"] > 0:
             collection_name = benchmark.get_collection_name("dbpedia", config["name"])
-            benchmark.wait_for_indexing(collection_name, timeout=180)
+            indexing_times[config["name"]] = benchmark.wait_for_indexing(collection_name, timeout=180)
 
     test_query = "What is artificial intelligence?"
     query_embedding = encoder.encode(test_query).tolist()
@@ -418,12 +409,16 @@ def run():
     for config_name, time_taken in upload_times.items():
         print(f"   {config_name}: {time_taken:.2f}s")
 
-    print("\n2) Search Performance (hnsw_ef=128):")
+    print("\n2) Indexing Performance:")
+    for config_name, time_taken in indexing_times.items():
+        print(f"   {config_name}: {time_taken:.2f}s")
+
+    print("\n3) Search Performance (hnsw_ef=128):")
     for config_name, results in performance_results.items():
         if 128 in results:
             print(f"   {config_name}: {results[128]['avg_time']:.2f}ms")
 
-    print("\n3) Filtering Impact:")
+    print("\n4) Filtering Impact:")
     print(f"   Without index: {filtering_results['without_index']:.2f}ms")
     print(f"   With index: {filtering_results['with_index']:.2f}ms")
     print(f"   Speedup: {filtering_results['speedup']:.1f}x")
