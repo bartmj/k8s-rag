@@ -36,7 +36,7 @@ def prepare_k8_dataset():
 
 # pobiera fragment datasetu DBpedia z Hugging Face
 # i zamienia go na format zgodny z chunkami używanymi w projekcie
-def prepare_dbpedia_dataset(limit: int = 10_000) -> list[dict]:
+def prepare_dbpedia_dataset(limit: int = 100_000) -> list[dict]:
 
     # pobiera pierwsze 'limit' rekordów ze splitu train
     ds = load_dataset(
@@ -345,35 +345,51 @@ class HNSWBenchmark:
         }
 
     
-def save_summary(
-    self,
-    path: str,
-    upload_times: dict,
-    indexing_times: dict,
-    performance_results: dict,
-    filtering_results: dict,
-) -> None:
-    with open(path, "w", encoding="utf-8") as file:
-        file.write("PERFORMANCE OPTIMIZATION RESULTS\n")
-        file.write("=" * 60 + "\n\n")
+    def save_summary(
+        self,
+        path: str,
+        dataset_name: str,
+        point_count: int,
+        upload_times: dict,
+        indexing_times: dict,
+        performance_results: dict,
+        filtering_results: dict,
+    ) -> None:
+        with open(path, "w", encoding="utf-8") as file:
+            file.write(f"Dataset: {dataset_name}\n")
+            file.write(f"Points: {point_count}\n\n")
 
-        file.write("1) Upload Performance:\n")
-        for config_name, time_taken in upload_times.items():
-            file.write(f"   {config_name}: {time_taken:.2f}s\n")
+            file.write("Collections:\n")
 
-        file.write("\n2) Indexing Performance:\n")
-        for config_name, time_taken in indexing_times.items():
-            file.write(f"   {config_name}: {time_taken:.2f}s\n")
+            for config in self.configs:
+                collection_name = self.get_collection_name(
+                    dataset_name,
+                    config["name"],
+                )
 
-        file.write("\n3) Search Performance (hnsw_ef=128):\n")
-        for config_name, results in performance_results.items():
-            if 128 in results:
-                file.write(f"   {config_name}: {results[128]['avg_time']:.2f}ms\n")
+                file.write(f"- {collection_name}\n")
 
-        file.write("\n4) Filtering Impact:\n")
-        file.write(f"   Without index: {filtering_results['without_index']:.2f}ms\n")
-        file.write(f"   With index: {filtering_results['with_index']:.2f}ms\n")
-        file.write(f"   Speedup: {filtering_results['speedup']:.1f}x\n")
+            file.write("\n")
+            file.write("PERFORMANCE OPTIMIZATION RESULTS\n")
+            file.write("=" * 60 + "\n\n")
+
+            file.write("1) Upload Performance:\n")
+            for config_name, time_taken in upload_times.items():
+                file.write(f"   {config_name}: {time_taken:.2f}s\n")
+
+            file.write("\n2) Indexing Performance:\n")
+            for config_name, time_taken in indexing_times.items():
+                file.write(f"   {config_name}: {time_taken:.2f}s\n")
+
+            file.write("\n3) Search Performance (hnsw_ef=128):\n")
+            for config_name, results in performance_results.items():
+                if 128 in results:
+                    file.write(f"   {config_name}: {results[128]['avg_time']:.2f}ms\n")
+
+            file.write("\n4) Filtering Impact:\n")
+            file.write(f"   Without index: {filtering_results['without_index']:.2f}ms\n")
+            file.write(f"   With index: {filtering_results['with_index']:.2f}ms\n")
+            file.write(f"   Speedup: {filtering_results['speedup']:.1f}x\n")
             
 
 def run():
@@ -455,7 +471,9 @@ def run():
     print(f"   Speedup: {filtering_results['speedup']:.1f}x")
 
     benchmark.save_summary(
-        path="experiments/results/hnsw_benchmark_summary.txt",
+        path="experiments/results/dbpedia_100k.txt",
+        dataset_name="dbpedia",
+        point_count=len(dbpedia_dataset),
         upload_times=upload_times,
         indexing_times=indexing_times,
         performance_results=performance_results,
