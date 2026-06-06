@@ -400,10 +400,12 @@ class HNSWBenchmark:
             file.write(f"   Speedup: {filtering_results['speedup']:.1f}x\n")
             
 
-def run():
+def run() -> None:
+    # Initialize vector store and embedding model
     store = VectorStore()
     encoder = SentenceTransformer("all-MiniLM-L6-v2")
 
+    # Create benchmark runner
     benchmark = HNSWBenchmark(
         store=store,
         encoder=encoder,
@@ -411,75 +413,78 @@ def run():
         collections=COLLECTIONS,
     )
 
-    # dataset = prepare_dbpedia_dataset()
+    # Load dataset
     dataset = prepare_k8_dataset()
-
     dataset_name = "k8s"
+
+    # Create collections for all HNSW configurations
     benchmark.create_collections(dataset_name)
 
     upload_times = {}
+    indexing_times = {}
+    performance_results = {}
 
+    # Upload data and measure indexing time
     for config in HNSW_CONFIGS:
-        collection_name = benchmark.get_collection_name(dataset_name, config["name"])
+        config_name = config["name"]
 
-        upload_times[config["name"]] = benchmark.upload_with_timing(
-            collection_name,
-            dataset,
-            config["name"],
+        collection_name = benchmark.get_collection_name(
+            dataset_name,
+            config_name,
         )
 
-    indexing_times = {}
+        # Measure upload time
+        upload_times[config_name] = benchmark.upload_with_timing(
+            collection_name=collection_name,
+            dataset=dataset,
+            config_name=config_name,
+        )
 
-    for config in HNSW_CONFIGS:
+        # Wait for HNSW index construction to complete
         if config["m"] > 0:
-            collection_name = benchmark.get_collection_name(dataset_name, config["name"])
-            indexing_times[config["name"]] = benchmark.wait_for_indexing(collection_name, timeout=180)
+            indexing_times[config_name] = benchmark.wait_for_indexing(
+                collection_name=collection_name,
+                timeout=180,
+            )
 
+    # Encode test query once
     test_query = "What is a pod?"
     query_embedding = encoder.encode(test_query).tolist()
 
-    performance_results = {}
-
+    # Benchmark search performance for each indexed collection
     for config in HNSW_CONFIGS:
-        if config["m"] > 0:
-            collection_name = benchmark.get_collection_name(dataset_name, config["name"])
+        if config["m"] == 0:
+            continue
 
-            performance_results[config["name"]] = benchmark.benchmark_search(
-                collection_name,
-                query_embedding,
-            )
+        config_name = config["name"]
 
+        collection_name = benchmark.get_collection_name(
+            dataset_name,
+            config_name,
+        )
+
+        performance_results[config_name] = benchmark.benchmark_search(
+            collection_name=collection_name,
+            query_embedding=query_embedding,
+        )
+
+    # Measure the effect of payload indexing
     filtering_collection_name = benchmark.get_collection_name(
         dataset_name,
         "balanced",
     )
 
     filtering_results = benchmark.test_filtering_performance(
-        filtering_collection_name
+        collection_name=filtering_collection_name,
     )
 
-    print("=" * 60)
-    print("PERFORMANCE OPTIMIZATION RESULTS")
-    print("=" * 60)
+    # Show example search results
+    benchmark.show_search_results(
+        collection_name=filtering_collection_name,
+        query=test_query,
+    )
 
-    print("\n1) Upload Performance:")
-    for config_name, time_taken in upload_times.items():
-        print(f"   {config_name}: {time_taken:.2f}s")
-
-    print("\n2) Indexing Performance:")
-    for config_name, time_taken in indexing_times.items():
-        print(f"   {config_name}: {time_taken:.2f}s")
-
-    print("\n3) Search Performance (hnsw_ef=128):")
-    for config_name, results in performance_results.items():
-        if 128 in results:
-            print(f"   {config_name}: {results[128]['avg_time']:.2f}ms")
-
-    print("\n4) Filtering Impact:")
-    print(f"   Without index: {filtering_results['without_index']:.2f}ms")
-    print(f"   With index: {filtering_results['with_index']:.2f}ms")
-    print(f"   Speedup: {filtering_results['speedup']:.1f}x")
-
+    # Save benchmark summary to file
     benchmark.save_summary(
         path=f"experiments/results/{dataset_name}_10k.txt",
         dataset_name=dataset_name,
