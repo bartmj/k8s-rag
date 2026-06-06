@@ -229,11 +229,11 @@ class HNSWBenchmark:
     def show_search_results(
         self,
         collection_name: str,
-        query_text: str,
+        query: str,
         limit: int = 3,
     ) -> None:
 
-        query_embedding = self.encoder.encode(query_text).tolist()
+        query_embedding = self.encoder.encode(query).tolist()
 
         response = self.client.query_points(
             collection_name=collection_name,
@@ -241,7 +241,7 @@ class HNSWBenchmark:
             limit=limit,
         )
 
-        print(f"\nQuery: {query_text}")
+        print(f"\nQuery: {query}")
         print(f"Found {len(response.points)} results\n")
 
         for i, point in enumerate(response.points, start=1):
