@@ -121,7 +121,7 @@ class HNSWBenchmark:
     def upload_with_timing(
         self,
         collection_name: str,
-        data: list[dict],
+        dataset: list[dict],
         config_name: str,
     ) -> float:
         embeddings = self.encoder.encode([item["text"] for item in data], show_progress_bar=True).tolist()
@@ -439,6 +439,7 @@ def run() -> None:
             dataset=dataset,
             config_name=config_name,
         )
+        
 
         # Wait for HNSW index construction to complete
         if config["m"] > 0:
