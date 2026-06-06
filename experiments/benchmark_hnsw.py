@@ -16,7 +16,7 @@ from datasets import load_dataset
 
 # przygotowuje dane z katalogu RAW_DOCS_DIR, ładując pliki markdown, 
 # czyszcząc je i dzieląc na chunki zgodnie z logiką w app.chunker
-def prepare_k8_dataset():
+def prepare_k8_dataset() -> list[dict]:
     docs = load_markdown_files(RAW_DOCS_DIR)
 
     all_chunks = []
@@ -36,7 +36,7 @@ def prepare_k8_dataset():
 
 # pobiera fragment datasetu DBpedia z Hugging Face
 # i zamienia go na format zgodny z chunkami używanymi w projekcie
-def prepare_dbpedia_dataset(limit: int = 100_000) -> list[dict]:
+def prepare_dbpedia_dataset(limit: int = 10_000) -> list[dict]:
 
     # pobiera pierwsze 'limit' rekordów ze splitu train
     ds = load_dataset(
@@ -381,10 +381,18 @@ class HNSWBenchmark:
             for config_name, time_taken in indexing_times.items():
                 file.write(f"   {config_name}: {time_taken:.2f}s\n")
 
-            file.write("\n3) Search Performance (hnsw_ef=128):\n")
+            file.write("\n3) Search Performance:\n")
+
             for config_name, results in performance_results.items():
-                if 128 in results:
-                    file.write(f"   {config_name}: {results[128]['avg_time']:.2f}ms\n")
+                file.write(f"   {config_name}:\n")
+
+                for hnsw_ef in sorted(results.keys()):
+                    metrics = results[hnsw_ef]
+
+                    file.write(
+                        f"      hnsw_ef={hnsw_ef}: "
+                        f"{metrics['avg_time']:.2f}ms\n"
+                    )
 
             file.write("\n4) Filtering Impact:\n")
             file.write(f"   Without index: {filtering_results['without_index']:.2f}ms\n")
@@ -403,18 +411,20 @@ def run():
         collections=COLLECTIONS,
     )
 
-    dbpedia_dataset = prepare_dbpedia_dataset()
+    # dataset = prepare_dbpedia_dataset()
+    dataset = prepare_k8_dataset()
 
-    benchmark.create_collections("dbpedia")
+    dataset_name = "k8s"
+    benchmark.create_collections(dataset_name)
 
     upload_times = {}
 
     for config in HNSW_CONFIGS:
-        collection_name = benchmark.get_collection_name("dbpedia", config["name"])
+        collection_name = benchmark.get_collection_name(dataset_name, config["name"])
 
         upload_times[config["name"]] = benchmark.upload_with_timing(
             collection_name,
-            dbpedia_dataset,
+            dataset,
             config["name"],
         )
 
@@ -422,17 +432,17 @@ def run():
 
     for config in HNSW_CONFIGS:
         if config["m"] > 0:
-            collection_name = benchmark.get_collection_name("dbpedia", config["name"])
+            collection_name = benchmark.get_collection_name(dataset_name, config["name"])
             indexing_times[config["name"]] = benchmark.wait_for_indexing(collection_name, timeout=180)
 
-    test_query = "What is artificial intelligence?"
+    test_query = "What is a pod?"
     query_embedding = encoder.encode(test_query).tolist()
 
     performance_results = {}
 
     for config in HNSW_CONFIGS:
         if config["m"] > 0:
-            collection_name = benchmark.get_collection_name("dbpedia", config["name"])
+            collection_name = benchmark.get_collection_name(dataset_name, config["name"])
 
             performance_results[config["name"]] = benchmark.benchmark_search(
                 collection_name,
@@ -440,7 +450,7 @@ def run():
             )
 
     filtering_collection_name = benchmark.get_collection_name(
-        "dbpedia",
+        dataset_name,
         "balanced",
     )
 
@@ -471,9 +481,9 @@ def run():
     print(f"   Speedup: {filtering_results['speedup']:.1f}x")
 
     benchmark.save_summary(
-        path="experiments/results/dbpedia_100k.txt",
-        dataset_name="dbpedia",
-        point_count=len(dbpedia_dataset),
+        path=f"experiments/results/{dataset_name}_10k.txt",
+        dataset_name=dataset_name,
+        point_count=len(dataset),
         upload_times=upload_times,
         indexing_times=indexing_times,
         performance_results=performance_results,

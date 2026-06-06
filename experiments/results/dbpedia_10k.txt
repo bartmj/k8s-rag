@@ -1,0 +1,32 @@
+Dataset: dbpedia
+Points: 10000
+
+Collections:
+- dbpedia_baseline_v0_fast_initial_upload
+- dbpedia_baseline_v0_memory_optimized
+- dbpedia_baseline_v0_balanced
+- dbpedia_baseline_v0_high_quality
+
+PERFORMANCE OPTIMIZATION RESULTS
+============================================================
+
+1) Upload Performance:
+   fast_initial_upload: 43.51s
+   memory_optimized: 44.05s
+   balanced: 44.08s
+   high_quality: 43.90s
+
+2) Indexing Performance:
+   memory_optimized: 0.14s
+   balanced: 0.03s
+   high_quality: 9.44s
+
+3) Search Performance (hnsw_ef=128):
+   memory_optimized: 36.98ms
+   balanced: 35.47ms
+   high_quality: 40.77ms
+
+4) Filtering Impact:
+   Without index: 80.80ms
+   With index: 39.28ms
+   Speedup: 2.1x

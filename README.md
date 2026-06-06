@@ -24,3 +24,8 @@ python -m experiments.benchmark_hnsw
 
 https://qdrant.tech/course/essentials/day-2/pitstop-project/#step-3-upload-and-time
 
+## lokalny develompent, wszytsko
+docker compose up -d qdrant && \
+conda activate k8s-rag && \
+python -m experiments.benchmark_hnsw
+
