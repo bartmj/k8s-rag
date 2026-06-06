@@ -124,10 +124,10 @@ class HNSWBenchmark:
         dataset: list[dict],
         config_name: str,
     ) -> float:
-        embeddings = self.encoder.encode([item["text"] for item in data], show_progress_bar=True).tolist()
+        embeddings = self.encoder.encode([item["text"] for item in dataset], show_progress_bar=True).tolist()
     
         points = []
-        for i, item in enumerate(data):
+        for i, item in enumerate(dataset):
             embedding = embeddings[i]
 
             points.append(
