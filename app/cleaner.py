@@ -1,7 +1,6 @@
 import re
 
 
-# usuwa front matter z początku pliku markdown
 def remove_front_matter(text: str) -> str:
     return re.sub(
         pattern=r"^---\n.*?\n---\n",
@@ -11,9 +10,36 @@ def remove_front_matter(text: str) -> str:
     )
 
 
-# usuwa shortcode'y Hugo z markdownu
+def replace_glossary_tooltip(match: re.Match) -> str:
+    shortcode = match.group(0)
+
+    text_match = re.search(
+        pattern=r'text="([^"]+)"',
+        string=shortcode,
+    )
+
+    if text_match:
+        return text_match.group(1)
+
+    term_match = re.search(
+        pattern=r'term_id="([^"]+)"',
+        string=shortcode,
+    )
+
+    if term_match:
+        return term_match.group(1).replace("-", " ")
+
+    return ""
+
+
 def remove_hugo_shortcodes(text: str) -> str:
-    # usuwa {{< ... >}}
+    text = re.sub(
+        pattern=r"\{\{<\s*glossary_tooltip.*?>\}\}",
+        repl=replace_glossary_tooltip,
+        string=text,
+        flags=re.DOTALL,
+    )
+
     text = re.sub(
         pattern=r"\{\{<.*?>\}\}",
         repl="",
@@ -21,7 +47,6 @@ def remove_hugo_shortcodes(text: str) -> str:
         flags=re.DOTALL,
     )
 
-    # usuwa {{% ... %}}
     text = re.sub(
         pattern=r"\{\{%.*?%\}\}",
         repl="",
@@ -32,22 +57,18 @@ def remove_hugo_shortcodes(text: str) -> str:
     return text
 
 
-# normalizuje odstępy i znaki końca linii
 def normalize_whitespace(text: str) -> str:
-    # zamienia windowsowe końce linii na unixowe
     text = text.replace("\r\n", "\n")
 
-    # usuwa nadmiar pustych linii
     text = re.sub(
         pattern=r"\n{3,}",
         repl="\n\n",
         string=text,
     )
 
-    return text
+    return text.strip()
 
 
-# wykonuje pełne czyszczenie markdownu
 def clean_markdown(text: str) -> str:
     text = remove_front_matter(text)
     text = remove_hugo_shortcodes(text)

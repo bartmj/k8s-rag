@@ -18,7 +18,8 @@ from datasets import load_dataset
 # czyszcząc je i dzieląc na chunki zgodnie z logiką w app.chunker
 def prepare_k8_dataset() -> list[dict]:
     docs = load_markdown_files(RAW_DOCS_DIR)
-
+    print(docs[0].keys())
+    print(docs[0])
     all_chunks = []
 
     for doc in docs:
@@ -251,7 +252,7 @@ class HNSWBenchmark:
 
             print(f"{i}. {title}")
             print(f"   Score: {score:.4f}")
-            print(f"   Text: {text[:500]}")
+            print(f"   Text: {text}")
             print()
 
     
@@ -401,11 +402,13 @@ class HNSWBenchmark:
             
 
 def run() -> None:
-    # Initialize vector store and embedding model
+    dataset_name = "k8s"
+    test_query = "How to make a deployment?"
+    # summary_path = f"experiments/results/{dataset_name}_new_chunking_strategy.txt"
+
     store = VectorStore()
     encoder = SentenceTransformer("all-MiniLM-L6-v2")
 
-    # Create benchmark runner
     benchmark = HNSWBenchmark(
         store=store,
         encoder=encoder,
@@ -413,88 +416,77 @@ def run() -> None:
         collections=COLLECTIONS,
     )
 
-    # Load dataset
-    dataset = prepare_k8_dataset()
-    dataset_name = "k8s"
+    # dataset = prepare_k8_dataset()
 
-    # Create collections for all HNSW configurations
-    benchmark.create_collections(dataset_name)
+    # # Create one collection for each HNSW configuration under test.
+    # benchmark.create_collections(dataset_name)
 
-    upload_times = {}
-    indexing_times = {}
-    performance_results = {}
+    # upload_times = {}
+    # indexing_times = {}
+    # performance_results = {}
 
-    # Upload data and measure indexing time
-    for config in HNSW_CONFIGS:
-        config_name = config["name"]
+    # # Encode the query once to avoid measuring embedding latency.
+    # query_embedding = encoder.encode(test_query).tolist()
 
-        collection_name = benchmark.get_collection_name(
-            dataset_name,
-            config_name,
-        )
+    # for config in HNSW_CONFIGS:
+    #     config_name = config["name"]
 
-        # Measure upload time
-        upload_times[config_name] = benchmark.upload_with_timing(
-            collection_name=collection_name,
-            dataset=dataset,
-            config_name=config_name,
-        )
-        
+    #     collection_name = benchmark.get_collection_name(
+    #         dataset_name,
+    #         config_name,
+    #     )
 
-        # Wait for HNSW index construction to complete
-        if config["m"] > 0:
-            indexing_times[config_name] = benchmark.wait_for_indexing(
-                collection_name=collection_name,
-                timeout=180,
-            )
+    #     # Measure data ingestion time for the current configuration.
+    #     upload_times[config_name] = benchmark.upload_with_timing(
+    #         collection_name=collection_name,
+    #         dataset=dataset,
+    #         config_name=config_name,
+    #     )
 
-    # Encode test query once
-    test_query = "What is a pod?"
-    query_embedding = encoder.encode(test_query).tolist()
+    #     # Collections with m=0 skip HNSW graph construction and are used
+    #     # only to measure raw upload performance.
+    #     if config["m"] == 0:
+    #         continue
 
-    # Benchmark search performance for each indexed collection
-    for config in HNSW_CONFIGS:
-        if config["m"] == 0:
-            continue
+    #     # Wait until background index construction is completed before
+    #     # measuring search latency.
+    #     indexing_times[config_name] = benchmark.wait_for_indexing(
+    #         collection_name=collection_name,
+    #         timeout=180,
+    #     )
 
-        config_name = config["name"]
+    #     performance_results[config_name] = benchmark.benchmark_search(
+    #         collection_name=collection_name,
+    #         query_embedding=query_embedding,
+    #     )
 
-        collection_name = benchmark.get_collection_name(
-            dataset_name,
-            config_name,
-        )
-
-        performance_results[config_name] = benchmark.benchmark_search(
-            collection_name=collection_name,
-            query_embedding=query_embedding,
-        )
-
-    # Measure the effect of payload indexing
     filtering_collection_name = benchmark.get_collection_name(
         dataset_name,
         "balanced",
     )
 
-    filtering_results = benchmark.test_filtering_performance(
-        collection_name=filtering_collection_name,
-    )
+    # # Measure the effect of payload indexing using the balanced setup.
+    # filtering_results = benchmark.test_filtering_performance(
+    #     collection_name=filtering_collection_name,
+    # )
 
-    # Show example search results
+    # Show a few example search results for qualitative inspection.
     benchmark.show_search_results(
         collection_name=filtering_collection_name,
         query=test_query,
+        limit=50,
     )
 
-    # Save benchmark summary to file
-    benchmark.save_summary(
-        path=f"experiments/results/{dataset_name}_10k.txt",
-        dataset_name=dataset_name,
-        point_count=len(dataset),
-        upload_times=upload_times,
-        indexing_times=indexing_times,
-        performance_results=performance_results,
-        filtering_results=filtering_results,
-    )
+    # Persist benchmark results for later analysis.
+    # benchmark.save_summary(
+    #     path=summary_path,
+    #     dataset_name=dataset_name,
+    #     point_count=len(dataset),
+    #     upload_times=upload_times,
+    #     indexing_times=indexing_times,
+    #     performance_results=performance_results,
+    #     filtering_results=filtering_results,
+    # )
     
 
 if __name__ == "__main__":

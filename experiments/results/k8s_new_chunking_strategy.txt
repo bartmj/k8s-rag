@@ -1,0 +1,25 @@
+Dataset: k8s
+Points: 1251
+
+Collections:
+- k8s_docs_baseline_v0_balanced
+
+PERFORMANCE OPTIMIZATION RESULTS
+============================================================
+
+1) Upload Performance:
+   balanced: 3.02s
+
+2) Indexing Performance:
+   balanced: 1.15s
+
+3) Search Performance:
+   balanced:
+      hnsw_ef=64: 33.20ms
+      hnsw_ef=128: 33.61ms
+      hnsw_ef=256: 33.81ms
+
+4) Filtering Impact:
+   Without index: 113.42ms
+   With index: 34.69ms
+   Speedup: 3.3x

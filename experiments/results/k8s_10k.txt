@@ -11,31 +11,31 @@ PERFORMANCE OPTIMIZATION RESULTS
 ============================================================
 
 1) Upload Performance:
-   fast_initial_upload: 14.96s
-   memory_optimized: 14.82s
-   balanced: 14.86s
-   high_quality: 14.88s
+   fast_initial_upload: 14.83s
+   memory_optimized: 14.83s
+   balanced: 14.81s
+   high_quality: 15.04s
 
 2) Indexing Performance:
-   memory_optimized: 0.18s
-   balanced: 0.04s
-   high_quality: 1.08s
+   memory_optimized: 1.18s
+   balanced: 1.15s
+   high_quality: 1.16s
 
 3) Search Performance:
    memory_optimized:
-      hnsw_ef=64: 38.57ms
-      hnsw_ef=128: 37.77ms
-      hnsw_ef=256: 37.99ms
+      hnsw_ef=64: 39.71ms
+      hnsw_ef=128: 39.37ms
+      hnsw_ef=256: 39.93ms
    balanced:
-      hnsw_ef=64: 38.17ms
-      hnsw_ef=128: 37.36ms
-      hnsw_ef=256: 36.90ms
+      hnsw_ef=64: 40.86ms
+      hnsw_ef=128: 39.12ms
+      hnsw_ef=256: 38.93ms
    high_quality:
-      hnsw_ef=64: 37.20ms
-      hnsw_ef=128: 37.80ms
-      hnsw_ef=256: 38.52ms
+      hnsw_ef=64: 40.35ms
+      hnsw_ef=128: 39.50ms
+      hnsw_ef=256: 39.69ms
 
 4) Filtering Impact:
-   Without index: 58.39ms
-   With index: 36.39ms
-   Speedup: 1.6x
+   Without index: 58.03ms
+   With index: 39.68ms
+   Speedup: 1.5x
