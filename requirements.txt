@@ -5,3 +5,4 @@ dotenv
 tqdm
 numpy
 datasets
+uvicorn

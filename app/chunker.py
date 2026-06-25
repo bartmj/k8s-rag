@@ -8,10 +8,10 @@ K8S_DOCS_PREFIX = "content/en/docs/"
 MIN_CHUNK_WORDS = 120
 
 # Maximum size of one chunk before it is split further.
-MAX_CHUNK_WORDS = 700
+MAX_CHUNK_WORDS = 400
 
 # Shared words between neighbouring chunks after splitting large sections.
-CHUNK_OVERLAP_WORDS = 80
+CHUNK_OVERLAP_WORDS = 60
 
 
 def extract_title(markdown: str, source_file: str) -> str:
@@ -376,9 +376,7 @@ def merge_short_sections(sections: list[dict]) -> list[dict]:
 
         if buffer_words < MIN_CHUNK_WORDS:
             buffer = {
-                "title_path": (
-                    f"{buffer['title_path']} + {section['title_path']}"
-                ),
+                "title_path": section["title_path"],
                 "text": f"{buffer['text']}\n\n{section['text']}",
             }
         else:
