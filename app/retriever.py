@@ -10,18 +10,18 @@ class Retriever:
     def search(self, query: str, limit: int = 5) -> list[dict]:
         vector = self.embedding_model.embed([query])[0]
 
-        results = self.store.client.search(
+        results = self.store.client.query_points(
             collection_name=self.store.collection,
-            query_vector=vector,
+            query=vector,
             limit=limit,
-        )
+        ).points
 
         return [
             {
-                "score": item.score,
-                "text": item.payload["text"],
-                "source_path": item.payload.get("source_path"),
-                "metadata": item.payload,
+                "score": point.score,
+                "text": point.payload["text"],
+                "source_path": point.payload.get("source_path"),
+                "metadata": point.payload,
             }
-            for item in results
+            for point in results
         ]
