@@ -69,9 +69,18 @@ def normalize_whitespace(text: str) -> str:
     return text.strip()
 
 
+def remove_heading_anchors(text: str) -> str:
+    return re.sub(
+        pattern=r"\s*\{#[^}]+\}",
+        repl="",
+        string=text,
+    )
+
+
 def clean_markdown(text: str) -> str:
     text = remove_front_matter(text)
     text = remove_hugo_shortcodes(text)
     text = normalize_whitespace(text)
-
-    return text
+    text = remove_heading_anchors(text)
+    
+    return text 

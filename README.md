@@ -13,7 +13,7 @@ python -m app.ingest
 ### test
 curl -X POST http://localhost:8000/search \
   -H "Content-Type: application/json" \
-  -d '{"question": "What is a Kubernetes Deployment?", "limit": 3}'
+  -d '{"question": "What is a Pod?", "limit": 5}'
 ### docs dev serwer
 http://localhost:8000/docs
 

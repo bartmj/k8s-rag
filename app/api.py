@@ -8,7 +8,7 @@ retriever = Retriever()
 
 class QueryRequest(BaseModel):
     question: str
-    limit: int = 5
+    limit: int = 10
 
 
 @app.post("/search")

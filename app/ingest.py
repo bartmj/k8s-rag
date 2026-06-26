@@ -8,6 +8,14 @@ from app.vector_store import VectorStore
 RAW_DOCS_DIR = "data/kubernetes-website/content/en/docs"
 
 
+def is_low_value_chunk(chunk: dict) -> bool:
+    return (
+        chunk["source_file"].endswith("_index.md")
+        and chunk["word_count"] < 50
+        and not chunk["links"]
+    )
+
+
 # uruchamia pipeline ingestu dokumentów
 def run_ingest():
     docs = load_markdown_files(RAW_DOCS_DIR)

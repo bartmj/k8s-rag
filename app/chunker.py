@@ -4,21 +4,25 @@ from pathlib import Path
 
 K8S_DOCS_PREFIX = "content/en/docs/"
 
-# Very small chunks usually lack context, so they are merged.
 MIN_CHUNK_WORDS = 120
-
-# Maximum size of one chunk before it is split further.
 MAX_CHUNK_WORDS = 400
-
-# Shared words between neighbouring chunks after splitting large sections.
 CHUNK_OVERLAP_WORDS = 60
 
 
-def extract_title(markdown: str, source_file: str) -> str:
-    """
-    Extracts the document title from front matter, heading, or filename.
-    """
+def count_words(text: str) -> int:
+    return len(text.split())
 
+
+def slugify_heading(heading: str) -> str:
+    heading = heading.strip().lower()
+    heading = re.sub(r"`([^`]+)`", r"\1", heading)
+    heading = re.sub(r"[^\w\s-]", "", heading)
+    heading = re.sub(r"\s+", "-", heading)
+    heading = re.sub(r"-+", "-", heading)
+    return heading.strip("-")
+
+
+def extract_title(markdown: str, source_file: str) -> str:
     front_matter_match = re.match(
         r"^---\n(.*?)\n---",
         markdown,
@@ -44,10 +48,6 @@ def extract_title(markdown: str, source_file: str) -> str:
 
 
 def remove_front_matter(markdown: str) -> str:
-    """
-    Removes Hugo front matter from the beginning of a Markdown document.
-    """
-
     return re.sub(
         r"^---\n.*?\n---\n?",
         "",
@@ -57,10 +57,6 @@ def remove_front_matter(markdown: str) -> str:
 
 
 def build_k8s_url(source_file: str) -> str:
-    """
-    Builds a public Kubernetes documentation URL from a local source path.
-    """
-
     normalized_path = source_file.replace("\\", "/")
 
     if K8S_DOCS_PREFIX in normalized_path:
@@ -73,14 +69,29 @@ def build_k8s_url(source_file: str) -> str:
     return f"https://kubernetes.io/docs/{normalized_path}"
 
 
+def build_section_url(base_url: str, title_path: str, title: str) -> str:
+    if not title_path:
+        return base_url
+
+    parts = [part.strip() for part in title_path.split(">") if part.strip()]
+
+    if not parts:
+        return base_url
+
+    last_heading = parts[-1]
+
+    if last_heading == title:
+        return base_url
+
+    anchor = slugify_heading(last_heading)
+
+    if not anchor:
+        return base_url
+
+    return f"{base_url}#{anchor}"
+
+
 def extract_links(markdown: str) -> list[dict]:
-    """
-    Extracts Markdown links so they can be stored in metadata.
-
-    Only anchor text is preserved in the chunk content because raw URLs
-    usually add noise to embeddings.
-    """
-
     links = []
 
     for match in re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", markdown):
@@ -99,10 +110,6 @@ def extract_links(markdown: str) -> list[dict]:
 
 
 def detect_code_language(file_path: str) -> str:
-    """
-    Detects code block language from file extension.
-    """
-
     suffix = Path(file_path).suffix.lower()
 
     language_by_suffix = {
@@ -121,14 +128,6 @@ def expand_code_sample_shortcodes(
     markdown: str,
     source_file: str,
 ) -> str:
-    """
-    Replaces Kubernetes code_sample shortcodes with real example files.
-
-    Kubernetes documentation usually stores large examples in
-    content/en/examples, while Markdown documents reference them through
-    Hugo shortcodes.
-    """
-
     source_path = Path(source_file)
     normalized_source = source_file.replace("\\", "/")
 
@@ -138,7 +137,7 @@ def expand_code_sample_shortcodes(
     website_root = normalized_source.split("content/en/docs/", 1)[0]
     examples_root = Path(website_root) / "content/en/examples"
 
-    pattern = r"\{\{[<%]\s*code_sample\s+file=\"([^\"]+)\"\s*[>%]\}\}"
+    pattern = r'\{\{[<%]\s*code_sample\s+file="([^"]+)"\s*[>%]\}\}'
 
     def replace_match(match: re.Match) -> str:
         sample_path = match.group(1)
@@ -164,82 +163,13 @@ def expand_code_sample_shortcodes(
     return re.sub(pattern, replace_match, markdown)
 
 
-
-def extract_code_samples(markdown: str) -> list[dict]:
-    """
-    Extracts Kubernetes Hugo code_sample shortcodes.
-
-    The actual code can be loaded later from the referenced example path.
-    """
-
-    samples = []
-    pattern = r"\{\{%?\s*code_sample\s+file=\"([^\"]+)\"\s*%?\}\}"
-
-    for match in re.finditer(pattern, markdown):
-        samples.append(
-            {
-                "path": match.group(1),
-                "shortcode": match.group(0),
-            }
-        )
-
-    return samples
-
-
-def replace_code_sample_shortcodes(markdown: str) -> str:
-    """
-    Replaces Hugo code_sample shortcodes with readable placeholders.
-
-    Keeping the referenced file path helps retrieval for queries about
-    specific manifests, such as cronjob.yaml.
-    """
-
-    pattern = r"\{\{%?\s*code_sample\s+file=\"([^\"]+)\"\s*%?\}\}"
-
-    return re.sub(
-        pattern,
-        r"\n\nCode sample: \1\n\n",
-        markdown,
-    )
-
-
 def replace_links_with_anchor_text(markdown: str) -> str:
-    """
-    Replaces Markdown links with their anchor text.
-
-    Raw URLs are removed because they add noise to embeddings.
-
-    Example:
-        [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/)
-        becomes:
-
-        CronJob
-    """
-
-    pattern = r"\[([^\]]+)\]\([^)]+\)"
-
     return re.sub(
-        pattern=pattern,
+        pattern=r"\[([^\]]+)\]\([^)]+\)",
         repl=r"\1",
         string=markdown,
     )
 
-def clean_markdown_for_chunking(
-    markdown: str,
-    source_file: str,
-) -> str:
-    markdown = remove_front_matter(markdown)
-    markdown = remove_html_comments(markdown)
-    markdown = expand_admonition_shortcodes(markdown)
-    markdown = replace_glossary_tooltips(markdown)
-    markdown = expand_code_sample_shortcodes(
-        markdown=markdown,
-        source_file=source_file,
-    )
-    markdown = replace_links_with_anchor_text(markdown)
-    markdown = remove_remaining_hugo_shortcodes(markdown)
-
-    return markdown.strip()
 
 def remove_html_comments(markdown: str) -> str:
     return re.sub(
@@ -249,12 +179,14 @@ def remove_html_comments(markdown: str) -> str:
         flags=re.DOTALL,
     )
 
+
 def replace_glossary_tooltips(markdown: str) -> str:
     return re.sub(
         r'\{\{<\s*glossary_tooltip\s+text="([^"]+)".*?>\}\}',
         r"\1",
         markdown,
     )
+
 
 def expand_admonition_shortcodes(markdown: str) -> str:
     shortcode_names = [
@@ -285,6 +217,7 @@ def expand_admonition_shortcodes(markdown: str) -> str:
 
     return markdown
 
+
 def remove_remaining_hugo_shortcodes(markdown: str) -> str:
     markdown = re.sub(
         r"\{\{<.*?>\}\}",
@@ -302,14 +235,27 @@ def remove_remaining_hugo_shortcodes(markdown: str) -> str:
 
     return markdown
 
+
+def clean_markdown_for_chunking(
+    markdown: str,
+    source_file: str,
+) -> str:
+    markdown = remove_front_matter(markdown)
+    markdown = remove_html_comments(markdown)
+    markdown = expand_admonition_shortcodes(markdown)
+    markdown = replace_glossary_tooltips(markdown)
+
+    markdown = expand_code_sample_shortcodes(
+        markdown=markdown,
+        source_file=source_file,
+    )
+
+    markdown = remove_remaining_hugo_shortcodes(markdown)
+
+    return markdown.strip()
+
+
 def split_by_headings(markdown: str) -> list[dict]:
-    """
-    Splits Markdown into sections while preserving heading hierarchy.
-
-    Each section stores a title path, for example:
-        Workloads > CronJob > Example
-    """
-
     lines = markdown.splitlines()
 
     sections = []
@@ -324,6 +270,7 @@ def split_by_headings(markdown: str) -> list[dict]:
                 sections.append(
                     {
                         "title_path": " > ".join(current_path),
+                        "title_paths": [" > ".join(current_path)] if current_path else [],
                         "text": "\n".join(current_lines).strip(),
                     }
                 )
@@ -341,6 +288,7 @@ def split_by_headings(markdown: str) -> list[dict]:
         sections.append(
             {
                 "title_path": " > ".join(current_path),
+                "title_paths": [" > ".join(current_path)] if current_path else [],
                 "text": "\n".join(current_lines).strip(),
             }
         )
@@ -348,22 +296,7 @@ def split_by_headings(markdown: str) -> list[dict]:
     return [section for section in sections if section["text"]]
 
 
-def count_words(text: str) -> int:
-    """
-    Counts words using a simple whitespace-based approximation.
-    """
-
-    return len(text.split())
-
-
 def merge_short_sections(sections: list[dict]) -> list[dict]:
-    """
-    Merges very small sections with neighbouring sections.
-
-    Tiny chunks usually provide insufficient context and can reduce
-    retrieval quality.
-    """
-
     merged = []
     buffer = None
 
@@ -372,11 +305,17 @@ def merge_short_sections(sections: list[dict]) -> list[dict]:
             buffer = section
             continue
 
-        buffer_words = count_words(buffer["text"])
+        if count_words(buffer["text"]) < MIN_CHUNK_WORDS:
+            title_paths = list(
+                dict.fromkeys(
+                    buffer.get("title_paths", [buffer["title_path"]])
+                    + section.get("title_paths", [section["title_path"]])
+                )
+            )
 
-        if buffer_words < MIN_CHUNK_WORDS:
             buffer = {
-                "title_path": section["title_path"],
+                "title_path": title_paths[-1],
+                "title_paths": title_paths,
                 "text": f"{buffer['text']}\n\n{section['text']}",
             }
         else:
@@ -389,75 +328,143 @@ def merge_short_sections(sections: list[dict]) -> list[dict]:
     return merged
 
 
+def split_markdown_blocks(text: str) -> list[str]:
+    blocks = []
+    current_block = []
+    in_code_block = False
+
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_code_block = not in_code_block
+
+        if not line.strip() and not in_code_block:
+            if current_block:
+                blocks.append("\n".join(current_block).strip())
+                current_block = []
+            continue
+
+        current_block.append(line)
+
+    if current_block:
+        blocks.append("\n".join(current_block).strip())
+
+    return blocks
+
+
 def split_large_section(section: dict) -> list[dict]:
-    """
-    Splits oversized sections into overlapping chunks.
-
-    Overlap helps preserve context between neighbouring chunks.
-    """
-
-    words = section["text"].split()
-
-    if len(words) <= MAX_CHUNK_WORDS:
-        return [section]
+    blocks = split_markdown_blocks(section["text"])
 
     chunks = []
-    start = 0
+    current_blocks = []
+    current_word_count = 0
 
-    while start < len(words):
-        end = start + MAX_CHUNK_WORDS
-        chunk_words = words[start:end]
+    for block in blocks:
+        block_word_count = count_words(block)
+
+        if (
+            current_blocks
+            and current_word_count + block_word_count > MAX_CHUNK_WORDS
+        ):
+            chunk_text = "\n\n".join(current_blocks).strip()
+
+            chunks.append(
+                {
+                    "title_path": section["title_path"],
+                    "title_paths": section.get(
+                        "title_paths",
+                        [section["title_path"]],
+                    ),
+                    "text": chunk_text,
+                }
+            )
+
+            current_blocks = []
+            current_word_count = 0
+
+        current_blocks.append(block)
+        current_word_count += block_word_count
+
+    if current_blocks:
+        chunk_text = "\n\n".join(current_blocks).strip()
 
         chunks.append(
             {
                 "title_path": section["title_path"],
-                "text": " ".join(chunk_words).strip(),
+                "title_paths": section.get(
+                    "title_paths",
+                    [section["title_path"]],
+                ),
+                "text": chunk_text,
             }
         )
-
-        if end >= len(words):
-            break
-
-        start += MAX_CHUNK_WORDS - CHUNK_OVERLAP_WORDS
 
     return chunks
 
 
-def add_context_to_text(title: str, title_path: str, text: str) -> str:
-    """
-    Prepends document and section context to the chunk text.
+def build_full_title_path(title: str, title_path: str) -> str:
+    if not title_path:
+        return title
 
-    Heading context often improves retrieval because the chunk keeps
-    information about where it appears in the documentation.
-    """
+    if title_path == title or title_path.startswith(f"{title} >"):
+        return title_path
 
-    context_parts = [title]
+    return f"{title} > {title_path}"
 
-    if title_path:
-        context_parts.append(title_path)
 
-    context = " > ".join(context_parts)
+def prepend_title_to_title_path(title: str, title_path: str) -> str:
+    if not title_path:
+        return title
 
-    return f"{context}\n\n{text}".strip()
+    parts = [
+        part.strip()
+        for part in title_path.split(">")
+        if part.strip()
+    ]
+
+    if not parts:
+        return title
+
+    if parts[0] == title:
+        return " > ".join(parts)
+
+    return " > ".join([title, *parts])
+
+
+def build_full_title_paths(title: str, title_paths: list[str]) -> list[str]:
+    return [
+        build_full_title_path(title=title, title_path=title_path)
+        for title_path in title_paths
+        if title_path
+    ]
+
+
+def remove_duplicate_heading(text: str, title_path: str) -> str:
+    last_heading = title_path.split(">")[-1].strip()
+
+    lines = text.splitlines()
+
+    while lines and not lines[0].strip():
+        lines.pop(0)
+
+    if not lines:
+        return ""
+
+    first_line = lines[0].strip()
+
+    heading_pattern = rf"^#{{1,6}}\s+{re.escape(last_heading)}\s*$"
+
+    if re.match(heading_pattern, first_line):
+        lines.pop(0)
+
+    return "\n".join(lines).strip()
 
 
 def chunk_markdown(
     markdown: str,
     source_file: str,
 ) -> list[dict]:
-    """
-    Converts a Kubernetes Markdown document into RAG-ready chunks.
-
-    Strategy:
-    1. Clean Markdown and expand code sample shortcodes.
-    2. Split by Markdown heading hierarchy.
-    3. Merge tiny sections.
-    4. Split oversized sections with overlap.
-    5. Attach metadata and heading context.
-    """
-
     title = extract_title(markdown, source_file)
-    url = build_k8s_url(source_file)
+    base_url = build_k8s_url(source_file)
 
     cleaned_markdown = clean_markdown_for_chunking(
         markdown=markdown,
@@ -467,45 +474,36 @@ def chunk_markdown(
     if not cleaned_markdown:
         return []
 
-    # Markdown structure is the primary chunking signal.
     sections = split_by_headings(cleaned_markdown)
-
-    # Very short sections are merged to avoid low-information chunks.
     sections = merge_short_sections(sections)
 
     final_sections = []
 
     for section in sections:
-        # Large sections are split only after structure-based chunking.
         final_sections.extend(split_large_section(section))
 
     chunks = []
 
     for index, section in enumerate(final_sections):
-        # Some files, especially _index.md files, may not have a section
-        # heading. In that case, use the document title as fallback.
-        title_path = section["title_path"] or title
-
-        chunk_text = add_context_to_text(
+        title_path = prepend_title_to_title_path(
             title=title,
-            title_path=title_path,
-            text=section["text"],
+            title_path=section["title_path"],
         )
 
-        # Extract links per chunk, not per document. This keeps payload
-        # metadata relevant to the retrieved text.
         links = extract_links(section["text"])
+
+        section_text = replace_links_with_anchor_text(section["text"])
 
         chunks.append(
             {
-                "text": chunk_text,
+                "text": section_text,
                 "source_file": source_file,
                 "title": title,
                 "title_path": title_path,
-                "url": url,
+                "url": build_section_url(base_url, title_path, title),
                 "links": links,
                 "chunk_index": index,
-                "word_count": count_words(chunk_text),
+                "word_count": count_words(section_text),
             }
         )
 
