@@ -3,7 +3,7 @@ https://qdrant.tech/course/essentials/day-3/hybrid-search-demo/
 https://www.pinecone.io/learn/chunking-strategies/
 
 ## TO DO
-upsert_chunks - cognitive debt
+upsert_chunks - cognitive debt \
 chunker - cognitive debt
 
 ## uruchomienie aplikacji
@@ -32,8 +32,8 @@ docker compose run --rm app python app/ingest.py
 docker compose up -d qdrant
 
 ## środowisko wirtualne
-conda create -n k8s-rag python=3.11
-conda activate k8s-rag
+conda create -n k8s-rag python=3.11 \
+conda activate k8s-rag \
 pip install -r requirements.txt
 
 ## eksperymenty
