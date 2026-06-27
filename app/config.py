@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # Qdrant
-        
+    qdrant_url: str
     qdrant_api_key: str | None = None
     qdrant_collection: str = "k8s_docs_baseline_v0"
 
@@ -22,6 +22,4 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-
 settings = Settings()
-print(settings.llm_base_url)
