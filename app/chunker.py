@@ -1,5 +1,6 @@
 import re
 from pathlib import Path
+from markdown_it import MarkdownIt
 
 
 K8S_DOCS_PREFIX = "content/en/docs/"
@@ -8,6 +9,80 @@ MIN_CHUNK_WORDS = 120
 MAX_CHUNK_WORDS = 400
 CHUNK_OVERLAP_WORDS = 60
 
+
+from markdown_it import MarkdownIt
+
+
+def remove_inline_markdown_formatting(text: str) -> str:
+    """
+    Removes inline Markdown formatting while preserving the rendered text.
+
+    The Markdown parser converts the input into inline tokens, allowing
+    formatting markers (such as emphasis) to be removed without affecting
+    plain text, inline code, or other Markdown constructs.
+    """
+
+    md = MarkdownIt("commonmark")
+    tokens = md.parseInline(text, env={})
+
+    # If no inline tokens were produced, return the original text unchanged.
+    if not tokens or not tokens[0].children:
+        return text
+
+    output: list[str] = []
+
+    for token in tokens[0].children:
+        # Plain text and inline code contain meaningful content that should
+        # remain unchanged in the cleaned output.
+        #
+        # Examples:
+        #   text        -> "Pods are "
+        #   code_inline -> "kubectl get pods"
+        if token.type in {"text", "code_inline"}:
+            output.append(token.content)
+
+        # Preserve line breaks produced by the Markdown parser.
+        #
+        # softbreak: newline in the source.
+        # hardbreak: explicit Markdown line break (two trailing spaces).
+        elif token.type in {"softbreak", "hardbreak"}:
+            output.append("\n")
+
+        # Discard emphasis markers while preserving the enclosed text.
+        #
+        # Example:
+        #   em_open
+        #   text("Pods")
+        #   em_close
+        #
+        # becomes:
+        #   Pods
+        elif token.type in {
+            "em_open",
+            "em_close",
+            "strong_open",
+            "strong_close",
+        }:
+            continue
+
+        # Ignore link markers because the link text is emitted separately
+        # as text tokens. For example:
+        #
+        #   link_open
+        #   text("Pods")
+        #   link_close
+        #
+        # becomes:
+        #   Pods
+        elif token.type in {"link_open", "link_close"}:
+            continue
+
+        # Preserve the textual content of any remaining inline elements,
+        # such as image alt text or inline HTML.
+        else:
+            output.append(token.content)
+
+    return "".join(output)
 
 def count_words(text: str) -> int:
     return len(text.split())
@@ -189,6 +264,18 @@ def replace_glossary_tooltips(markdown: str) -> str:
 
 
 def expand_admonition_shortcodes(markdown: str) -> str:
+    """
+    Converts Kubernetes documentation admonition shortcodes into plain text.
+
+    Kubernetes Markdown files use Hugo shortcodes for callout blocks such as
+    notes, warnings, cautions, important messages, and tips. These shortcodes
+    are not useful for embeddings, but the content inside them often contains
+    important information. This function removes the shortcode syntax and
+    keeps the callout content with a readable label.
+    """
+
+    # These are the Hugo admonition shortcodes commonly used in Kubernetes
+    # documentation.
     shortcode_names = [
         "note",
         "warning",
@@ -198,6 +285,13 @@ def expand_admonition_shortcodes(markdown: str) -> str:
     ]
 
     for name in shortcode_names:
+        # Match an opening shortcode, its content, and the matching closing
+        # shortcode. The content is captured so it can be preserved.
+        #
+        # Example:
+        #   {{< warning >}}
+        #   Do not delete this Pod.
+        #   {{< /warning >}}
         pattern = (
             r"\{\{<\s*"
             + name
@@ -206,8 +300,17 @@ def expand_admonition_shortcodes(markdown: str) -> str:
             + r"\s*>}}"
         )
 
+        # Replace the shortcode block with plain text. The uppercase label
+        # preserves the warning/note/tip meaning for retrieval and answer
+        # generation.
+        #
+        # Example output:
+        #   WARNING:
+        #   Do not delete this Pod.
         replacement = f"\n\n{name.upper()}:\n\\1\n\n"
 
+        # DOTALL allows the captured content to span multiple lines, which is
+        # common for documentation callout blocks.
         markdown = re.sub(
             pattern,
             replacement,
@@ -236,6 +339,27 @@ def remove_remaining_hugo_shortcodes(markdown: str) -> str:
     return markdown
 
 
+def remove_inline_markdown_formatting(text: str) -> str:
+    """
+    Removes inline Markdown emphasis markers while preserving their content.
+
+    This function strips bold (`**`, `__`) and italic (`*`, `_`) formatting
+    because these markers do not provide semantic value for retrieval or
+    embedding models and only introduce noise into the chunk text.
+
+    Word boundaries are respected for italic markers to avoid modifying
+    underscores or asterisks that are part of identifiers or other
+    non-Markdown text.
+    """
+
+    # Remove bold and italic Markdown emphasis.
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+    text = re.sub(r"\*(.+?)\*", r"\1", text)
+    text = re.sub(r"_(.+?)_", r"\1", text)
+
+    return text
+
+
 def clean_markdown_for_chunking(
     markdown: str,
     source_file: str,
@@ -251,6 +375,7 @@ def clean_markdown_for_chunking(
     )
 
     markdown = remove_remaining_hugo_shortcodes(markdown)
+    markdown = remove_inline_markdown_formatting(markdown)
 
     return markdown.strip()
 

@@ -8,7 +8,7 @@ from app.ingest import RAW_DOCS_DIR
 
 def export_chunks_to_json(
     output_path: str = "experiments/results/chunks_preview.json",
-    limit: int | None = 50,
+    limit: int | None = None,
 ) -> None:
     """
     Exports generated chunks to a JSON file for manual inspection.
