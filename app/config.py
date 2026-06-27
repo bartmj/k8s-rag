@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # Qdrant
-    qdrant_url: str
+        
     qdrant_api_key: str | None = None
     qdrant_collection: str = "k8s_docs_baseline_v0"
 
@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     # LLM (Ollama)
-    llm_base_url: str = "http://localhost:11434/v1"
+    llm_base_url: str = "http://host.docker.internal:11434/v1"
     llm_api_key: str = "ollama"
     llm_model: str = "qwen3:8b"
 

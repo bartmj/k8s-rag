@@ -8,7 +8,7 @@ chunker - cognitive debt
 
 ## uruchomienie aplikacji
 docker compose run --service-ports app uvicorn app.api:app --host 0.0.0.0 --port 8000
-### ingest
+### ingest pipeline
 python -m app.ingest
 ### test
 curl -X POST http://localhost:8000/search \
