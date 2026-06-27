@@ -1,82 +1,158 @@
-# k8s-rag
-https://qdrant.tech/course/essentials/day-3/hybrid-search-demo/
-https://www.pinecone.io/learn/chunking-strategies/
+# Kubernetes RAG
 
-## TO DO
-upsert_chunks - cognitive debt \
-chunker - cognitive debt
+A Retrieval-Augmented Generation (RAG) application for answering Kubernetes-related questions using the official Kubernetes documentation. The application preprocesses documentation, stores vector embeddings in Qdrant, retrieves the most relevant chunks with semantic search, and generates answers using a locally hosted LLM through Ollama.
 
-## uruchomienie aplikacji
-docker compose run --service-ports app uvicorn app.api:app --host 0.0.0.0 --port 8000
-### ingest pipeline
+## References
+
+* https://qdrant.tech/course/essentials/day-3/hybrid-search-demo/
+* https://www.pinecone.io/learn/chunking-strategies/
+
+## TODO
+
+* `upsert_chunks` – reduce cognitive complexity
+* `chunker` – reduce cognitive complexity
+
+## Installation
+
+### Local environment
+
+```bash
+conda create -n k8s-rag python=3.11
+conda activate k8s-rag
+pip install -r requirements.txt
+```
+
+### Ollama
+
+```bash
+ollama pull qwen3:8b
+ollama serve
+```
+
+## Running the project
+
+### Docker Compose
+
+```bash
+docker compose up --build app qdrant ollama
+```
+
+### API only
+
+```bash
+docker compose run --service-ports app \
+uvicorn app.api:app --host 0.0.0.0 --port 8000
+```
+
+### Ingest pipeline
+
+```bash
 python -m app.ingest
-### test
+```
+
+### API documentation
+
+```
+http://localhost:8000/docs
+```
+
+## Example request
+
+```bash
 curl -X POST http://localhost:8000/search \
   -H "Content-Type: application/json" \
-  -d '{"question": "What is a Pod?", "limit": 5}'
-### docs dev serwer
-http://localhost:8000/docs
+  -d '{"question":"What is a Pod?","limit":5}'
+```
 
-## Docker
-docker build -t k8s-rag . && \
-docker run -it --rm k8s-rag bash
-### docker compose build
-docker compose up --build
-### przebudowa bez cache
-docker compose build --no-cache app
-### deveopment
+## Development
+
+### Open a development shell
+
+```bash
 docker compose run --rm app bash
-### konretny skrypt
+```
+
+### Run a specific script
+
+```bash
 docker compose run --rm app python app/ingest.py
-### uruchamia bazę wektorową
+```
+
+### Start only Qdrant
+
+```bash
+docker compose up -d qdrant
+```
+
+### Build image
+
+```bash
+docker build -t k8s-rag .
+docker run -it --rm k8s-rag bash
+```
+
+### Rebuild services
+
+```bash
+docker compose up --build
+```
+
+### Rebuild without cache
+
+```bash
+docker compose build --no-cache app
+```
+
+## Experiments
+
+### Benchmark
+
+```bash
+python -m experiments.benchmark_hnsw
+```
+
+### Export chunk preview
+
+```bash
+python -m experiments.export_chunks
+```
+
+### Local development workflow
+
+```bash
 docker compose up -d qdrant
 
-## środowisko wirtualne
-conda create -n k8s-rag python=3.11 \
-conda activate k8s-rag \
-pip install -r requirements.txt
+conda activate k8s-rag
 
-## eksperymenty
-### odpala eksperyment
 python -m experiments.benchmark_hnsw
-### test chunkera 
-python -m experiments.export_chunks
+```
 
-## lokalny dev, wszytsko
-docker compose up -d qdrant && \
-conda activate k8s-rag && \
-python -m experiments.benchmark_hnsw
+## Reset Docker environment
 
-
-## LLM
-ollama pull qwen3:8b
-ollama serve
-
-## Odpalenie projektu
-pip install -r requirements.txt
-
-ollama pull qwen3:8b
-ollama serve
-
-docker compose up --build app qdrant ollama
-
-## pełny reset 
+```bash
 docker compose down --remove-orphans
 docker network rm k8s-rag_default
 docker compose up --build app qdrant ollama
+```
 
-## curls to Ollama
-curl http://localhost:11434/api/generate   -d '{
+## Ollama API examples
+
+```bash
+curl http://localhost:11434/api/generate \
+  -d '{
     "model": "qwen3:8b",
     "prompt": "Say hello",
     "stream": false,
     "think": false
   }'
+```
 
-
-curl http://localhost:11434/api/generate   -d '{
+```bash
+curl http://localhost:11434/api/generate \
+  -d '{
     "model": "qwen3:8b",
-    "prompt": "What is a Pod in k8s?",
+    "prompt": "What is a Pod in Kubernetes?",
     "stream": false,
     "think": false
   }'
+```
