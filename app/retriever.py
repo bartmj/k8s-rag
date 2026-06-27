@@ -1,27 +1,38 @@
-from app.embeddings import EmbeddingModel
+from app.embeddings import EmbeddingService
 from app.vector_store import VectorStore
 
 
 class Retriever:
-    def __init__(self):
-        self.embedding_model = EmbeddingModel()
-        self.store = VectorStore()
+    def __init__(
+        self,
+        embedding_service: EmbeddingService,
+        vector_store: VectorStore,
+    ) -> None:
+        self.embedding_service = embedding_service
+        self.vector_store = vector_store
 
-    def search(self, query: str, limit: int = 5) -> list[dict]:
-        vector = self.embedding_model.embed([query])[0]
+    def search(
+        self,
+        question: str,
+        limit: int = 5,
+    ) -> list[dict]:
+        query_vector = self.embedding_service.embed_query(question)
 
-        results = self.store.client.query_points(
-            collection_name=self.store.collection,
-            query=vector,
+        points = self.vector_store.search(
+            query_vector=query_vector,
             limit=limit,
-        ).points
+        )
 
         return [
             {
                 "score": point.score,
-                "text": point.payload["text"],
-                "source_path": point.payload.get("source_path"),
-                "metadata": point.payload,
+                "text": point.payload.get("text", ""),
+                "metadata": {
+                    "source_file": point.payload.get("source_file"),
+                    "title": point.payload.get("title"),
+                    "title_path": point.payload.get("title_path"),
+                    "url": point.payload.get("url"),
+                },
             }
-            for point in results
+            for point in points
         ]

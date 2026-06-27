@@ -1,22 +1,55 @@
+from typing import Any
+
+from app.config import settings
 from app.retriever import Retriever
 
 
-def answer_question(question: str) -> str:
-    retriever = Retriever()
-    results = retriever.search(question, limit=5)
+class QAService:
+    def __init__(
+        self,
+        retriever: Retriever,
+        client: Any,
+    ) -> None:
+        self.retriever = retriever
+        self.client = client
 
-    context = "\n\n---\n\n".join(
-        f"Source: {r['source_path']}\n{r['text']}"
-        for r in results
-    )
+    def answer(self, question: str, limit: int = 5) -> dict:
+        results = self.retriever.search(question, limit)
 
-    return f"""
-Pytanie:
-{question}
+        if not results:
+            return {
+                "question": question,
+                "answer": "No relevant documents found.",
+                "sources": [],
+            }
 
-Kontekst:
-{context}
+        context = "\n\n---\n\n".join(
+            result["text"] for result in results
+        )
 
-Na tym etapie MVP zwracamy tylko znaleziony kontekst.
-W następnym kroku podłącz LLM, który odpowie wyłącznie na podstawie tego kontekstu.
-"""
+        response = self.client.responses.create(
+            model=settings.llm_model,
+            input=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Answer the question using only the provided context. "
+                        "If the context does not contain the answer, say: "
+                        '"I don\'t know based on the provided context."'
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"Context:\n{context}\n\n"
+                        f"Question:\n{question}"
+                    ),
+                },
+            ],
+        )
+
+        return {
+            "question": question,
+            "answer": response.output_text,
+            "sources": results,
+        }

@@ -8,3 +8,5 @@ datasets
 uvicorn
 fastapi
 markdown-it-py
+pydantic-settings
+openai

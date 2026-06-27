@@ -1,7 +1,7 @@
 from sentence_transformers import SentenceTransformer
 
 
-class EmbeddingModel:
+class EmbeddingService:
     def __init__(
         self,
         model_name: str = (
@@ -20,3 +20,9 @@ class EmbeddingModel:
             texts,
             normalize_embeddings=True,
         ).tolist()
+
+    def embed_query(
+        self,
+        text: str,
+    ) -> list[float]:
+        return self.embed([text])[0]

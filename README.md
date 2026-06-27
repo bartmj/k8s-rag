@@ -48,3 +48,35 @@ conda activate k8s-rag && \
 python -m experiments.benchmark_hnsw
 
 
+## LLM
+ollama pull qwen3:8b
+ollama serve
+
+## Odpalenie projektu
+pip install -r requirements.txt
+
+ollama pull qwen3:8b
+ollama serve
+
+docker compose up --build app qdrant ollama
+
+## pełny reset 
+docker compose down --remove-orphans
+docker network rm k8s-rag_default
+docker compose up --build app qdrant ollama
+
+## curls to Ollama
+curl http://localhost:11434/api/generate   -d '{
+    "model": "qwen3:8b",
+    "prompt": "Say hello",
+    "stream": false,
+    "think": false
+  }'
+
+
+curl http://localhost:11434/api/generate   -d '{
+    "model": "qwen3:8b",
+    "prompt": "What is a Pod in k8s?",
+    "stream": false,
+    "think": false
+  }'

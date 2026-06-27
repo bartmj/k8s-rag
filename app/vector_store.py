@@ -1,67 +1,26 @@
-from uuid import uuid4
-
 from qdrant_client import QdrantClient
-from qdrant_client.models import (
-    Distance,
-    HnswConfigDiff,
-    PointStruct,
-    VectorParams,
-)
 
-from app.config import (
-    HNSW_EF_CONSTRUCT,
-    HNSW_M,
-    QDRANT_API_KEY,
-    QDRANT_COLLECTION,
-    QDRANT_URL,
-)
+from app.config import settings
 
 
 class VectorStore:
     def __init__(self):
         self.client = QdrantClient(
-            url=QDRANT_URL,
-            api_key=QDRANT_API_KEY,
-            timeout=60.0,
+            url=settings.qdrant_url,
+            api_key=settings.qdrant_api_key,
         )
-        self.collection = QDRANT_COLLECTION
+        self.collection_name = settings.qdrant_collection
 
-    def recreate_collection(self, vector_size: int) -> None:
-        self.client.recreate_collection(
-            collection_name=self.collection,
-            vectors_config=VectorParams(
-                size=vector_size,
-                distance=Distance.COSINE,
-                hnsw_config=HnswConfigDiff(
-                    m=HNSW_M,
-                    ef_construct=HNSW_EF_CONSTRUCT,
-                ),
-            ),
-        )
-
-    def upsert_chunks(
+    def search(
         self,
-        chunks: list[dict],
-        vectors: list[list[float]],
-    ) -> None:
-        points = []
-
-        for chunk, vector in zip(chunks, vectors):
-            payload = {
-                key: value
-                for key, value in chunk.items()
-                if key != "embedding"
-            }
-
-            points.append(
-                PointStruct(
-                    id=str(uuid4()),
-                    vector=vector,
-                    payload=payload,
-                )
-            )
-
-        self.client.upsert(
-            collection_name=self.collection,
-            points=points,
+        query_vector: list[float],
+        limit: int = 5,
+    ):
+        response = self.client.query_points(
+            collection_name=self.collection_name,
+            query=query_vector,
+            limit=limit,
+            with_payload=True,
         )
+
+        return response.points

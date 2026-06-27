@@ -162,7 +162,7 @@ class HNSWBenchmark:
     def wait_for_indexing(
         self,
         collection_name: str,
-        timeout: int = 60,
+        timeout: int = 600,
         poll_interval: int = 1,
     ) -> float:
         print(f"Waiting for collection '{collection_name}' to be indexed...")

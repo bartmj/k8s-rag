@@ -1,14 +1,27 @@
-import os
-from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-load_dotenv()
+class Settings(BaseSettings):
+    # Qdrant
+    qdrant_url: str
+    qdrant_api_key: str | None = None
+    qdrant_collection: str = "k8s_docs_baseline_v0"
+
+    # Embeddings
+    embedding_model: str = (
+        "sentence-transformers/all-MiniLM-L6-v2"
+    )
+
+    # LLM (Ollama)
+    llm_base_url: str = "http://localhost:11434/v1"
+    llm_api_key: str = "ollama"
+    llm_model: str = "qwen3:8b"
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore",
+    )
 
 
-QDRANT_URL = os.getenv("QDRANT_URL")
-QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
-QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "k8s_docs")
-
-HNSW_M = 16
-HNSW_EF_CONSTRUCT = 200
-DEFAULT_HNSW_EF = 128
+settings = Settings()
+print(settings.llm_base_url)
