@@ -1,5 +1,4 @@
 from app.chunker import chunk_markdown
-from app.cleaner import clean_markdown
 from app.embeddings import EmbeddingModel
 from app.loaders import load_markdown_files
 from app.vector_store import VectorStore
@@ -29,16 +28,11 @@ def run_ingest():
     all_chunks = []
 
     for doc in docs:
-        # Normalize the Markdown before chunking so the chunker receives
-        # cleaner and more consistent input.
-        cleaned = clean_markdown(doc["text"])
-
-        # Split one cleaned document into smaller semantic chunks.
-        # The document path is kept as metadata for tracing chunks back
-        # to their original source file.
+        # Split one raw Markdown document into semantic chunks.
+        # chunk_markdown() handles chunk-specific cleaning internally.
         chunks = chunk_markdown(
-            cleaned,
-            doc["path"],
+            markdown=doc["text"],
+            source_file=doc["path"],
         )
 
         all_chunks.extend(chunks)
@@ -72,8 +66,6 @@ def run_ingest():
     )
 
     # Store chunks together with their corresponding vector embeddings.
-    # Metadata such as source file, title path, URL, and chunk ID should be
-    # saved in the vector store payload.
     store.upsert_chunks(
         all_chunks,
         vectors,
@@ -82,6 +74,6 @@ def run_ingest():
     print(
         f"Indexed {len(all_chunks)} chunks"
     )
-    
+
 if __name__ == "__main__":
     run_ingest()

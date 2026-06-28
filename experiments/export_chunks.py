@@ -3,8 +3,8 @@ from pathlib import Path
 
 from app.chunker import chunk_markdown
 from app.loaders import load_markdown_files
-from app.ingest import RAW_DOCS_DIR
 
+RAW_DOCS_DIR = "data/kubernetes-website/content/en/docs"
 
 def export_chunks_to_json(
     output_path: str = "experiments/results/chunks_preview.json",
@@ -18,7 +18,10 @@ def export_chunks_to_json(
     to Qdrant.
     """
 
-    docs = load_markdown_files(RAW_DOCS_DIR)
+    docs = sorted(
+    load_markdown_files(RAW_DOCS_DIR),
+        key=lambda doc: doc["path"],
+    )
     exported_chunks = []
 
     for doc in docs:
@@ -35,6 +38,9 @@ def export_chunks_to_json(
 
         if limit is not None and len(exported_chunks) >= limit:
             break
+
+    for chunk_id, chunk in enumerate(exported_chunks):
+        chunk["chunk_id"] = chunk_id
 
     output_file = Path(output_path)
     output_file.parent.mkdir(parents=True, exist_ok=True)
