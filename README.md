@@ -156,3 +156,23 @@ curl http://localhost:11434/api/generate \
     "think": false
   }'
 ```
+
+## generowanie benchmarku
+Etap 1 – prototyp
+
+Wygeneruj pytania dla 20 chunków.
+
+Sprawdź:
+
+czy pytania są dobre,
+czy odpowiedzi są poprawne,
+czy JSON jest zgodny z oczekiwaniami.
+Etap 2 – pilotaż
+
+Potem zwiększ do 100–200 chunków.
+
+To już wystarczy do pierwszych testów retrievera.
+
+Etap 3 – pełny benchmark
+
+Dopiero gdy prompt będzie dopracowany, wygeneruj pytania dla wszystkich chunków. To możesz zostawić na noc.
