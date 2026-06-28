@@ -1,5 +1,5 @@
 from app.chunker import chunk_markdown
-from app.embeddings import EmbeddingModel
+from app.embeddings import EmbeddingService
 from app.loaders import load_markdown_files
 from app.vector_store import VectorStore
 
@@ -44,7 +44,7 @@ def run_ingest():
         chunk["chunk_id"] = chunk_id
 
     # Initialize the embedding model used to convert chunk texts into vectors.
-    embedding_model = EmbeddingModel()
+    embedding_model = EmbeddingService()
 
     # Extract only the text field because embeddings should be generated
     # from chunk content, not from metadata.

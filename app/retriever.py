@@ -23,8 +23,10 @@ class Retriever:
             limit=limit,
         )
 
+
         return [
             {
+                "chunk_id": point.payload.get("chunk_id"),
                 "score": point.score,
                 "text": point.payload.get("text", ""),
                 "metadata": {

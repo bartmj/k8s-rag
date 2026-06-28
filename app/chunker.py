@@ -1,5 +1,6 @@
 import re
 from pathlib import Path
+import uuid
 from markdown_it import MarkdownIt
 
 
@@ -620,7 +621,7 @@ def chunk_markdown(
         section_text = replace_links_with_anchor_text(section["text"])
 
         chunks.append(
-            {
+            {   "chunk_id": str(uuid.uuid4()),
                 "text": section_text,
                 "source_file": source_file,
                 "title": title,

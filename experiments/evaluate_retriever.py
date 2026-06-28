@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
 
+from app.embeddings import EmbeddingService
 from app.retriever import Retriever
+from app.vector_store import VectorStore
 
 
 DATASET_PATH = Path("experiments/results/evaluation_dataset.json")
@@ -42,16 +44,48 @@ def reciprocal_rank(
     return 0.0
 
 
+def debug(dataset: list[dict], retriever: Retriever) -> None:
+    for index, sample in enumerate(dataset[:10], start=1):
+        question = sample["question"]
+        gold_ids = sample["gold_chunk_ids"]
+
+    results = retriever.search(
+        question=question,
+        limit=5,
+    )
+
+    retrieved_chunk_ids = [
+        result["chunk_id"]
+        for result in results
+    ]
+
+    print("=" * 80)
+    print(f"Example: {index}")
+    print(f"Question: {question}")
+    print(f"Gold IDs: {gold_ids}")
+    print(f"Retrieved IDs: {retrieved_chunk_ids}")
+
+    for rank, result in enumerate(results, start=1):
+        print("-" * 80)
+        print(f"Rank: {rank}")
+        print(f"Chunk ID: {result['chunk_id']}")
+        print(f"Score: {result['score']}")
+        print(f"Title path: {result['metadata']['title_path']}")
+        print(result["text"][:500])
+
 def main() -> None:
     # Load the benchmark dataset containing evaluation questions and
     # their corresponding ground-truth chunk IDs.
     dataset = json.loads(
         DATASET_PATH.read_text(encoding="utf-8")
     )
-
+    
     # Initialize the retriever that will be evaluated.
-    retriever = Retriever()
-
+    retriever = Retriever(
+        embedding_service=EmbeddingService(),
+        vector_store=VectorStore()
+    )
+    debug(dataset, retriever)
     # Initialize accumulators for Recall@k metrics.
     totals = {
         f"recall@{k}": 0
@@ -79,6 +113,7 @@ def main() -> None:
             result["chunk_id"]
             for result in results
         ]
+        
 
         # Update Recall@k counters.
         for k in TOP_K_VALUES:
