@@ -1,52 +1,24 @@
-from app.chunker import chunk_markdown
+from app.build_chunks import build_chunks
 from app.embeddings import EmbeddingService
-from app.loaders import load_markdown_files
 from app.vector_store import VectorStore
 
-from app.config import settings
 
+def run_ingest() -> None:
+    # Build chunks using the shared chunking pipeline.
+    all_chunks = build_chunks()
 
-def is_low_value_chunk(chunk: dict) -> bool:
-    return (
-        chunk["source_file"].endswith("_index.md")
-        and chunk["word_count"] < 50
-        and not chunk["links"]
-    )
-
-
-def run_ingest():
-    # Load all raw Markdown documents from the configured documentation
-    # directory. Each document should contain its text and source path.
-    docs = sorted(
-        load_markdown_files(settings.raw_docs_dir),
-        key=lambda doc: doc["path"],
-    )
-
-    # Collect chunks from all documents before embedding them.
-    # This allows us to assign globally unique chunk IDs.
-    all_chunks = []
-
-    for doc in docs:
-        # Split one raw Markdown document into semantic chunks.
-        # chunk_markdown() handles chunk-specific cleaning internally.
-        chunks = chunk_markdown(
-            markdown=doc["text"],
-            source_file=doc["path"],
-        )
-
-        all_chunks.extend(chunks)
-
-    # Assign a globally unique ID to every chunk.
-    # This ID can later be used in Qdrant payloads and evaluation datasets
-    # as a stable reference to retrieved chunks.
-    for chunk_id, chunk in enumerate(all_chunks):
-        chunk["chunk_id"] = chunk_id
+    # Remove chunks that are unlikely to improve retrieval quality.
+    all_chunks = [
+        chunk
+        for chunk in all_chunks
+        if not is_low_value_chunk(chunk)
+    ]
 
     # Initialize the embedding model used to convert chunk texts into vectors.
     embedding_model = EmbeddingService()
 
-    # Extract only the text field because embeddings should be generated
-    # from chunk content, not from metadata.
+    # Extract only chunk content because embeddings should not be generated
+    # from metadata.
     texts = [
         chunk["text"]
         for chunk in all_chunks
@@ -58,8 +30,7 @@ def run_ingest():
     # Initialize the vector store client.
     store = VectorStore()
 
-    # Recreate the collection before inserting new vectors.
-    # This removes old data and ensures the index matches the current chunks.
+    # Recreate the collection so the index matches the current chunk set.
     store.recreate_collection(
         vector_size=len(vectors[0]),
     )
@@ -73,6 +44,17 @@ def run_ingest():
     print(
         f"Indexed {len(all_chunks)} chunks"
     )
+
+
+def is_low_value_chunk(chunk: dict) -> bool:
+    """Return True for short index chunks without useful links."""
+
+    return (
+        chunk["source_file"].endswith("_index.md")
+        and chunk["word_count"] < 50
+        and not chunk["links"]
+    )
+
 
 if __name__ == "__main__":
     run_ingest()
