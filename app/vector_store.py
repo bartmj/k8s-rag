@@ -94,4 +94,4 @@ class VectorStore:
             with_payload=True,
         )
 
-        return response.pointss
+        return response.points

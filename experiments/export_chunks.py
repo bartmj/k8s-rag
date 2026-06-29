@@ -5,7 +5,7 @@ from app.build_chunks import build_chunks
 
 
 def export_chunks(
-    output_path: str = "experiments/results/chunks_with_ids.json",
+    output_path: str = "data/processed/chunks_with_ids.json",
     limit: int | None = None,
 ) -> None:
     """

@@ -6,7 +6,7 @@ from app.retriever import Retriever
 from app.vector_store import VectorStore
 
 
-DATASET_PATH = Path("data/processed/chunks.json")
+DATASET_PATH = Path("data/processed/evaluation_dataset.json")
 OUTPUT_PATH = Path("experiments/results/retriever_metrics.json")
 
 TOP_K_VALUES = [1, 3, 5]

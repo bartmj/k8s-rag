@@ -5,7 +5,7 @@ from tqdm import tqdm
 from openai import OpenAI
 
 
-INPUT_PATH = Path("experiments/results/chunks_preview.json")
+INPUT_PATH = ...
 OUTPUT_PATH = Path("experiments/results/evaluation_dataset.json")
 
 MODEL = "qwen3:8b"
