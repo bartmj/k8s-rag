@@ -4,7 +4,6 @@ from xmlrpc import client
 from qdrant_client import models
 from sentence_transformers import SentenceTransformer
 
-from app.ingest import RAW_DOCS_DIR
 from app.vector_store import VectorStore
 from app.loaders import load_markdown_files
 from app.cleaner import clean_markdown
@@ -13,11 +12,13 @@ from experiments.configs import HNSW_CONFIGS, COLLECTIONS
 import numpy as np
 from datasets import load_dataset
 
+from app.config import settings
+
 
 # przygotowuje dane z katalogu RAW_DOCS_DIR, ładując pliki markdown, 
 # czyszcząc je i dzieląc na chunki zgodnie z logiką w app.chunker
 def prepare_k8_dataset() -> list[dict]:
-    docs = load_markdown_files(RAW_DOCS_DIR)
+    docs = load_markdown_files(settings.raw_docs_dir)
     print(docs[0].keys())
     print(docs[0])
     all_chunks = []

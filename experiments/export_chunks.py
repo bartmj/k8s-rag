@@ -4,10 +4,11 @@ from pathlib import Path
 from app.chunker import chunk_markdown
 from app.loaders import load_markdown_files
 
-RAW_DOCS_DIR = "data/kubernetes-website/content/en/docs"
+from app.config import settings
 
-def export_chunks_to_json(
-    output_path: str = "experiments/results/chunks_preview.json",
+
+def export_chunks(
+    output_path: str = "experiments/results/chunks_with_ids.json",
     limit: int | None = None,
 ) -> None:
     """
@@ -19,7 +20,7 @@ def export_chunks_to_json(
     """
 
     docs = sorted(
-    load_markdown_files(RAW_DOCS_DIR),
+    load_markdown_files(settings.raw_docs_dir),
         key=lambda doc: doc["path"],
     )
     exported_chunks = []
@@ -91,4 +92,4 @@ def export_chunks_for_file(
 
 
 if __name__ == "__main__":
-    export_chunks_to_json()
+    export_chunks()

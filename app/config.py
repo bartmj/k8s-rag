@@ -1,7 +1,11 @@
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    # Paths
+    raw_docs_dir: Path = Path("data/kubernetes-website/content/en/docs")
+
     # Qdrant
     qdrant_url: str
     qdrant_api_key: str | None = None

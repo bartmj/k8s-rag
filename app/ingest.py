@@ -3,8 +3,7 @@ from app.embeddings import EmbeddingService
 from app.loaders import load_markdown_files
 from app.vector_store import VectorStore
 
-
-RAW_DOCS_DIR = "data/kubernetes-website/content/en/docs"
+from app.config import settings
 
 
 def is_low_value_chunk(chunk: dict) -> bool:
@@ -19,7 +18,7 @@ def run_ingest():
     # Load all raw Markdown documents from the configured documentation
     # directory. Each document should contain its text and source path.
     docs = sorted(
-        load_markdown_files(RAW_DOCS_DIR),
+        load_markdown_files(settings.raw_docs_dir),
         key=lambda doc: doc["path"],
     )
 
