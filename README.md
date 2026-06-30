@@ -151,7 +151,7 @@ curl http://localhost:11434/api/generate \
 curl http://localhost:11434/api/generate \
   -d '{
     "model": "qwen3:8b",
-    "prompt": "What is a Pod in Kubernetes?",
+    "prompt": "What should you do if the default StorageClass does not fit well with your expected workload?",
     "stream": false,
     "think": false
   }'
