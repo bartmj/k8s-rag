@@ -157,6 +157,16 @@ curl http://localhost:11434/api/generate \
   }'
 ```
 
+```bash
+curl -s http://localhost:11434/api/generate \
+  -d '{
+    "model": "qwen3:8b",
+    "prompt": "What should you do if the default StorageClass does not fit well with your expected workload?",
+    "stream": false,
+    "think": false
+  }' | jq -r '.response'
+```
+
 ## generowanie benchmarku
 Etap 1 – prototyp
 
