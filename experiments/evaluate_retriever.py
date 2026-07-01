@@ -7,14 +7,15 @@ from app.vector_store import VectorStore
 
 
 DATASET_PATH = Path("data/processed/evaluation_dataset.json")
-OUTPUT_PATH = Path("experiments/results/retriever_metrics.json")
+OUTPUT_PATH = Path("experiments/results/retriever_evaluation.json")
+CHUNKS_PATH = Path("data/processed/chunks_with_ids.json")
 
 TOP_K_VALUES = [1, 3, 5]
 
 
 def hit_at_k(
     retrieved_ids: list[int],
-    gold_ids: list[int],
+    gold_ids: set[int],
     k: int,
 ) -> int:
     """
@@ -29,7 +30,7 @@ def hit_at_k(
 
 def reciprocal_rank(
     retrieved_ids: list[int],
-    gold_ids: list[int],
+    gold_ids: set[int],
 ) -> float:
     """
     Returns the reciprocal rank of the first relevant retrieved chunk.
@@ -44,48 +45,30 @@ def reciprocal_rank(
     return 0.0
 
 
-def debug(dataset: list[dict], retriever: Retriever) -> None:
-    for index, sample in enumerate(dataset[:10], start=1):
-        question = sample["question"]
-        gold_ids = sample["gold_chunk_ids"]
-
-    results = retriever.search(
-        question=question,
-        limit=5,
-    )
-
-    retrieved_chunk_ids = [
-        result["chunk_id"]
-        for result in results
-    ]
-
-    print("=" * 80)
-    print(f"Example: {index}")
-    print(f"Question: {question}")
-    print(f"Gold IDs: {gold_ids}")
-    print(f"Retrieved IDs: {retrieved_chunk_ids}")
-
-    for rank, result in enumerate(results, start=1):
-        print("-" * 80)
-        print(f"Rank: {rank}")
-        print(f"Chunk ID: {result['chunk_id']}")
-        print(f"Score: {result['score']}")
-        print(f"Title path: {result['metadata']['title_path']}")
-        print(result["text"][:500])
-
 def main() -> None:
     # Load the benchmark dataset containing evaluation questions and
     # their corresponding ground-truth chunk IDs.
     dataset = json.loads(
         DATASET_PATH.read_text(encoding="utf-8")
     )
+
+    # Load all chunks to include the expected (gold) chunk content
+    # in failure reports.
+    chunks = json.loads(
+        CHUNKS_PATH.read_text(encoding="utf-8")
+    )
+
+    chunk_by_id = {
+        chunk["chunk_id"]: chunk
+        for chunk in chunks
+    }
     
     # Initialize the retriever that will be evaluated.
     retriever = Retriever(
         embedding_service=EmbeddingService(),
         vector_store=VectorStore()
     )
-    debug(dataset, retriever)
+    
     # Initialize accumulators for Recall@k metrics.
     totals = {
         f"recall@{k}": 0
@@ -97,13 +80,16 @@ def main() -> None:
 
     # Retrieve enough results to evaluate the largest requested k.
     max_k = max(TOP_K_VALUES)
+    
+
+    failures = []
 
     for example in dataset:
         question = example["question"]
-        gold_ids = example["gold_chunk_ids"]
+        gold_ids = set(example["gold_chunk_ids"])
 
         # Retrieve the top-k candidate chunks for the evaluation question.
-        results = retriever.search(
+        results_top_k = retriever.search(
             question=question,
             limit=max_k,
         )
@@ -111,10 +97,50 @@ def main() -> None:
         # Extract chunk IDs from the retrieved results.
         retrieved_ids = [
             result["chunk_id"]
-            for result in results
+            for result in results_top_k
         ]
-        
 
+
+        results_top_20 = retriever.search(
+            question=question,
+            limit=20,
+        )
+                
+        if not gold_ids.intersection(retrieved_ids):
+            failures.append({
+                "question": question,
+                "gold_chunk_ids": list(gold_ids),
+                "gold_chunks": [
+                    {
+                        "chunk_id": chunk_id,
+                        "title_path": chunk_by_id[chunk_id]["title_path"],
+                        "source_file": chunk_by_id[chunk_id]["source_file"],
+                        "text_preview": chunk_by_id[chunk_id]["text"][:500],
+                    }
+                    for chunk_id in gold_ids
+                ],
+                "gold_rank_in_top_20": next(
+                    (
+                        i + 1
+                        for i, r in enumerate(results_top_20)
+                        if r["chunk_id"] in gold_ids
+                    ),
+                    None,
+                ),
+                    "returned_chunk_ids": retrieved_ids,
+                "results": [
+                    {
+                        "rank": i + 1,
+                        "chunk_id": r["chunk_id"],
+                        "score": r["score"],
+                        "title_path": r["metadata"].get("title_path"),
+                        "source_file": r["metadata"].get("source_file"),
+                        "text_preview": r["text"][:500],
+                    }
+                    for i, r in enumerate(results_top_k)
+                ],
+            })
+        
         # Update Recall@k counters.
         for k in TOP_K_VALUES:
             totals[f"recall@{k}"] += hit_at_k(
@@ -146,14 +172,19 @@ def main() -> None:
         exist_ok=True,
     )
 
+    output = {
+        "metrics": metrics,
+        "failures": failures,
+    }
+
     # Save the evaluation metrics for later comparison.
     OUTPUT_PATH.write_text(
-        json.dumps(metrics, indent=2),
+        json.dumps(output, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
 
-    # Print the metrics for quick inspection.
-    print(json.dumps(metrics, indent=2))
+    # Print the output for quick inspection.
+    print(json.dumps(output, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
