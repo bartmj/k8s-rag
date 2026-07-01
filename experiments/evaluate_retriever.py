@@ -3,6 +3,7 @@ from pathlib import Path
 
 from app.embeddings import EmbeddingService
 from app.retriever import Retriever
+from app.sparse_embeddings import SparseEmbeddingService
 from app.vector_store import VectorStore
 
 
@@ -66,6 +67,7 @@ def main() -> None:
     # Initialize the retriever that will be evaluated.
     retriever = Retriever(
         embedding_service=EmbeddingService(),
+        sparse_embedding_service=SparseEmbeddingService(),  
         vector_store=VectorStore()
     )
     

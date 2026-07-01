@@ -114,10 +114,11 @@ class VectorStore:
                 )
             ],
             query=models.FusionQuery(
-                fusing=models.Fusion.RRF,
+                fusion=models.Fusion.RRF,
             ),
             limit=limit,
             with_payload=True,
         )
 
         return response.points
+
