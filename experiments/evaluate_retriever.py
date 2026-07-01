@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
+from tqdm import tqdm
 
 from app.embeddings import EmbeddingService
+from app.reranker import Reranker
 from app.retriever import Retriever
 from app.sparse_embeddings import SparseEmbeddingService
 from app.vector_store import VectorStore
@@ -67,8 +69,9 @@ def main() -> None:
     # Initialize the retriever that will be evaluated.
     retriever = Retriever(
         embedding_service=EmbeddingService(),
-        sparse_embedding_service=SparseEmbeddingService(),  
-        vector_store=VectorStore()
+        sparse_embedding_service=SparseEmbeddingService(),
+        vector_store=VectorStore(),
+        reranker=Reranker(),
     )
     
     # Initialize accumulators for Recall@k metrics.
@@ -86,7 +89,8 @@ def main() -> None:
 
     failures = []
 
-    for example in dataset:
+    for example in tqdm(dataset, desc="Evaluating"):
+
         question = example["question"]
         gold_ids = set(example["gold_chunk_ids"])
 

@@ -9,6 +9,8 @@ A Retrieval-Augmented Generation (RAG) application for answering Kubernetes-rela
 
 ## TODO
 
+* `reranker` – przejrzeć jeszcze raz linijka po linjce
+* poczytać https://qdrant.tech/course/essentials/day-3/hybrid-search-demo/
 * `upsert_chunks` – reduce cognitive complexity
 * `chunker` – reduce cognitive complexity
 
@@ -186,3 +188,12 @@ To już wystarczy do pierwszych testów retrievera.
 Etap 3 – pełny benchmark
 
 Dopiero gdy prompt będzie dopracowany, wygeneruj pytania dla wszystkich chunków. To możesz zostawić na noc.
+
+###
+Masz więc bardzo logiczną sekwencję eksperymentów do opisania:
+
+Dense retrieval (baseline)
+Hybrid retrieval (dense + sparse) → wyraźna poprawa Recall i MRR
+Hybrid + reranker → próba dalszej poprawy Recall@1 i MRR
+
+To jest spójna ścieżka badawcza i łatwa do uzasadnienia w pracy.
