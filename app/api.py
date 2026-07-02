@@ -6,26 +6,33 @@ from app.config import settings
 from app.embeddings import EmbeddingService
 from app.qa import QAService
 from app.retriever import Retriever
+from app.sparse_embeddings import SparseEmbeddingService
 from app.vector_store import VectorStore
 
 
 app = FastAPI()
 
+# Initialize embedding services.
 embedding_service = EmbeddingService()
+sparse_embedding_service = SparseEmbeddingService()
+
+# Initialize vector store.
 vector_store = VectorStore()
 
+# Initialize retriever.
 retriever = Retriever(
     embedding_service=embedding_service,
+    sparse_embedding_service=sparse_embedding_service,
     vector_store=vector_store,
 )
 
+# Initialize LLM client.
 client = OpenAI(
     api_key=settings.llm_api_key,
     base_url=settings.llm_base_url,
 )
 
-print("base_url =", client.base_url)
-
+# Initialize QA service.
 qa_service = QAService(
     retriever=retriever,
     client=client,
