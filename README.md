@@ -117,10 +117,10 @@ docker compose build --no-cache app
 python -m experiments.benchmark_hnsw
 ```
 
-### Export chunk preview
+### Build chunks
 
 ```bash
-python -m experiments.export_chunks
+python -m app.build_chunks
 ```
 
 ### Local development workflow

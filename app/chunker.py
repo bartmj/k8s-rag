@@ -124,6 +124,7 @@ def extract_title(markdown: str, source_file: str) -> str:
 
 
 def remove_front_matter(markdown: str) -> str:
+    # Remove YAML front matter from the beginning of the Markdown document.
     return re.sub(
         r"^---\n.*?\n---\n?",
         "",
@@ -248,6 +249,7 @@ def replace_links_with_anchor_text(markdown: str) -> str:
 
 
 def remove_html_comments(markdown: str) -> str:
+    # Remove HTML comments from the Markdown content.
     return re.sub(
         r"<!--.*?-->",
         "",
@@ -585,12 +587,50 @@ def remove_duplicate_heading(text: str, title_path: str) -> str:
     return "\n".join(lines).strip()
 
 
+def extract_code_sample_files(markdown: str) -> list[str]:
+    # Extract Hugo code_sample shortcode file paths.
+    return re.findall(
+        r'{{%?\s*code_sample\s+file="([^"]+)"\s*%?}}',
+        markdown,
+    )
+
+
+def load_code_sample(code_sample_file: str) -> str:
+    # Kubernetes code samples are stored in content/en/examples.
+    path = Path("data/kubernetes-website/content/en/examples") / code_sample_file
+
+    if not path.exists():
+        return ""
+
+    return path.read_text(encoding="utf-8").strip()
+
+
+def format_code_sample_chunk(
+    title: str,
+    title_path: str,
+    code_sample_file: str,
+    code_sample_text: str,
+) -> str:
+    # Add document and section context so the code sample is easier to
+    # retrieve semantically.
+    return (
+        f"Title: {title}\n"
+        f"Section: {title_path}\n"
+        f"Code sample: {code_sample_file}\n\n"
+        f"```yaml\n{code_sample_text}\n```"
+    )
+
+
 def chunk_markdown(
     markdown: str,
     source_file: str,
 ) -> list[dict]:
     title = extract_title(markdown, source_file)
     base_url = build_k8s_url(source_file)
+
+    # Extract code sample references before cleaning, because cleaning may
+    # replace Hugo shortcodes with plain text markers.
+    code_sample_files = extract_code_sample_files(markdown)
 
     cleaned_markdown = clean_markdown_for_chunking(
         markdown=markdown,
@@ -627,8 +667,37 @@ def chunk_markdown(
                 "title_path": title_path,
                 "url": build_section_url(base_url, title_path, title),
                 "links": links,
-                "chunk_index": index,
+                "chunk_type": "text",
+                "chunk_index": len(chunks),
                 "word_count": count_words(section_text),
+            }
+        )
+
+    for code_sample_file in code_sample_files:
+        code_sample_text = load_code_sample(code_sample_file)
+
+        if not code_sample_text:
+            continue
+
+        code_sample_chunk_text = format_code_sample_chunk(
+            title=title,
+            title_path=title_path,
+            code_sample_file=code_sample_file,
+            code_sample_text=code_sample_text,
+        )
+
+        chunks.append(
+            {
+                "text": code_sample_chunk_text,
+                "source_file": source_file,
+                "title": title,
+                "title_path": f"{title} > Code sample: {code_sample_file}",
+                "url": base_url,
+                "links": [],
+                "chunk_type": "code_sample",
+                "code_sample_file": code_sample_file,
+                "chunk_index": len(chunks),
+                "word_count": count_words(code_sample_chunk_text),
             }
         )
 
