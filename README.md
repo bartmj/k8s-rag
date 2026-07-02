@@ -9,6 +9,10 @@ A Retrieval-Augmented Generation (RAG) application for answering Kubernetes-rela
 
 ## TODO
 
+* dodać nowe sekcje:
+git sparse-checkout add \
+  content/en/docs/concepts/overview \
+  content/en/docs/concepts/containers
 * `reranker` – przejrzeć jeszcze raz linijka po linjce
 * poczytać https://qdrant.tech/course/essentials/day-3/hybrid-search-demo/
 * `upsert_chunks` – reduce cognitive complexity
@@ -69,6 +73,7 @@ curl -X POST http://localhost:8000/search \
   -H "Content-Type: application/json" \
   -d '{"question":"What is a Pod?","limit":5}'
 ```
+
 
 ## Development
 
