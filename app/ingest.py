@@ -7,13 +7,6 @@ def run_ingest() -> None:
     # Build chunks using the shared chunking pipeline.
     all_chunks = build_chunks()
 
-    # Remove chunks that are unlikely to improve retrieval quality.
-    all_chunks = [
-        chunk
-        for chunk in all_chunks
-        if not is_low_value_chunk(chunk)
-    ]
-
     # Initialize the embedding model used to convert chunk texts into vectors.
     dense_embedding_service = EmbeddingService()
 
@@ -50,16 +43,6 @@ def run_ingest() -> None:
 
     print(
         f"Indexed {len(all_chunks)} chunks"
-    )
-
-
-def is_low_value_chunk(chunk: dict) -> bool:
-    """Return True for short index chunks without useful links."""
-
-    return (
-        chunk["source_file"].endswith("_index.md")
-        and chunk["word_count"] < 50
-        and not chunk["links"]
     )
 
 

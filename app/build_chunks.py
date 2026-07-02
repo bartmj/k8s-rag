@@ -10,13 +10,13 @@ from app.config import settings
 OUTPUT_PATH = Path("data/processed/chunks.json")
 
 
-# def is_low_value_chunk(chunk: dict) -> bool:
-#     """Return True for small index chunks that are not useful for retrieval."""
-#     return (
-#         chunk["source_file"].endswith("_index.md")
-#         and chunk["word_count"] < 50
-#         and not chunk["links"]
-#     )
+def is_low_value_chunk(chunk: dict) -> bool:
+    """Return True for small index chunks that are not useful for retrieval."""
+    return (
+        chunk["source_file"].endswith("_index.md")
+        and chunk["word_count"] < 50
+        and not chunk["links"]
+    )
 
 
 def build_chunks() -> list[dict]:
@@ -37,7 +37,7 @@ def build_chunks() -> list[dict]:
         chunks = [
             chunk
             for chunk in chunks
-            # if not is_low_value_chunk(chunk)
+            if not is_low_value_chunk(chunk)
         ]
 
         all_chunks.extend(chunks)

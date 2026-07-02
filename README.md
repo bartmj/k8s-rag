@@ -36,6 +36,10 @@ ollama serve
 ### Docker Compose
 
 ```bash
+docker compose build
+```
+
+```bash
 docker compose up --build app qdrant ollama
 ```
 
@@ -163,7 +167,7 @@ curl http://localhost:11434/api/generate \
 curl -s http://localhost:11434/api/generate \
   -d '{
     "model": "qwen3:8b",
-    "prompt": "What should you do if the default StorageClass does not fit well with your expected workload?",
+    "prompt": "What is a ConfigMap?",
     "stream": false,
     "think": false
   }' | jq -r '.response'
