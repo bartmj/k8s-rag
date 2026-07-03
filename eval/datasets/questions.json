@@ -1,0 +1,14 @@
+[
+  {
+    "question": "How do I create a Pod in Kubernetes?",
+    "limit": 5
+  },
+  {
+    "question": "What is a ConfigMap in Kubernetes?",
+    "limit": 5
+  },
+  {
+    "question": "How does a Service differ from an Ingress?",
+    "limit": 5
+  }
+]

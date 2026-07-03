@@ -9,8 +9,8 @@ from app.sparse_embeddings import SparseEmbeddingService
 from app.vector_store import VectorStore
 
 
-DATASET_PATH = Path("data/processed/evaluation_dataset.json")
-OUTPUT_PATH = Path("experiments/results/retriever_evaluation.json")
+DATASET_PATH = Path("eval/datasets/evaluation_dataset.json")
+OUTPUT_PATH = Path("eval/results/retriever_evaluation.json")
 CHUNKS_PATH = Path("data/processed/chunks.json")
 
 TOP_K_VALUES = [1, 3, 5]

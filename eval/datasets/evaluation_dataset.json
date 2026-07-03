@@ -1,0 +1,920 @@
+[
+  {
+    "question": "What is the main difference between Pod Security Admission and PodSecurityPolicy in terms of modifying pods?",
+    "answer": "Pod Security Admission is a non-mutating admission controller, meaning it won't modify pods before validating them.",
+    "gold_chunk_ids": [
+      1092
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/migrate-from-psp.md",
+    "title_path": "Migrate from PodSecurityPolicy to the Built-In PodSecurity Admission Controller > Overall approach > 0. Decide whether Pod Security Admission is right for you {#is-psa-right-for-you}"
+  },
+  {
+    "question": "What are three limitations of Pod Security Admission compared to PodSecurityPolicy?",
+    "answer": "Setting default security constraints, fine-grained control over policy definition, and sub-namespace policy granularity.",
+    "gold_chunk_ids": [
+      1092
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/migrate-from-psp.md",
+    "title_path": "Migrate from PodSecurityPolicy to the Built-In PodSecurity Admission Controller > Overall approach > 0. Decide whether Pod Security Admission is right for you {#is-psa-right-for-you}"
+  },
+  {
+    "question": "What is the maximum amount of memory that can be requested by all pods on a node with 32Gi of memory, given the kubeReserved settings?",
+    "answer": "28.5Gi",
+    "gold_chunk_ids": [
+      933
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/reserve-compute-resources.md",
+    "title_path": "Reserve Compute Resources for System Daemons > Node Allocatable > Example Scenario"
+  },
+  {
+    "question": "If kubeReserved and systemReserved resources are not enforced, what is the threshold for node memory usage that triggers pod eviction by kubelet?",
+    "answer": "31.5Gi",
+    "gold_chunk_ids": [
+      933
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/reserve-compute-resources.md",
+    "title_path": "Reserve Compute Resources for System Daemons > Node Allocatable > Example Scenario"
+  },
+  {
+    "question": "What is the default value for the max-allowable-numa-nodes policy option in Kubernetes?",
+    "answer": "8",
+    "gold_chunk_ids": [
+      969
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/topology-manager.md",
+    "title_path": "Control Topology Management Policies on a node > How topology manager works > Topology manager policy options > `max-allowable-numa-nodes` {#policy-option-max-allowable-numa-nodes}"
+  },
+  {
+    "question": "What is the minimum number of NUMA nodes required for a Kubernetes node to allow the Topology Manager to be enabled?",
+    "answer": "More than 8",
+    "gold_chunk_ids": [
+      969
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/topology-manager.md",
+    "title_path": "Control Topology Management Policies on a node > How topology manager works > Topology manager policy options > `max-allowable-numa-nodes` {#policy-option-max-allowable-numa-nodes}"
+  },
+  {
+    "question": "How can you deploy a canary version of an application in a Kubernetes cluster while keeping the rest of the application running?",
+    "answer": "By setting up two ReplicationControllers: one for the majority of the pods with labels indicating the stable track and another for a single pod with labels indicating the canary track.",
+    "gold_chunk_ids": [
+      436
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/replicationcontroller.md",
+    "title_path": "ReplicationController > How a ReplicationController works > Common usage patterns > Multiple release tracks"
+  },
+  {
+    "question": "What happens if a resource in Kubernetes cannot be read due to encryption key changes and the key cannot be restored?",
+    "answer": "The only option is to delete the entry from the etcd directly. Until it is deleted or a valid decryption key is provided, any API calls attempting to read that resource will fail.",
+    "gold_chunk_ids": [
+      727
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/encrypt-data.md",
+    "title_path": "Encrypting Confidential Data at Rest > Do not use this for your own cluster!"
+  },
+  {
+    "question": "What should be done if a node's pod subnet configuration files need to be removed after rejoining a Kubernetes cluster with Flannel?",
+    "answer": "Remove the old pod subnet configuration files located at C:\\k\\SourceVip.json and C:\\k\\SourceVipRequest.json.",
+    "gold_chunk_ids": [
+      1263
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/debug/debug-cluster/windows.md",
+    "title_path": "Windows debugging tips > Node-level troubleshooting {#troubleshooting-node} > Network troubleshooting {#troubleshooting-network} > Flannel troubleshooting"
+  },
+  {
+    "question": "How can one resolve the issue where Flanneld is stuck in 'Waiting for the Network to be created' state?",
+    "answer": "Relaunch flanneld.exe by setting the environment variable NODENAME to the WindowsWorker_Hostname and running the command C:\\flannel\\flanneld.exe --kubeconfig-file=c:\\k\\config --iface=<WindowsWorkerNode_IP> --ip-masq=1 --kube-subnet-mgr=1.",
+    "gold_chunk_ids": [
+      1263
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/debug/debug-cluster/windows.md",
+    "title_path": "Windows debugging tips > Node-level troubleshooting {#troubleshooting-node} > Network troubleshooting {#troubleshooting-network} > Flannel troubleshooting"
+  },
+  {
+    "question": "What flag should be added to disable the Node IPAM controller in kube-controller-manager for version N + 1?",
+    "answer": "--controllers=*,-nodeipam",
+    "gold_chunk_ids": [
+      689
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/controller-manager-leader-migration.md",
+    "title_path": "Migrate Replicated Control Plane To Use Cloud Controller Manager > wildcard version, with nodeipam"
+  },
+  {
+    "question": "How can you stay informed about security updates in Kubernetes?",
+    "answer": "Join the kubernetes-announce group for emails about security announcements.",
+    "gold_chunk_ids": [
+      954
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/securing-a-cluster.md",
+    "title_path": "Securing a Cluster > vulnerabilities in the past. > What's next"
+  },
+  {
+    "question": "Where can you find more information on how to report vulnerabilities in Kubernetes?",
+    "answer": "See the security reporting page for more information.",
+    "gold_chunk_ids": [
+      954
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/securing-a-cluster.md",
+    "title_path": "Securing a Cluster > vulnerabilities in the past. > What's next"
+  },
+  {
+    "question": "What is the difference in resource management between init containers and regular containers in Kubernetes?",
+    "answer": "Resource requests and limits for init containers are managed differently than those for regular containers.",
+    "gold_chunk_ids": [
+      515
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/init-containers.md",
+    "title_path": "Init Containers > Understanding init containers > Differences from regular containers"
+  },
+  {
+    "question": "Can init containers use lifecycle, livenessProbe, readinessProbe, or startupProbe fields like regular containers?",
+    "answer": "No, init containers do not support the lifecycle, livenessProbe, readinessProbe, or startupProbe fields.",
+    "gold_chunk_ids": [
+      515
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/init-containers.md",
+    "title_path": "Init Containers > Understanding init containers > Differences from regular containers"
+  },
+  {
+    "question": "How can you check if the CoreDNS pods are running in the kube-system namespace?",
+    "answer": "Use the command 'kubectl get pods --namespace=kube-system -l k8s-app=kube-dns' to check if the CoreDNS pods are running.",
+    "gold_chunk_ids": [
+      713
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/dns-debugging-resolution.md",
+    "title_path": "Debugging DNS Resolution > Create a simple Pod to use as a test environment > Check the local DNS configuration first > Check for errors in the DNS pod"
+  },
+  {
+    "question": "What should you do if no CoreDNS Pod is running in the kube-system namespace?",
+    "answer": "If no CoreDNS Pod is running, you will need to deploy the DNS add-on manually.",
+    "gold_chunk_ids": [
+      713
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/dns-debugging-resolution.md",
+    "title_path": "Debugging DNS Resolution > Create a simple Pod to use as a test environment > Check the local DNS configuration first > Check for errors in the DNS pod"
+  },
+  {
+    "question": "What must be true about the source and destination PersistentVolumeClaims when performing a clone operation in Kubernetes?",
+    "answer": "Source and destination PersistentVolumeClaims must be in the same namespace.",
+    "gold_chunk_ids": [
+      253
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/volume-pvc-datasource.md",
+    "title_path": "CSI Volume Cloning > Introduction"
+  },
+  {
+    "question": "What limitations exist regarding the storage classes of the source and destination PersistentVolumeClaims during a clone operation?",
+    "answer": "The destination volume can be the same or a different storage class as the source, and the storageClassName can be omitted if the default storage class is used.",
+    "gold_chunk_ids": [
+      253
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/volume-pvc-datasource.md",
+    "title_path": "CSI Volume Cloning > Introduction"
+  },
+  {
+    "question": "What command is used to convert Docker Compose files into OpenShift resources?",
+    "answer": "kompose --provider openshift --file buildconfig/docker-compose.yml convert",
+    "gold_chunk_ids": [
+      1158
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/translate-compose-kubernetes.md",
+    "title_path": "Translate a Docker Compose File to Kubernetes Resources > Windows > `kompose convert` > OpenShift `kompose convert` example"
+  },
+  {
+    "question": "What must be defined for a Job if you want to use a `.spec.podFailurePolicy` field?",
+    "answer": "You must also define that Job's pod template with `.spec.restartPolicy` set to `Never`.",
+    "gold_chunk_ids": [
+      398
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/job.md",
+    "title_path": "Jobs > Running an example Job > Handling Pod and container failures > Pod failure policy {#pod-failure-policy}"
+  },
+  {
+    "question": "What happens when no rule matches a Pod failure under `spec.podFailurePolicy.rules`?",
+    "answer": "The default handling applies.",
+    "gold_chunk_ids": [
+      398
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/job.md",
+    "title_path": "Jobs > Running an example Job > Handling Pod and container failures > Pod failure policy {#pod-failure-policy}"
+  },
+  {
+    "question": "What command should be used to create a Kubernetes Secret of type `kubernetes.io/dockerconfigjson` from an existing Docker configuration file?",
+    "answer": "kubectl create secret generic regcred --from-file=.dockerconfigjson=<path/to/.docker/config.json> --type=kubernetes.io/dockerconfigjson",
+    "gold_chunk_ids": [
+      1102
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/pull-image-private-registry.md",
+    "title_path": "Pull an Image from a Private Registry > Log in to Docker Hub > Create a Secret based on existing credentials {#registry-secret-existing-credentials}"
+  },
+  {
+    "question": "What is the correct way to handle the `.dockerconfigjson` field when creating a Secret of type `kubernetes.io/dockerconfigjson`?",
+    "answer": "The `.dockerconfigjson` field should be set to the base64 encoded string of the Docker configuration file.",
+    "gold_chunk_ids": [
+      1102
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/pull-image-private-registry.md",
+    "title_path": "Pull an Image from a Private Registry > Log in to Docker Hub > Create a Secret based on existing credentials {#registry-secret-existing-credentials}"
+  },
+  {
+    "question": "What does Kubernetes sum up to determine the Pod's resource request for CPU?",
+    "answer": "The sum of the `spec.containers[].resources.requests.cpu` values for all containers in the Pod.",
+    "gold_chunk_ids": [
+      11
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Requests and limits > Pod-level resource specification"
+  },
+  {
+    "question": "How can you specify resource limits at the Pod level for multiple containers?",
+    "answer": "By setting `spec.resources.limits.cpu`, `spec.resources.limits.memory`, and/or `spec.resources.limits.hugepages-<size>` at the Pod level.",
+    "gold_chunk_ids": [
+      11
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Requests and limits > Pod-level resource specification"
+  },
+  {
+    "question": "What happens if a PersistentVolumeClaim is deleted while it is being used as a source for taking a snapshot?",
+    "answer": "If a PersistentVolumeClaim is deleted while it is being used as a source for taking a snapshot, the PersistentVolumeClaim object is not removed immediately. Its removal is postponed until the snapshot is readyToUse or aborted.",
+    "gold_chunk_ids": [
+      261
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/volume-snapshots.md",
+    "title_path": "Volume Snapshots > Introduction > Lifecycle of a volume snapshot and volume snapshot content > Persistent Volume Claim as Snapshot Source Protection"
+  },
+  {
+    "question": "How does the binding process work for a VolumeSnapshot in a pre-provisioned scenario?",
+    "answer": "In a pre-provisioned scenario, the VolumeSnapshot remains unbound until the requested VolumeSnapshotContent object is created.",
+    "gold_chunk_ids": [
+      261
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/volume-snapshots.md",
+    "title_path": "Volume Snapshots > Introduction > Lifecycle of a volume snapshot and volume snapshot content > Persistent Volume Claim as Snapshot Source Protection"
+  },
+  {
+    "question": "How can you list all pods belonging to a StatefulSet with a specific label using kubectl?",
+    "answer": "kubectl get pods -l app.kubernetes.io/name=MyApp",
+    "gold_chunk_ids": [
+      1206
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/debug/debug-application/debug-statefulset.md",
+    "title_path": "Debug a StatefulSet > Debugging a StatefulSet"
+  },
+  {
+    "question": "What does the 'DisruptionTarget' condition indicate in a Pod, and what are some reasons for its occurrence?",
+    "answer": "The 'DisruptionTarget' condition indicates that the Pod is about to be deleted due to specific operations or events. Reasons include PreemptionByScheduler, DeletionByTaintManager, EvictionByEvictionAPI, DeletionByPodGC, and TerminationByKubelet.",
+    "gold_chunk_ids": [
+      527
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-condition.md",
+    "title_path": "Pod Conditions > Structure of a Pod condition > Other Pod conditions {#other-pod-conditions} > DisruptionTarget {#disruption-target}"
+  },
+  {
+    "question": "What happens to a Pod that is marked for deletion by the Pod garbage collector (PodGC)?",
+    "answer": "If a Pod is marked for deletion by the Pod garbage collector and is in a non-terminal phase, it will be marked as failed after being cleaned up.",
+    "gold_chunk_ids": [
+      527
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-condition.md",
+    "title_path": "Pod Conditions > Structure of a Pod condition > Other Pod conditions {#other-pod-conditions} > DisruptionTarget {#disruption-target}"
+  },
+  {
+    "question": "What types of services can be exposed to the internet using Ingress in Kubernetes?",
+    "answer": "Exposing services other than HTTP and HTTPS to the internet typically uses a service of type NodePort or LoadBalancer.",
+    "gold_chunk_ids": [
+      94
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/ingress.md",
+    "title_path": "Ingress > Terminology > What is Ingress?"
+  },
+  {
+    "question": "What mechanism can be used to resize a Pod's resources in Kubernetes without manually terminating and launching new Pods?",
+    "answer": "Through the workload resource that manages it (such as a Deployment or StatefulSet) by updating the resource specifications in the Pod template.",
+    "gold_chunk_ids": [
+      558
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > delays between container restarts will always be 2s > Resizing Pods {#pod-resize} > Resizing by launching replacement Pods"
+  },
+  {
+    "question": "What is a PodDisruptionBudget used for in the context of resizing Pods?",
+    "answer": "It is used to control availability during the process of replacing old Pods with new ones when updating resource specifications.",
+    "gold_chunk_ids": [
+      558
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > delays between container restarts will always be 2s > Resizing Pods {#pod-resize} > Resizing by launching replacement Pods"
+  },
+  {
+    "question": "What happens to a container with a restart policy of 'Always' when it exits with a non-zero status code?",
+    "answer": "It will restart.",
+    "gold_chunk_ids": [
+      545
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Pod lifetime > How Pods handle problems with containers {#container-restarts} > Container restarts {#restart-policy} > Pod-level container restart policy > Restart behavior comparison"
+  },
+  {
+    "question": "Which restart policy would you use for a Deployment to ensure continuous operation of the application?",
+    "answer": "restartPolicy: Always",
+    "gold_chunk_ids": [
+      545
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Pod lifetime > How Pods handle problems with containers {#container-restarts} > Container restarts {#restart-policy} > Pod-level container restart policy > Restart behavior comparison"
+  },
+  {
+    "question": "How can you request resources from a DeviceClass in Kubernetes?",
+    "answer": "You can request resources from a DeviceClass by using ResourceClaims.",
+    "gold_chunk_ids": [
+      1011
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra.md",
+    "title_path": "Allocate Devices to Workloads with DRA > About device allocation with DRA {#about-device-allocation-dra} > Claim resources {#claim-resources}"
+  },
+  {
+    "question": "What command is used to create a ResourceClaimTemplate that requests devices with specific attributes and capacity?",
+    "answer": "Run the command: kubectl apply -f https://k8s.io/examples/dra/resourceclaimtemplate.yaml",
+    "gold_chunk_ids": [
+      1011
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra.md",
+    "title_path": "Allocate Devices to Workloads with DRA > About device allocation with DRA {#about-device-allocation-dra} > Claim resources {#claim-resources}"
+  },
+  {
+    "question": "What does a ReplicaSet do to ensure the stability of Pods?",
+    "answer": "A ReplicaSet maintains a stable set of replica Pods running at any given time.",
+    "gold_chunk_ids": [
+      417
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/replicaset.md",
+    "title_path": "ReplicaSet > How a ReplicaSet works"
+  },
+  {
+    "question": "How does a ReplicaSet determine which Pods to manage?",
+    "answer": "A ReplicaSet manages Pods based on a selector that it uses to identify them.",
+    "gold_chunk_ids": [
+      417
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/replicaset.md",
+    "title_path": "ReplicaSet > How a ReplicaSet works"
+  },
+  {
+    "question": "How do you add an imagePullSecret to a service account in Kubernetes?",
+    "answer": "Modify the default service account for the namespace to include the imagePullSecret by adding a line under 'imagePullSecrets:' with the 'name' field set to the name of the secret.",
+    "gold_chunk_ids": [
+      1066
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/configure-service-account.md",
+    "title_path": "Configure Service Accounts for Pods > Use the default service account to access the API server > Add ImagePullSecrets to a service account > Add image pull secret to service account"
+  },
+  {
+    "question": "What command is used to create an imagePullSecret in Kubernetes?",
+    "answer": "Use the command 'kubectl create secret docker-registry [secret-name] --docker-server=<registry name> --docker-username=DUMMYUSERNAME --docker-password=DUMMYDOCKER_PASSWORD --docker-email=DUMMYDOCKEREMAIL' to create an imagePullSecret.",
+    "gold_chunk_ids": [
+      1066
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/configure-service-account.md",
+    "title_path": "Configure Service Accounts for Pods > Use the default service account to access the API server > Add ImagePullSecrets to a service account > Add image pull secret to service account"
+  },
+  {
+    "question": "What podReplacementPolicy should be set if you want Kubernetes to create replacement pods only when the terminating pod is fully terminal?",
+    "answer": "Failed",
+    "gold_chunk_ids": [
+      413
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/job.md",
+    "title_path": "Jobs > .metadata and .spec omitted > Mutable Scheduling Directives > Delayed creation of replacement pods {#pod-replacement-policy}"
+  },
+  {
+    "question": "What is the recommended action regarding minor version upgrades when using kubeadm?",
+    "answer": "Skipping MINOR versions when upgrading is unsupported.",
+    "gold_chunk_ids": [
+      809
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+    "title_path": "Upgrading kubeadm clusters"
+  },
+  {
+    "question": "What steps should be taken before upgrading a kubeadm cluster to ensure data safety?",
+    "answer": "Make sure to back up any important components, such as app-level state stored in a database.",
+    "gold_chunk_ids": [
+      809
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+    "title_path": "Upgrading kubeadm clusters"
+  },
+  {
+    "question": "What is the role of a Service in Kubernetes and what does it expose?",
+    "answer": "A Service is a top-level resource in the Kubernetes REST API that acts as an abstraction for accessing services and daemons running on a cluster. It exposes an IP address and port for applications to access other services within the cluster.",
+    "gold_chunk_ids": [
+      155
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Services in Kubernetes > API Object"
+  },
+  {
+    "question": "What is Ingress in Kubernetes and what does it do?",
+    "answer": "Ingress exposes HTTP and HTTPS routes from outside the cluster to Services within the cluster. It is used to expose services to the external world and can be configured to handle SSL termination and routing based on hostname.",
+    "gold_chunk_ids": [
+      155
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Services in Kubernetes > API Object"
+  },
+  {
+    "question": "What does the 'source' field in a VolumeSnapshotContent specify?",
+    "answer": "The 'source' field specifies the volume source of the snapshot.",
+    "gold_chunk_ids": [
+      263
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/volume-snapshots.md",
+    "title_path": "Volume Snapshots > Introduction > Volume Snapshot Contents"
+  },
+  {
+    "question": "What is the difference between 'volumeHandle' and 'snapshotHandle' in VolumeSnapshotContent for dynamic and pre-provisioned snapshots respectively?",
+    "answer": "'volumeHandle' is used for dynamic provisioning to identify the volume created on the storage backend, while 'snapshotHandle' is used for pre-provisioned snapshots to identify the volume snapshot created on the storage backend.",
+    "gold_chunk_ids": [
+      263
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/volume-snapshots.md",
+    "title_path": "Volume Snapshots > Introduction > Volume Snapshot Contents"
+  },
+  {
+    "question": "What does the `.spec.successPolicy` allow you to do in a Kubernetes Job?",
+    "answer": "The `.spec.successPolicy` allows you to define more control over when a Job can be declared as succeeded, based on the succeeded pods.",
+    "gold_chunk_ids": [
+      399
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/job.md",
+    "title_path": "Jobs > Running an example Job > Success policy {#success-policy}"
+  },
+  {
+    "question": "How many ways can the `.spec.successPolicy` be configured according to the document?",
+    "answer": "The `.spec.successPolicy` can be configured in three ways: by specifying `succeededIndexes` only, by specifying `succeededCount` only, or by specifying both `succeededIndexes` and `succeededCount`.",
+    "gold_chunk_ids": [
+      399
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/job.md",
+    "title_path": "Jobs > Running an example Job > Success policy {#success-policy}"
+  },
+  {
+    "question": "What action is taken if a Pod's container does not specify its own memory limit within a namespace that has a default memory limit set?",
+    "answer": "The control plane assigns the default memory limit to that container.",
+    "gold_chunk_ids": [
+      864
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+    "title_path": "Configure Default Memory Requests and Limits for a Namespace > Create a namespace"
+  },
+  {
+    "question": "What is the minimum memory requirement for each node in a Kubernetes cluster to ensure it can host containers without memory limit specified?",
+    "answer": "Each node in your cluster must have at least 2 GiB of memory.",
+    "gold_chunk_ids": [
+      864
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/manage-resources/memory-default-namespace.md",
+    "title_path": "Configure Default Memory Requests and Limits for a Namespace > Create a namespace"
+  },
+  {
+    "question": "How can you read metadata for a ResourceClaim named 'gpu-claim' that is directly referenced in Go using the k8s.io/dynamic-resource-allocation/devicemetadata package?",
+    "answer": "dm, err := devicemetadata.ReadResourceClaimMetadata(\"gpu-claim\", \"gpu\")",
+    "gold_chunk_ids": [
+      1008
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/assign-resources/access-dra-device-metadata.md",
+    "title_path": "Access DRA Device Metadata > Access device metadata with a ResourceClaim {#access-metadata-resourceclaim} > Read metadata in your application {#read-metadata-application} > Go applications"
+  },
+  {
+    "question": "What function would you use to read metadata for a template-generated claim named 'my-gpu' with a GPU resource type using the k8s.io/dynamic-resource-allocation/devicemetadata package in Go?",
+    "answer": "dm, err := devicemetadata.ReadResourceClaimTemplateMetadata(\"my-gpu\", \"gpu\")",
+    "gold_chunk_ids": [
+      1008
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/assign-resources/access-dra-device-metadata.md",
+    "title_path": "Access DRA Device Metadata > Access device metadata with a ResourceClaim {#access-metadata-resourceclaim} > Read metadata in your application {#read-metadata-application} > Go applications"
+  },
+  {
+    "question": "What Kubernetes field can be used to pass the pod's unique ID to a container as an environment variable?",
+    "answer": "metadata.uid",
+    "gold_chunk_ids": [
+      508
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/downward-api.md",
+    "title_path": "Downward API > Available fields > Information available via `fieldRef` {#downwardapi-fieldRef}"
+  },
+  {
+    "question": "Which fieldRef can be used to provide all of the pod's labels to a container via a downwardAPI volume, each on a new line?",
+    "answer": "metadata.labels",
+    "gold_chunk_ids": [
+      508
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/downward-api.md",
+    "title_path": "Downward API > Available fields > Information available via `fieldRef` {#downwardapi-fieldRef}"
+  },
+  {
+    "question": "What should you do if the default StorageClass does not fit well with your expected workload?",
+    "answer": "You can either change the default StorageClass or disable it completely to avoid dynamic provisioning of storage.",
+    "gold_chunk_ids": [
+      654
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/change-default-storage-class.md",
+    "title_path": "Change the default StorageClass > Why change the default storage class?"
+  },
+  {
+    "question": "What might happen if you delete the default StorageClass?",
+    "answer": "Deleting the default StorageClass may not work, as it might be re-created automatically by the addon manager running in your cluster.",
+    "gold_chunk_ids": [
+      654
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/change-default-storage-class.md",
+    "title_path": "Change the default StorageClass > Why change the default storage class?"
+  },
+  {
+    "question": "What does the admission controller do when it intercepts a Pod creation request involving a VerticalPodAutoscaler?",
+    "answer": "It checks if the Pod is targeted by a VerticalPodAutoscaler and, if so, applies the recommended resource requests and limits before the Pod is created.",
+    "gold_chunk_ids": [
+      329
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/autoscaling/vertical-pod-autoscale.md",
+    "title_path": "Vertical Pod Autoscaling > API object > How does a VerticalPodAutoscaler work?"
+  },
+  {
+    "question": "What is required for the VerticalPodAutoscaler to function properly according to the chunk?",
+    "answer": "A metrics source, such as Kubernetes' Metrics Server add-on, is required for the VerticalPodAutoscaler to function properly.",
+    "gold_chunk_ids": [
+      329
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/autoscaling/vertical-pod-autoscale.md",
+    "title_path": "Vertical Pod Autoscaling > API object > How does a VerticalPodAutoscaler work?"
+  },
+  {
+    "question": "What must be set to true in a StorageClass to allow volume expansion?",
+    "answer": "allowVolumeExpansion",
+    "gold_chunk_ids": [
+      195
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/persistent-volumes.md",
+    "title_path": "Persistent Volumes > Introduction > Lifecycle of a volume and claim > Expanding Persistent Volumes Claims"
+  },
+  {
+    "question": "How do you request a larger volume for a PersistentVolumeClaim (PVC)?",
+    "answer": "Edit the PVC object and specify a larger size.",
+    "gold_chunk_ids": [
+      195
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/persistent-volumes.md",
+    "title_path": "Persistent Volumes > Introduction > Lifecycle of a volume and claim > Expanding Persistent Volumes Claims"
+  },
+  {
+    "question": "What are the minimum kernel versions required for the `net.ipv4.tcp_rmem` and `net.ipv4.tcp_wmem` sysctls to be considered safe in Kubernetes?",
+    "answer": "Kernel 4.15+",
+    "gold_chunk_ids": [
+      958
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/sysctl-cluster.md",
+    "title_path": "Using sysctls in a Kubernetes Cluster > Listing all Sysctl Parameters > Safe and Unsafe Sysctls"
+  },
+  {
+    "question": "Which sysctls are specifically excluded from being considered safe when using host networking in Kubernetes, according to the document?",
+    "answer": "The net.* sysctls are not allowed with host networking enabled.",
+    "gold_chunk_ids": [
+      958
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/sysctl-cluster.md",
+    "title_path": "Using sysctls in a Kubernetes Cluster > Listing all Sysctl Parameters > Safe and Unsafe Sysctls"
+  },
+  {
+    "question": "What feature gates need to be enabled to use cross namespace volume data sources in Kubernetes?",
+    "answer": "The AnyVolumeDataSource, CrossNamespaceVolumeDataSource feature gates need to be enabled for the kube-apiserver, kube-controller-manager, and csi-provisioner.",
+    "gold_chunk_ids": [
+      217
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/persistent-volumes.md",
+    "title_path": "Persistent Volumes > Introduction > Cross namespace data sources"
+  },
+  {
+    "question": "What must be extended in the Kubernetes cluster to use cross namespace volume data sources through ReferenceGrant?",
+    "answer": "At least ReferenceGrant from the Gateway API must be extended in the Kubernetes cluster.",
+    "gold_chunk_ids": [
+      217
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/persistent-volumes.md",
+    "title_path": "Persistent Volumes > Introduction > Cross namespace data sources"
+  },
+  {
+    "question": "What happens if a CSI driver supports the VOLUMEMOUNTGROUP NodeServiceCapability and the fsGroupChangePolicy is set in the securityContext?",
+    "answer": "Since Kubernetes doesn't perform any ownership and permission change, the fsGroupChangePolicy does not take effect, and the driver mounts the volume with the provided fsGroup, making the volume readable/writable by the fsGroup.",
+    "gold_chunk_ids": [
+      1134
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/security-context.md",
+    "title_path": "Configure a Security Context for a Pod or Container > Set the security context for a Pod > Set the security context for a Container"
+  },
+  {
+    "question": "How can you verify that the processes inside a container are running as a specific user defined in the securityContext of the container?",
+    "answer": "You can get a shell into the running container using 'kubectl exec -it <pod-name> -- sh' and then run 'ps aux' to list the running processes. The processes should show the user ID as the one specified in the runAsUser field of the securityContext.",
+    "gold_chunk_ids": [
+      1134
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/security-context.md",
+    "title_path": "Configure a Security Context for a Pod or Container > Set the security context for a Pod > Set the security context for a Container"
+  },
+  {
+    "question": "What does the 'tolerance' field in HorizontalPodAutoscaler do?",
+    "answer": "The 'tolerance' field configures a threshold for metric variations, preventing the autoscaler from scaling for changes below that value.",
+    "gold_chunk_ids": [
+      321
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
+    "title_path": "Horizontal Pod Autoscaling > How does a HorizontalPodAutoscaler work? > Configurable scaling behavior > Tolerance {#tolerance}"
+  },
+  {
+    "question": "What is the default scale-up tolerance if the 'tolerance' field is not specified in the HorizontalPodAutoscaler configuration?",
+    "answer": "The default scale-up tolerance is 10%, which can be adjusted using the kube-controller-manager command line argument.",
+    "gold_chunk_ids": [
+      321
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
+    "title_path": "Horizontal Pod Autoscaling > How does a HorizontalPodAutoscaler work? > Configurable scaling behavior > Tolerance {#tolerance}"
+  },
+  {
+    "question": "What action does the cloud controller manager take when initializing a node with a taint?",
+    "answer": "During initialization, the cloud controller manager adds a taint `node.cloudprovider.kubernetes.io/uninitialized` with an effect `NoSchedule`, marking the node as needing a second initialization from an external controller before it can be scheduled work.",
+    "gold_chunk_ids": [
+      935
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/running-cloud-controller.md",
+    "title_path": "Cloud Controller Manager Administration > Administration > Requirements > Running cloud-controller-manager"
+  },
+  {
+    "question": "How does the cloud controller manager affect API calls to retrieve node information in the cluster?",
+    "answer": "All API calls to retrieve node information will go through cloud controller manager, rather than using local metadata.",
+    "gold_chunk_ids": [
+      935
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/running-cloud-controller.md",
+    "title_path": "Cloud Controller Manager Administration > Administration > Requirements > Running cloud-controller-manager"
+  },
+  {
+    "question": "What typically causes a Pod to leave a node in a Kubernetes cluster?",
+    "answer": "A Pod leaves a node when it finishes execution, is deleted, is evicted due to lack of resources, or the node fails.",
+    "gold_chunk_ids": [
+      479
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > What is a Pod? > Working with Pods"
+  },
+  {
+    "question": "What is the recommended naming convention for Pod names in Kubernetes to ensure compatibility?",
+    "answer": "Pod names should follow the rules for a DNS label for best compatibility.",
+    "gold_chunk_ids": [
+      479
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > What is a Pod? > Working with Pods"
+  },
+  {
+    "question": "What mechanism can be used to route traffic to both old and new versions of a service through multiple ReplicationControllers?",
+    "answer": "Multiple ReplicationControllers can sit behind a single service, so that some traffic goes to the old version, and some goes to the new version.",
+    "gold_chunk_ids": [
+      437
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/replicationcontroller.md",
+    "title_path": "ReplicationController > How a ReplicationController works > Writing programs for Replication"
+  },
+  {
+    "question": "What happens if a CronJob's controller is down during its scheduled time and the `startingDeadlineSeconds` is not set?",
+    "answer": "If the controller is down and `startingDeadlineSeconds` is not set, the CronJob will be considered missed if the number of missed schedules exceeds 100.",
+    "gold_chunk_ids": [
+      345
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/cron-jobs.md",
+    "title_path": "CronJob > * > CronJob limitations {#cron-job-limitations} > Job creation"
+  },
+  {
+    "question": "How does the CronJob handle scheduling if `startingDeadlineSeconds` is set to 200 seconds and the controller is down for the same period as before?",
+    "answer": "If `startingDeadlineSeconds` is set to 200 seconds and the controller is down for the same period, the CronJob will start the Job after 200 seconds from the last missed schedule, even if multiple schedules were missed.",
+    "gold_chunk_ids": [
+      345
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/cron-jobs.md",
+    "title_path": "CronJob > * > CronJob limitations {#cron-job-limitations} > Job creation"
+  },
+  {
+    "question": "What does the 'backendRefs' field in a GRPCRoute specification refer to?",
+    "answer": "The 'backendRefs' field in a GRPCRoute specification refers to the backend network endpoint, which can be represented as a Service IP or the backing EndpointSlices of the Service.",
+    "gold_chunk_ids": [
+      87
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/gateway.md",
+    "title_path": "Gateway API > Design principles > Resource model > GRPCRoute {#api-kind-grpcroute}"
+  },
+  {
+    "question": "How does a GRPCRoute handle gRPC traffic based on the provided example in the chunk?",
+    "answer": "Based on the example, gRPC traffic from the Gateway named 'example-gateway' with the host set to 'svc.example.com' will be directed to the service named 'example-svc' on port 50051.",
+    "gold_chunk_ids": [
+      87
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/gateway.md",
+    "title_path": "Gateway API > Design principles > Resource model > GRPCRoute {#api-kind-grpcroute}"
+  },
+  {
+    "question": "What is the default reclaim policy for PersistentVolumes created by a StorageClass if no reclaim policy is specified?",
+    "answer": "Delete",
+    "gold_chunk_ids": [
+      236
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/storage-classes.md",
+    "title_path": "Storage Classes > StorageClass objects > Volume expansion {#allow-volume-expansion}"
+  },
+  {
+    "question": "Which types of volumes support volume expansion if the underlying StorageClass has allowVolumeExpansion set to true?",
+    "answer": "Azure File, CSI, FlexVolume, Portworx, rbd",
+    "gold_chunk_ids": [
+      236
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/storage/storage-classes.md",
+    "title_path": "Storage Classes > StorageClass objects > Volume expansion {#allow-volume-expansion}"
+  },
+  {
+    "question": "How do you create a Secret named 'regcred' for accessing a private Docker registry in Kubernetes?",
+    "answer": "Use the command: kubectl create secret docker-registry regcred --docker-server=<your-registry-server> --docker-username=<your-name> --docker-password=<your-pword> --docker-email=<your-email>",
+    "gold_chunk_ids": [
+      1103
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/pull-image-private-registry.md",
+    "title_path": "Pull an Image from a Private Registry > Log in to Docker Hub > Inspecting the Secret `regcred`"
+  },
+  {
+    "question": "What does the output of 'kubectl get secret regcred --output=yaml' show for the 'regcred' Secret?",
+    "answer": "It shows a Secret object with metadata and a data field containing a base64 encoded string under '.dockerconfigjson'.",
+    "gold_chunk_ids": [
+      1103
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/configure-pod-container/pull-image-private-registry.md",
+    "title_path": "Pull an Image from a Private Registry > Log in to Docker Hub > Inspecting the Secret `regcred`"
+  },
+  {
+    "question": "What flag should be used to reconfigure the Kubernetes API server when the access URLs of the restored cluster are changed?",
+    "answer": "--etcd-servers=$NEWETCDCLUSTER",
+    "gold_chunk_ids": [
+      681
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/configure-upgrade-etcd.md",
+    "title_path": "Operating etcd clusters for Kubernetes > Resource requirements for etcd > Restoring an etcd cluster"
+  },
+  {
+    "question": "What happens if the majority of etcd members fail permanently?",
+    "answer": "The etcd cluster is considered failed, and Kubernetes cannot make any changes to its current state.",
+    "gold_chunk_ids": [
+      681
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/configure-upgrade-etcd.md",
+    "title_path": "Operating etcd clusters for Kubernetes > Resource requirements for etcd > Restoring an etcd cluster"
+  },
+  {
+    "question": "What action is required after modifying the /var/lib/kubelet/config.yaml file?",
+    "answer": "A kubelet restart will be required.",
+    "gold_chunk_ids": [
+      808
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure.md",
+    "title_path": "Reconfiguring a kubeadm cluster > For local etcd > Persisting the reconfiguration > Persisting Node object reconfiguration > Persisting kubelet reconfiguration"
+  },
+  {
+    "question": "How can kubelet node-specific configuration be persisted through kubeadm upgrade?",
+    "answer": "Either update the file /var/lib/kubelet/config.yaml manually post-upgrade or include flags in the file /var/lib/kubelet/kubeadm-flags.env.",
+    "gold_chunk_ids": [
+      808
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure.md",
+    "title_path": "Reconfiguring a kubeadm cluster > For local etcd > Persisting the reconfiguration > Persisting Node object reconfiguration > Persisting kubelet reconfiguration"
+  },
+  {
+    "question": "What is the default NodePort range for Kubernetes services?",
+    "answer": "30000-32767",
+    "gold_chunk_ids": [
+      141
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Services in Kubernetes > Service type  {#publishing-services-service-types} > `type: NodePort` {#type-nodeport} > Reserve Nodeport ranges to avoid collisions  {#avoid-nodeport-collisions}"
+  },
+  {
+    "question": "How are the NodePort ranges divided into bands to avoid collisions?",
+    "answer": "The NodePort range is divided into a static band (30000-30085) and a dynamic band (30086-32767).",
+    "gold_chunk_ids": [
+      141
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Services in Kubernetes > Service type  {#publishing-services-service-types} > `type: NodePort` {#type-nodeport} > Reserve Nodeport ranges to avoid collisions  {#avoid-nodeport-collisions}"
+  },
+  {
+    "question": "What label must be set on an EndpointSlice to link it to a Service?",
+    "answer": "`kubernetes.io/service-name`",
+    "gold_chunk_ids": [
+      132
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Services in Kubernetes > Defining a Service > Services without selectors > Custom EndpointSlices"
+  },
+  {
+    "question": "What should the `endpointslice.kubernetes.io/managed-by` label be set to if a custom controller is managing the EndpointSlices?",
+    "answer": "A value similar to `\"my-domain.example/name-of-controller\"`",
+    "gold_chunk_ids": [
+      132
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Services in Kubernetes > Defining a Service > Services without selectors > Custom EndpointSlices"
+  },
+  {
+    "question": "How do pods communicate with each other within the same node in Kubernetes?",
+    "answer": "Processes running in different containers in the same pod can communicate with each other over localhost.",
+    "gold_chunk_ids": [
+      56
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/_index.md",
+    "title_path": "Services, Load Balancing, and Networking > The Kubernetes network model"
+  },
+  {
+    "question": "What is the role of the Service API in Kubernetes networking?",
+    "answer": "The Service API provides a stable (long-lived) IP address or hostname for a service implemented by one or more backend pods, allowing individual pods making up the service to change over time.",
+    "gold_chunk_ids": [
+      56
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/_index.md",
+    "title_path": "Services, Load Balancing, and Networking > The Kubernetes network model"
+  },
+  {
+    "question": "What happens if you scale a StatefulSet using `kubectl scale` and then update it with a manifest file?",
+    "answer": "Applying the manifest file overwrites the manual scaling done via `kubectl scale`.",
+    "gold_chunk_ids": [
+      457
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/statefulset.md",
+    "title_path": "StatefulSets > View detailed configuration of a specific revision > PersistentVolumeClaim retention > Replicas"
+  },
+  {
+    "question": "What disruption mode does the scheduler use by default when dealing with PodGroups?",
+    "answer": "Pod",
+    "gold_chunk_ids": [
+      634
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/workload-api/disruption-and-priority.md",
+    "title_path": "Pod Group Disruption and Priority > Disruption mode types > Pod"
+  },
+  {
+    "question": "What should be done to migrate the SignalFx Smart Agent from dockershim dependency?",
+    "answer": "Remove `docker-container-stats` from the list of configured monitors and enable and configure `kubelet-metrics` monitor.",
+    "gold_chunk_ids": [
+      896
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/migrating-from-dockershim/migrating-telemetry-and-security-agents.md",
+    "title_path": "Migrating telemetry and security agents from dockershim > Telemetry and security agents > Migration from dockershim > [SignalFx (Splunk)](https://www.splunk.com/en_us/investor-relations/acquisitions/signalfx.html)"
+  },
+  {
+    "question": "Which pod name might be accessed by Docker according to the provided chunk?",
+    "answer": "The pod name might be something like `signalfx-agent`.",
+    "gold_chunk_ids": [
+      896
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/migrating-from-dockershim/migrating-telemetry-and-security-agents.md",
+    "title_path": "Migrating telemetry and security agents from dockershim > Telemetry and security agents > Migration from dockershim > [SignalFx (Splunk)](https://www.splunk.com/en_us/investor-relations/acquisitions/signalfx.html)"
+  },
+  {
+    "question": "What are the conditions for a pod to be placed in the Guaranteed QoS class based on its resource requests and limits?",
+    "answer": "A pod is placed in the Guaranteed QoS class if its resource requests are equal to its limits. This applies to both cases where the pod has integer CPU requests or shares CPU, provided that both memory and CPU requests are specified.",
+    "gold_chunk_ids": [
+      883
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/memory-manager.md",
+    "title_path": "Control Memory Management Policies on a Node > Resource alignment prerequisites > Placing a Pod in the Guaranteed QoS class"
+  },
+  {
+    "question": "What happens if a container exceeds its resource limit?",
+    "answer": "Any Container exceeding a resource limit will be killed and restarted by the kubelet without affecting other Containers in that Pod.",
+    "gold_chunk_ids": [
+      578
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Quality of Service classes > Some behavior is independent of QoS class {#class-independent-behavior}"
+  },
+  {
+    "question": "How does Kubernetes handle Pod eviction under resource pressure?",
+    "answer": "If a Container exceeds its resource request and the node it runs on faces resource pressure, the Pod it is in becomes a candidate for eviction. If this occurs, all Containers in the Pod will be terminated. Kubernetes may create a replacement Pod, usually on a different node.",
+    "gold_chunk_ids": [
+      578
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Quality of Service classes > Some behavior is independent of QoS class {#class-independent-behavior}"
+  },
+  {
+    "question": "What can you check by visiting the /flagz endpoint in a Kubernetes component?",
+    "answer": "You can inspect the command-line flags that were used to start the component.",
+    "gold_chunk_ids": [
+      671
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/tasks/administer-cluster/configure-feature-gates.md",
+    "title_path": "Enable Or Disable Feature Gates > Understand feature gate maturity > Understanding component-specific requirements"
+  }
+]

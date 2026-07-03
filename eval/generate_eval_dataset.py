@@ -5,10 +5,12 @@ from tqdm import tqdm
 from openai import OpenAI
 
 
-INPUT_PATH = ...
-OUTPUT_PATH = Path("experiments/results/evaluation_dataset.json")
+INPUT_PATH = Path("data/processed/chunks.json")
+OUTPUT_PATH = Path("eval/datasets/evaluation_dataset.json")
+
 
 MODEL = "qwen3:8b"
+
 
 client = OpenAI(
     base_url="http://localhost:11434/v1",
