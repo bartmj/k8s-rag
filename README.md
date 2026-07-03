@@ -206,3 +206,13 @@ Hybrid retrieval (dense + sparse) → wyraźna poprawa Recall i MRR
 Hybrid + reranker → próba dalszej poprawy Recall@1 i MRR
 
 To jest spójna ścieżka badawcza i łatwa do uzasadnienia w pracy.
+
+
+<!-- API -->
+```bash
+curl -s http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{
+    "question": "How do I create a Pod in Kubernetes?",
+    "limit": 5
+  }' | jq
