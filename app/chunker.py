@@ -384,6 +384,7 @@ def clean_markdown_for_chunking(
 
 
 def split_by_headings(markdown: str) -> list[dict]:
+    """Split Markdown text into sections based on heading hierarchy."""
     lines = markdown.splitlines()
 
     sections = []
@@ -391,9 +392,11 @@ def split_by_headings(markdown: str) -> list[dict]:
     current_path = []
 
     for line in lines:
+        # Match Markdown headings from level 1 to level 6.
         heading_match = re.match(r"^(#{1,6})\s+(.+)$", line)
 
         if heading_match:
+            # Save the previous section before starting a new one.
             if current_lines:
                 sections.append(
                     {
@@ -403,15 +406,24 @@ def split_by_headings(markdown: str) -> list[dict]:
                     }
                 )
 
-            level = len(heading_match.group(1))
-            heading = heading_match.group(2).strip()
+                # Convert Markdown heading level to a title path depth.
+                # The document title is added later, so "##" becomes top-level here.
+                level = len(heading_match.group(1))
+                heading = heading_match.group(2).strip()
 
-            current_path = current_path[: level - 1]
-            current_path.append(heading)
+                # Remove explicit heading IDs, e.g. "{#configmap-immutable}".
+                heading = re.sub(r"\s*\{#[^}]+\}$", "", heading)
+
+                # Keep only parent headings above the current level.
+                # For example, a new "##" resets the path, while "###" keeps its "##" parent.
+                current_path = current_path[: level - 2]
+                current_path.append(heading)
+
             current_lines = [line]
         else:
             current_lines.append(line)
 
+    # Save the final section after the loop ends.
     if current_lines:
         sections.append(
             {
@@ -421,6 +433,7 @@ def split_by_headings(markdown: str) -> list[dict]:
             }
         )
 
+    # Drop empty sections.
     return [section for section in sections if section["text"]]
 
 
