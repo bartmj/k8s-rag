@@ -3,6 +3,19 @@ from app.embeddings import EmbeddingService
 from app.vector_store import VectorStore
 from app.sparse_embeddings import SparseEmbeddingService
 
+
+def create_embedding_text(chunk: dict) -> str:
+    """
+    Create text used for embedding a chunk.
+    """
+
+    return (
+        f"Source file: {chunk['source_file']}\n"
+        f"Section: {chunk['title_path']}\n\n"
+        f"{chunk['text']}"
+    )
+
+    
 def run_ingest() -> None:
     # Build chunks using the shared chunking pipeline.
     all_chunks = build_chunks()
@@ -13,10 +26,11 @@ def run_ingest() -> None:
     # Initialize the sparse embedding model used to convert chunk texts into sparse vectors.
     sparse_embedding_service = SparseEmbeddingService()
     
-    # Extract only chunk content because embeddings should not be generated
-    # from metadata.
+    # Create enriched texts for embedding. Metadata is included only in the
+    # embedded representation to improve retrieval, while original chunks are
+    # still stored unchanged in the vector store.
     texts = [
-        chunk["text"]
+        create_embedding_text(chunk)
         for chunk in all_chunks
     ]
 

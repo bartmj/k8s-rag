@@ -11,9 +11,6 @@ MAX_CHUNK_WORDS = 400
 CHUNK_OVERLAP_WORDS = 60
 
 
-from markdown_it import MarkdownIt
-
-
 def remove_inline_markdown_formatting(text: str) -> str:
     """
     Removes inline Markdown formatting while preserving the rendered text.
