@@ -91,7 +91,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--questions",
         type=Path,
-        default=Path("eval/questions.json"),
+        default=Path("eval/datasets/questions.json"),
     )
     parser.add_argument(
         "--output",
