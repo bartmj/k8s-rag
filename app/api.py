@@ -40,12 +40,15 @@ qa_service = QAService(
 
 
 class QueryRequest(BaseModel):
+    """Request body for search and question-answering endpoints."""
+
     question: str
     limit: int = 5
 
 
 @app.post("/search")
 def search(request: QueryRequest):
+    """Return the top matching document chunks for a query."""
     return {
         "question": request.question,
         "results": retriever.search(request.question, request.limit),
@@ -54,6 +57,7 @@ def search(request: QueryRequest):
 
 @app.post("/ask")
 def ask(request: QueryRequest):
+    """Generate an answer using retrieval-augmented generation (RAG)."""
     return qa_service.answer(
         question=request.question,
         limit=request.limit,

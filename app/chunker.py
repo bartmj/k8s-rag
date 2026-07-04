@@ -1,6 +1,5 @@
 import re
 from pathlib import Path
-import uuid
 from markdown_it import MarkdownIt
 
 
@@ -82,20 +81,50 @@ def remove_inline_markdown_formatting(text: str) -> str:
 
     return "".join(output)
 
+
 def count_words(text: str) -> int:
+    """Return the number of whitespace-separated words in the text."""
     return len(text.split())
 
 
 def slugify_heading(heading: str) -> str:
+    """
+    Convert a Markdown heading into a URL-friendly slug.
+
+    The transformation follows the Kubernetes documentation anchor format by:
+    - converting text to lowercase,
+    - removing inline code markers,
+    - removing punctuation,
+    - replacing whitespace with hyphens,
+    - collapsing consecutive hyphens.
+    """
     heading = heading.strip().lower()
+
+    # Remove inline code markers while preserving their content.
     heading = re.sub(r"`([^`]+)`", r"\1", heading)
+
+    # Remove punctuation except whitespace and hyphens.
     heading = re.sub(r"[^\w\s-]", "", heading)
+
+    # Replace whitespace with hyphens.
     heading = re.sub(r"\s+", "-", heading)
+
+    # Collapse consecutive hyphens.
     heading = re.sub(r"-+", "-", heading)
+
     return heading.strip("-")
 
 
 def extract_title(markdown: str, source_file: str) -> str:
+    """
+    Extract the document title from Markdown.
+
+    The title is determined using the following priority:
+    1. The ``title`` field from the front matter.
+    2. The first level-1 Markdown heading.
+    3. The source filename converted into title case.
+    """
+    # Look for YAML front matter at the beginning of the document.
     front_matter_match = re.match(
         r"^---\n(.*?)\n---",
         markdown,
@@ -103,6 +132,7 @@ def extract_title(markdown: str, source_file: str) -> str:
     )
 
     if front_matter_match:
+        # Extract the title field from the front matter.
         title_match = re.search(
             r"^title:\s*(.+)$",
             front_matter_match.group(1),
@@ -112,11 +142,17 @@ def extract_title(markdown: str, source_file: str) -> str:
         if title_match:
             return title_match.group(1).strip().strip('"')
 
-    heading_match = re.search(r"^#\s+(.+)$", markdown, flags=re.MULTILINE)
+    # Fall back to the first level-1 heading.
+    heading_match = re.search(
+        r"^#\s+(.+)$",
+        markdown,
+        flags=re.MULTILINE,
+    )
 
     if heading_match:
         return heading_match.group(1).strip()
 
+    # Use the filename if no title could be extracted.
     return Path(source_file).stem.replace("-", " ").title()
 
 
@@ -128,6 +164,19 @@ def remove_front_matter(markdown: str) -> str:
         markdown,
         flags=re.DOTALL,
     )
+
+
+def extract_heading_anchor(heading: str) -> tuple[str, str]:
+    """Return a clean heading title and its anchor."""
+    anchor_match = re.search(r"\s*\{#([^}]+)\}\s*$", heading)
+
+    if anchor_match:
+        anchor = anchor_match.group(1)
+        clean_heading = heading[: anchor_match.start()].strip()
+        return clean_heading, anchor
+
+    clean_heading = heading.strip()
+    return clean_heading, slugify_heading(clean_heading)
 
 
 def build_k8s_url(source_file: str) -> str:
@@ -143,22 +192,8 @@ def build_k8s_url(source_file: str) -> str:
     return f"https://kubernetes.io/docs/{normalized_path}"
 
 
-def build_section_url(base_url: str, title_path: str, title: str) -> str:
-    if not title_path:
-        return base_url
-
-    parts = [part.strip() for part in title_path.split(">") if part.strip()]
-
-    if not parts:
-        return base_url
-
-    last_heading = parts[-1]
-
-    if last_heading == title:
-        return base_url
-
-    anchor = slugify_heading(last_heading)
-
+def build_section_url(base_url: str, anchor: str) -> str:
+    """Build a URL pointing to a specific section of a document."""
     if not anchor:
         return base_url
 
@@ -339,27 +374,6 @@ def remove_remaining_hugo_shortcodes(markdown: str) -> str:
     return markdown
 
 
-def remove_inline_markdown_formatting(text: str) -> str:
-    """
-    Removes inline Markdown emphasis markers while preserving their content.
-
-    This function strips bold (`**`, `__`) and italic (`*`, `_`) formatting
-    because these markers do not provide semantic value for retrieval or
-    embedding models and only introduce noise into the chunk text.
-
-    Word boundaries are respected for italic markers to avoid modifying
-    underscores or asterisks that are part of identifiers or other
-    non-Markdown text.
-    """
-
-    # Remove bold and italic Markdown emphasis.
-    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
-    text = re.sub(r"\*(.+?)\*", r"\1", text)
-    text = re.sub(r"_(.+?)_", r"\1", text)
-
-    return text
-
-
 def clean_markdown_for_chunking(
     markdown: str,
     source_file: str,
@@ -387,50 +401,45 @@ def split_by_headings(markdown: str) -> list[dict]:
     sections = []
     current_lines = []
     current_path = []
+    current_anchor = ""
 
     for line in lines:
-        # Match Markdown headings from level 1 to level 6.
         heading_match = re.match(r"^(#{1,6})\s+(.+)$", line)
 
         if heading_match:
-            # Save the previous section before starting a new one.
             if current_lines:
                 sections.append(
                     {
                         "title_path": " > ".join(current_path),
                         "title_paths": [" > ".join(current_path)] if current_path else [],
+                        "anchor": current_anchor,
                         "text": "\n".join(current_lines).strip(),
                     }
                 )
 
-                # Convert Markdown heading level to a title path depth.
-                # The document title is added later, so "##" becomes top-level here.
-                level = len(heading_match.group(1))
-                heading = heading_match.group(2).strip()
+            level = len(heading_match.group(1))
+            raw_heading = heading_match.group(2).strip()
 
-                # Remove explicit heading IDs, e.g. "{#configmap-immutable}".
-                heading = re.sub(r"\s*\{#[^}]+\}$", "", heading)
+            heading, anchor = extract_heading_anchor(raw_heading)
 
-                # Keep only parent headings above the current level.
-                # For example, a new "##" resets the path, while "###" keeps its "##" parent.
-                current_path = current_path[: level - 2]
-                current_path.append(heading)
+            current_path = current_path[: level - 2]
+            current_path.append(heading)
+            current_anchor = anchor
 
             current_lines = [line]
         else:
             current_lines.append(line)
 
-    # Save the final section after the loop ends.
     if current_lines:
         sections.append(
             {
                 "title_path": " > ".join(current_path),
                 "title_paths": [" > ".join(current_path)] if current_path else [],
+                "anchor": current_anchor,
                 "text": "\n".join(current_lines).strip(),
             }
         )
 
-    # Drop empty sections.
     return [section for section in sections if section["text"]]
 
 
@@ -645,6 +654,7 @@ def chunk_markdown(
     markdown: str,
     source_file: str,
 ) -> list[dict]:
+    """Split a Markdown document into searchable chunks with metadata."""
     title = extract_title(markdown, source_file)
     base_url = build_k8s_url(source_file)
 
@@ -660,24 +670,32 @@ def chunk_markdown(
     if not cleaned_markdown:
         return []
 
+    # Split the document into heading-based sections.
     sections = split_by_headings(cleaned_markdown)
+
+    # Merge sections that are too short to be useful as standalone chunks.
     sections = merge_short_sections(sections)
 
     final_sections = []
 
+    # Split sections that are too large for retrieval or embedding.
     for section in sections:
         final_sections.extend(split_large_section(section))
 
     chunks = []
 
-    for index, section in enumerate(final_sections):
+    for section in final_sections:
         title_path = prepend_title_to_title_path(
             title=title,
             title_path=section["title_path"],
         )
 
+        # Keep original links as metadata, but replace Markdown links in the
+        # chunk text with their visible anchor text.
         links = extract_links(section["text"])
         section_text = replace_links_with_anchor_text(section["text"])
+
+        anchor = section.get("anchor", "")
 
         chunks.append(
             {
@@ -685,7 +703,8 @@ def chunk_markdown(
                 "source_file": source_file,
                 "title": title,
                 "title_path": title_path,
-                "url": build_section_url(base_url, title_path, title),
+                "anchor": anchor,
+                "url": build_section_url(base_url, anchor),
                 "links": links,
                 "chunk_type": "text",
                 "chunk_index": len(chunks),
@@ -699,9 +718,11 @@ def chunk_markdown(
         if not code_sample_text:
             continue
 
+        code_sample_title_path = f"{title} > Code sample: {code_sample_file}"
+
         code_sample_chunk_text = format_code_sample_chunk(
             title=title,
-            title_path=title_path,
+            title_path=code_sample_title_path,
             code_sample_file=code_sample_file,
             code_sample_text=code_sample_text,
         )
@@ -711,7 +732,8 @@ def chunk_markdown(
                 "text": code_sample_chunk_text,
                 "source_file": source_file,
                 "title": title,
-                "title_path": f"{title} > Code sample: {code_sample_file}",
+                "title_path": code_sample_title_path,
+                "anchor": "",
                 "url": base_url,
                 "links": [],
                 "chunk_type": "code_sample",
