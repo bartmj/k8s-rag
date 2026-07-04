@@ -17,6 +17,7 @@ def create_embedding_text(chunk: dict) -> str:
 
     
 def run_ingest() -> None:
+
     # Build chunks using the shared chunking pipeline.
     all_chunks = build_chunks()
 

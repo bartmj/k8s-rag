@@ -490,6 +490,7 @@ def split_markdown_blocks(text: str) -> list[str]:
 
 
 def split_large_section(section: dict) -> list[dict]:
+    """Split a large section without leaving chunks below MIN_CHUNK_WORDS."""
     blocks = split_markdown_blocks(section["text"])
 
     chunks = []
@@ -499,12 +500,14 @@ def split_large_section(section: dict) -> list[dict]:
     for block in blocks:
         block_word_count = count_words(block)
 
+        # Save the current chunk only if adding the next block would exceed
+        # the maximum size and the current chunk is already large enough.
         if (
             current_blocks
+            and current_word_count >= MIN_CHUNK_WORDS
             and current_word_count + block_word_count > MAX_CHUNK_WORDS
         ):
             chunk_text = "\n\n".join(current_blocks).strip()
-
             chunks.append(
                 {
                     "title_path": section["title_path"],
@@ -516,25 +519,32 @@ def split_large_section(section: dict) -> list[dict]:
                 }
             )
 
+            # Start a new chunk after saving the completed one.
             current_blocks = []
             current_word_count = 0
 
         current_blocks.append(block)
         current_word_count += block_word_count
 
+    # If the final chunk is too small, merge it with the previous chunk.
     if current_blocks:
         chunk_text = "\n\n".join(current_blocks).strip()
 
-        chunks.append(
-            {
-                "title_path": section["title_path"],
-                "title_paths": section.get(
-                    "title_paths",
-                    [section["title_path"]],
-                ),
-                "text": chunk_text,
-            }
-        )
+        if chunks and current_word_count < MIN_CHUNK_WORDS:
+            chunks[-1]["text"] = (
+                chunks[-1]["text"].rstrip() + "\n\n" + chunk_text
+            )
+        else:
+            chunks.append(
+                {
+                    "title_path": section["title_path"],
+                    "title_paths": section.get(
+                        "title_paths",
+                        [section["title_path"]],
+                    ),
+                    "text": chunk_text,
+                }
+            )
 
     return chunks
 
