@@ -13,8 +13,8 @@ DATASET_PATH = Path("eval/datasets/evaluation_dataset.json")
 OUTPUT_PATH = Path("eval/results/retriever_evaluation.json")
 CHUNKS_PATH = Path("data/processed/chunks.json")
 
-TOP_K_VALUES = [1, 3, 5]
-
+TOP_K_VALUES = [1, 3, 5, 10]
+ANALYSIS_K = 20
 
 def hit_at_k(
     retrieved_ids: list[int],
@@ -83,9 +83,10 @@ def main() -> None:
     # Accumulate reciprocal rank values to compute Mean Reciprocal Rank.
     mrr_total = 0.0
 
-    # Retrieve enough results to evaluate the largest requested k.
-    max_k = max(TOP_K_VALUES)
-    
+    # Retrieve enough results to calculate Recall@10
+    # and analyze failures up to Top-20.
+    max_k = ANALYSIS_K
+        
 
     failures = []
 
@@ -95,7 +96,7 @@ def main() -> None:
         gold_ids = set(example["gold_chunk_ids"])
 
         # Retrieve the top-k candidate chunks for the evaluation question.
-        results_top_k = retriever.search(
+        results = retriever.search(
             question=question,
             limit=max_k,
         )
@@ -103,14 +104,8 @@ def main() -> None:
         # Extract chunk IDs from the retrieved results.
         retrieved_ids = [
             result["chunk_id"]
-            for result in results_top_k
+            for result in results
         ]
-
-
-        results_top_20 = retriever.search(
-            question=question,
-            limit=20,
-        )
                 
         if not gold_ids.intersection(retrieved_ids):
             failures.append({
@@ -128,7 +123,7 @@ def main() -> None:
                 "gold_rank_in_top_20": next(
                     (
                         i + 1
-                        for i, r in enumerate(results_top_20)
+                        for i, r in enumerate(results)
                         if r["chunk_id"] in gold_ids
                     ),
                     None,
@@ -143,7 +138,7 @@ def main() -> None:
                         "source_file": r["metadata"].get("source_file"),
                         "text_preview": r["text"][:500],
                     }
-                    for i, r in enumerate(results_top_k)
+                    for i, r in enumerate(results)
                 ],
             })
         
