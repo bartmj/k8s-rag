@@ -180,11 +180,24 @@ def extract_heading_anchor(heading: str) -> tuple[str, str]:
 
 
 def build_k8s_url(source_file: str) -> str:
+    """
+    Build the public Kubernetes documentation URL for a source Markdown file.
+
+    The returned URL points to the corresponding documentation page by
+    removing the local documentation prefix and converting the Markdown file
+    path into the URL format used on kubernetes.io.
+    """
+    # Normalize path separators to ensure consistent processing across
+    # operating systems.
     normalized_path = source_file.replace("\\", "/")
 
+    # Remove the local documentation root so that only the path relative to
+    # the Kubernetes documentation remains.
     if K8S_DOCS_PREFIX in normalized_path:
         normalized_path = normalized_path.split(K8S_DOCS_PREFIX, 1)[1]
 
+    # Convert special index pages and Markdown filenames into documentation
+    # URL paths.
     normalized_path = normalized_path.replace("_index.md", "")
     normalized_path = normalized_path.replace("index.md", "")
     normalized_path = normalized_path.replace(".md", "/")
