@@ -189,7 +189,7 @@ def build_k8s_url(source_file: str) -> str:
     """
     # Normalize path separators to ensure consistent processing across
     # operating systems.
-    normalized_path = source_file.replace("\\", "/")
+    normalized_path = Path(source_file).as_posix()
 
     # Remove the local documentation root so that only the path relative to
     # the Kubernetes documentation remains.
@@ -250,31 +250,51 @@ def expand_code_sample_shortcodes(
     markdown: str,
     source_file: str,
 ) -> str:
-    source_path = Path(source_file)
-    normalized_source = source_file.replace("\\", "/")
+    """
+    Replace Hugo code sample shortcodes with the referenced code blocks.
 
-    if "content/en/docs/" not in normalized_source:
+    Each ``code_sample`` shortcode is replaced with the contents of the
+    referenced file from the Kubernetes ``content/en/examples`` directory.
+    If the referenced file cannot be found or read, only the file name is
+    inserted as a placeholder.
+    """
+    normalized_path = Path(source_file).as_posix()
+
+    # Skip files that are not part of the Kubernetes documentation tree.
+    if "content/en/docs/" not in normalized_path:
         return markdown
 
-    website_root = normalized_source.split("content/en/docs/", 1)[0]
+    # Determine the root directory containing Kubernetes example files.
+    website_root = normalized_path.split("content/en/docs/", 1)[0]
     examples_root = Path(website_root) / "content/en/examples"
 
+    # Match Hugo code sample shortcodes, for example:
+    #
+    #   {{< code_sample file="application/deployment.yaml" >}}
+    #   {{% code_sample file="application/deployment.yaml" %}}
+    #
     pattern = r'\{\{[<%]\s*code_sample\s+file="([^"]+)"\s*[>%]\}\}'
 
     def replace_match(match: re.Match) -> str:
+        """Replace a single shortcode with the referenced code sample."""
         sample_path = match.group(1)
         full_sample_path = examples_root / sample_path
 
+        # If the referenced example does not exist, preserve the filename so
+        # the missing reference remains visible in the processed document.
         if not full_sample_path.exists():
             return f"\n\nCode sample: {sample_path}\n\n"
 
         language = detect_code_language(sample_path)
 
+        # Read the referenced code sample. If reading fails, fall back to the
+        # placeholder instead of interrupting chunk generation.
         try:
             code = full_sample_path.read_text(encoding="utf-8")
         except OSError:
             return f"\n\nCode sample: {sample_path}\n\n"
 
+        # Insert the example as a fenced Markdown code block.
         return (
             f"\n\nCode sample: {sample_path}\n\n"
             f"```{language}\n"
@@ -304,6 +324,17 @@ def remove_html_comments(markdown: str) -> str:
 
 
 def replace_glossary_tooltips(markdown: str) -> str:
+    """
+    Replace Hugo glossary tooltip shortcodes with their visible text.
+
+    For example:
+
+        {{< glossary_tooltip text="Pod" term_id="pod" >}}
+
+    becomes:
+
+        Pod
+    """
     return re.sub(
         r'\{\{<\s*glossary_tooltip\s+text="([^"]+)".*?>\}\}',
         r"\1",
@@ -683,15 +714,15 @@ def chunk_markdown(
     if not cleaned_markdown:
         return []
 
-    # Split the document into heading-based sections.
+    # Split the document into sections based on Markdown headings.
     sections = split_by_headings(cleaned_markdown)
 
-    # Merge sections that are too short to be useful as standalone chunks.
+    # Merge very short sections so they contain enough context for retrieval.
     sections = merge_short_sections(sections)
 
     final_sections = []
 
-    # Split sections that are too large for retrieval or embedding.
+    # Split very large sections to keep chunks within the configured size.
     for section in sections:
         final_sections.extend(split_large_section(section))
 
@@ -703,11 +734,14 @@ def chunk_markdown(
             title_path=section["title_path"],
         )
 
-        # Keep original links as metadata, but replace Markdown links in the
-        # chunk text with their visible anchor text.
+        # Keep original Markdown links as metadata.
         links = extract_links(section["text"])
+
+        # Replace Markdown links in the chunk text with visible anchor text.
         section_text = replace_links_with_anchor_text(section["text"])
 
+        # Use the section anchor only to build the final URL. The anchor does
+        # not need to be stored separately in the chunk metadata.
         anchor = section.get("anchor", "")
 
         chunks.append(
@@ -716,7 +750,6 @@ def chunk_markdown(
                 "source_file": source_file,
                 "title": title,
                 "title_path": title_path,
-                "anchor": anchor,
                 "url": build_section_url(base_url, anchor),
                 "links": links,
                 "chunk_type": "text",
@@ -746,7 +779,6 @@ def chunk_markdown(
                 "source_file": source_file,
                 "title": title,
                 "title_path": code_sample_title_path,
-                "anchor": "",
                 "url": base_url,
                 "links": [],
                 "chunk_type": "code_sample",
