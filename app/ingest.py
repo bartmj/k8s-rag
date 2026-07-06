@@ -1,8 +1,8 @@
-from app.build_chunks import build_chunks
+from app.build_chunks import build_chunks, save_chunks
 from app.embeddings import EmbeddingService
 from app.vector_store import VectorStore
 from app.sparse_embeddings import SparseEmbeddingService
-
+from app.config import settings
 
 def create_embedding_text(chunk: dict) -> str:
     """
@@ -17,28 +17,26 @@ def create_embedding_text(chunk: dict) -> str:
 
     
 def run_ingest() -> None:
-
+    """Build chunks, generate embeddings, and index them in the vector store."""
     # Build chunks using the shared chunking pipeline.
-    all_chunks = build_chunks()
+    chunks = build_chunks()
 
-    # Initialize the embedding model used to convert chunk texts into vectors.
+    # Save chunks as JSON for inspection, evaluation, and reproducibility.
+    save_chunks(chunks)
+
+    # Initialize embedding services.
     dense_embedding_service = EmbeddingService()
-
-    # Initialize the sparse embedding model used to convert chunk texts into sparse vectors.
     sparse_embedding_service = SparseEmbeddingService()
-    
+
     # Create enriched texts for embedding. Metadata is included only in the
-    # embedded representation to improve retrieval, while original chunks are
-    # still stored unchanged in the vector store.
+    # embedded representation, while original chunks are stored unchanged.
     texts = [
         create_embedding_text(chunk)
-        for chunk in all_chunks
+        for chunk in chunks
     ]
 
-    # Generate one vector embedding for each chunk text.
+    # Generate dense and sparse embeddings for each chunk.
     dense_vectors = dense_embedding_service.embed(texts)
-
-    # Generate one sparse vector embedding for each chunk text.
     sparse_vectors = sparse_embedding_service.embed(texts)
 
     # Initialize the vector store client.
@@ -51,14 +49,13 @@ def run_ingest() -> None:
 
     # Store chunks together with their dense and sparse embeddings.
     store.upsert_chunks(
-        chunks=all_chunks,
+        chunks=chunks,
         dense_vectors=dense_vectors,
         sparse_vectors=sparse_vectors,
     )
 
-    print(
-        f"Indexed {len(all_chunks)} chunks"
-    )
+    print(f"Saved {len(chunks)} chunks to {settings.chunks_path}")
+    print(f"Indexed {len(chunks)} chunks")
 
 
 if __name__ == "__main__":

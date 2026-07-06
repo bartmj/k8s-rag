@@ -1,12 +1,8 @@
 import json
-from pathlib import Path
 
 from app.chunker import chunk_markdown
 from app.config import settings
 from app.loaders import load_markdown_files
-
-
-OUTPUT_PATH = Path("data/processed/chunks.json")
 
 
 def is_low_value_chunk(chunk: dict) -> bool:
@@ -51,21 +47,24 @@ def build_chunks() -> list[dict]:
     return all_chunks
 
 
-def main() -> None:
-    """Build and save the processed chunk dataset."""
-    # Generate chunks using the shared chunking pipeline.
-    chunks = build_chunks()
-
+def save_chunks(chunks: list[dict]) -> None:
+    """Save processed chunks to the configured JSON file."""
     # Ensure the output directory exists.
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    settings.chunks_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Save the chunk dataset as formatted JSON.
-    OUTPUT_PATH.write_text(
+    settings.chunks_path.write_text(
         json.dumps(chunks, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
-    print(f"Saved {len(chunks)} chunks to {OUTPUT_PATH}")
+
+def main() -> None:
+    """Build and save the processed chunk dataset."""
+    chunks = build_chunks()
+    save_chunks(chunks)
+
+    print(f"Saved {len(chunks)} chunks to {settings.chunks_path}")
 
 
 if __name__ == "__main__":

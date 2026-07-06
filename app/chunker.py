@@ -168,6 +168,8 @@ def remove_front_matter(markdown: str) -> str:
 
 def extract_heading_anchor(heading: str) -> tuple[str, str]:
     """Return a clean heading title and its anchor."""
+    # Kubernetes headings may define an explicit anchor, for example:
+    # "Pod failure policy {#pod-failure-policy}".
     anchor_match = re.search(r"\s*\{#([^}]+)\}\s*$", heading)
 
     if anchor_match:
@@ -214,12 +216,15 @@ def build_section_url(base_url: str, anchor: str) -> str:
 
 
 def extract_links(markdown: str) -> list[dict]:
+    """Extract Markdown links together with their type."""
     links = []
 
+    # Find all Markdown links in the document.
     for match in re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", markdown):
         text = match.group(1).strip()
         url = match.group(2).strip()
 
+        # Store the link text, target URL, and whether it is internal or external.
         links.append(
             {
                 "text": text,
@@ -246,66 +251,8 @@ def detect_code_language(file_path: str) -> str:
     return language_by_suffix.get(suffix, "")
 
 
-def expand_code_sample_shortcodes(
-    markdown: str,
-    source_file: str,
-) -> str:
-    """
-    Replace Hugo code sample shortcodes with the referenced code blocks.
-
-    Each ``code_sample`` shortcode is replaced with the contents of the
-    referenced file from the Kubernetes ``content/en/examples`` directory.
-    If the referenced file cannot be found or read, only the file name is
-    inserted as a placeholder.
-    """
-    normalized_path = Path(source_file).as_posix()
-
-    # Skip files that are not part of the Kubernetes documentation tree.
-    if "content/en/docs/" not in normalized_path:
-        return markdown
-
-    # Determine the root directory containing Kubernetes example files.
-    website_root = normalized_path.split("content/en/docs/", 1)[0]
-    examples_root = Path(website_root) / "content/en/examples"
-
-    # Match Hugo code sample shortcodes, for example:
-    #
-    #   {{< code_sample file="application/deployment.yaml" >}}
-    #   {{% code_sample file="application/deployment.yaml" %}}
-    #
-    pattern = r'\{\{[<%]\s*code_sample\s+file="([^"]+)"\s*[>%]\}\}'
-
-    def replace_match(match: re.Match) -> str:
-        """Replace a single shortcode with the referenced code sample."""
-        sample_path = match.group(1)
-        full_sample_path = examples_root / sample_path
-
-        # If the referenced example does not exist, preserve the filename so
-        # the missing reference remains visible in the processed document.
-        if not full_sample_path.exists():
-            return f"\n\nCode sample: {sample_path}\n\n"
-
-        language = detect_code_language(sample_path)
-
-        # Read the referenced code sample. If reading fails, fall back to the
-        # placeholder instead of interrupting chunk generation.
-        try:
-            code = full_sample_path.read_text(encoding="utf-8")
-        except OSError:
-            return f"\n\nCode sample: {sample_path}\n\n"
-
-        # Insert the example as a fenced Markdown code block.
-        return (
-            f"\n\nCode sample: {sample_path}\n\n"
-            f"```{language}\n"
-            f"{code.strip()}\n"
-            f"```\n\n"
-        )
-
-    return re.sub(pattern, replace_match, markdown)
-
-
 def replace_links_with_anchor_text(markdown: str) -> str:
+    """Replace Markdown links with their visible anchor text."""
     return re.sub(
         pattern=r"\[([^\]]+)\]\([^)]+\)",
         repl=r"\1",
@@ -314,7 +261,7 @@ def replace_links_with_anchor_text(markdown: str) -> str:
 
 
 def remove_html_comments(markdown: str) -> str:
-    # Remove HTML comments from the Markdown content.
+    """Remove HTML comments from the Markdown content."""
     return re.sub(
         r"<!--.*?-->",
         "",
@@ -401,18 +348,43 @@ def expand_admonition_shortcodes(markdown: str) -> str:
 
 
 def remove_remaining_hugo_shortcodes(markdown: str) -> str:
-    markdown = re.sub(
+    """Remove any Hugo shortcodes that were not handled explicitly."""
+    # Drop any remaining Hugo shortcodes to avoid embedding template syntax.
+    patterns = [
         r"\{\{<.*?>\}\}",
-        "",
+        r"\{\{%.*?%\}\}",
+    ]
+
+    for pattern in patterns:
+        markdown = re.sub(
+            pattern,
+            "",
+            markdown,
+            flags=re.DOTALL,
+        )
+
+    return markdown
+
+
+def expand_feature_state_shortcodes(markdown: str) -> str:
+    """
+    Convert Kubernetes feature-state shortcodes to readable plain text.
+
+    Preserves feature maturity (for example, Alpha, Beta, Stable) and
+    feature gate names so they remain available for retrieval and embeddings.
+    """
+    # Convert feature maturity into readable metadata.
+    markdown = re.sub(
+        r'\{\{<\s*feature-state[^>]*state="([^"]+)"[^>]*>\}\}',
+        lambda match: f"\n\nFEATURE STATE: {match.group(1).title()}\n\n",
         markdown,
-        flags=re.DOTALL,
     )
 
+    # Preserve feature gate names.
     markdown = re.sub(
-        r"\{\{%.*?%\}\}",
-        "",
+        r'\{\{<\s*feature-state[^>]*feature_gate_name="([^"]+)"[^>]*>\}\}',
+        lambda match: f"\n\nFEATURE GATE: {match.group(1)}\n\n",
         markdown,
-        flags=re.DOTALL,
     )
 
     return markdown
@@ -422,20 +394,47 @@ def clean_markdown_for_chunking(
     markdown: str,
     source_file: str,
 ) -> str:
+    """Clean Kubernetes Markdown before semantic chunking."""
     markdown = remove_front_matter(markdown)
     markdown = remove_html_comments(markdown)
     markdown = expand_admonition_shortcodes(markdown)
+    markdown = expand_feature_state_shortcodes(markdown)
     markdown = replace_glossary_tooltips(markdown)
 
-    markdown = expand_code_sample_shortcodes(
-        markdown=markdown,
-        source_file=source_file,
-    )
+    # markdown = expand_code_sample_shortcodes(
+    #     markdown=markdown,
+    #     source_file=source_file,
+    # )
 
     markdown = remove_remaining_hugo_shortcodes(markdown)
     markdown = remove_inline_markdown_formatting(markdown)
 
+    # remaining = re.findall(r"\{\{.*?\}\}", markdown, flags=re.DOTALL)
+    # print(len(remaining))
+    # print(remaining[:20])
+
     return markdown.strip()
+
+
+def append_section(
+    sections: list[dict],
+    current_lines: list[str],
+    current_path: list[str],
+    current_anchor: str,
+) -> None:
+    """Append a non-empty section built from collected Markdown lines."""
+    section_text = "\n".join(current_lines).strip()
+
+    if not section_text:
+        return
+
+    sections.append(
+        {
+            "title_path": " > ".join(current_path),
+            "anchor": current_anchor,
+            "text": section_text,
+        }
+    )
 
 
 def split_by_headings(markdown: str) -> list[dict]:
@@ -450,69 +449,62 @@ def split_by_headings(markdown: str) -> list[dict]:
     for line in lines:
         heading_match = re.match(r"^(#{1,6})\s+(.+)$", line)
 
-        if heading_match:
-            if current_lines:
-                sections.append(
-                    {
-                        "title_path": " > ".join(current_path),
-                        "title_paths": [" > ".join(current_path)] if current_path else [],
-                        "anchor": current_anchor,
-                        "text": "\n".join(current_lines).strip(),
-                    }
-                )
-
-            level = len(heading_match.group(1))
-            raw_heading = heading_match.group(2).strip()
-
-            heading, anchor = extract_heading_anchor(raw_heading)
-
-            current_path = current_path[: level - 2]
-            current_path.append(heading)
-            current_anchor = anchor
-
-            current_lines = [line]
-        else:
+        if not heading_match:
             current_lines.append(line)
+            continue
 
-    if current_lines:
-        sections.append(
-            {
-                "title_path": " > ".join(current_path),
-                "title_paths": [" > ".join(current_path)] if current_path else [],
-                "anchor": current_anchor,
-                "text": "\n".join(current_lines).strip(),
-            }
+        append_section(
+            sections=sections,
+            current_lines=current_lines,
+            current_path=current_path,
+            current_anchor=current_anchor,
         )
 
-    return [section for section in sections if section["text"]]
+        level = len(heading_match.group(1))
+        raw_heading = heading_match.group(2).strip()
+
+        heading, current_anchor = extract_heading_anchor(raw_heading)
+
+        current_path = current_path[: level - 1]
+        current_path.append(heading)
+
+        current_lines = [line]
+
+    append_section(
+        sections=sections,
+        current_lines=current_lines,
+        current_path=current_path,
+        current_anchor=current_anchor,
+    )
+
+    return sections
 
 
 def merge_short_sections(sections: list[dict]) -> list[dict]:
+    """Merge consecutive sections until they reach the minimum chunk size."""
     merged = []
     buffer = None
 
     for section in sections:
+        # Initialize the merge buffer with the first section.
         if buffer is None:
             buffer = section
             continue
 
+        # Merge the next section if the current buffer is too short.
         if count_words(buffer["text"]) < MIN_CHUNK_WORDS:
-            title_paths = list(
-                dict.fromkeys(
-                    buffer.get("title_paths", [buffer["title_path"]])
-                    + section.get("title_paths", [section["title_path"]])
-                )
-            )
-
             buffer = {
-                "title_path": title_paths[-1],
-                "title_paths": title_paths,
+                # Use the deepest heading after merging sections.
+                "title_path": section["title_path"],
+                "anchor": section["anchor"],
                 "text": f"{buffer['text']}\n\n{section['text']}",
             }
         else:
+            # Save the completed section and start a new buffer.
             merged.append(buffer)
             buffer = section
 
+    # Append the final buffered section.
     if buffer is not None:
         merged.append(buffer)
 
@@ -520,22 +512,27 @@ def merge_short_sections(sections: list[dict]) -> list[dict]:
 
 
 def split_markdown_blocks(text: str) -> list[str]:
+    """Split Markdown into paragraph-like blocks while preserving code fences."""
     blocks = []
     current_block = []
     in_code_block = False
 
     for line in text.splitlines():
+        # Toggle the code block state when entering or leaving a fenced block.
         if line.strip().startswith("```"):
             in_code_block = not in_code_block
 
+        # Treat blank lines outside code blocks as block separators.
         if not line.strip() and not in_code_block:
             if current_block:
                 blocks.append("\n".join(current_block).strip())
                 current_block = []
             continue
 
+        # Add the current line to the active block.
         current_block.append(line)
 
+    # Append the final block after processing all lines.
     if current_block:
         blocks.append("\n".join(current_block).strip())
 
@@ -602,62 +599,29 @@ def split_large_section(section: dict) -> list[dict]:
     return chunks
 
 
-def build_full_title_path(title: str, title_path: str) -> str:
-    if not title_path:
-        return title
-
-    if title_path == title or title_path.startswith(f"{title} >"):
-        return title_path
-
-    return f"{title} > {title_path}"
-
-
 def prepend_title_to_title_path(title: str, title_path: str) -> str:
+    """Prepend the document title to the heading path if needed."""
+    # Use the document title when the section has no headings.
     if not title_path:
         return title
 
+    # Split the heading path into individual heading names.
     parts = [
         part.strip()
         for part in title_path.split(">")
         if part.strip()
     ]
 
+    # Fall back to the document title if the path is empty.
     if not parts:
         return title
 
+    # Avoid duplicating the title if it is already the first heading.
     if parts[0] == title:
         return " > ".join(parts)
 
+    # Prepend the document title to the heading path.
     return " > ".join([title, *parts])
-
-
-def build_full_title_paths(title: str, title_paths: list[str]) -> list[str]:
-    return [
-        build_full_title_path(title=title, title_path=title_path)
-        for title_path in title_paths
-        if title_path
-    ]
-
-
-def remove_duplicate_heading(text: str, title_path: str) -> str:
-    last_heading = title_path.split(">")[-1].strip()
-
-    lines = text.splitlines()
-
-    while lines and not lines[0].strip():
-        lines.pop(0)
-
-    if not lines:
-        return ""
-
-    first_line = lines[0].strip()
-
-    heading_pattern = rf"^#{{1,6}}\s+{re.escape(last_heading)}\s*$"
-
-    if re.match(heading_pattern, first_line):
-        lines.pop(0)
-
-    return "\n".join(lines).strip()
 
 
 def extract_code_sample_files(markdown: str) -> list[str]:
