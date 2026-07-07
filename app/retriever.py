@@ -27,13 +27,16 @@ class Retriever:
         question: str,
         limit: int = 5,
     ) -> list[dict]:
+        """Retrieve and rerank the most relevant document chunks."""
+        
+        
         query_vector = self.embedding_service.embed_query(question)
         query_sparse_vector = (
             self.sparse_embedding_service.embed_query(question)
         )
-        """Retrieve and rerank the most relevant document chunks."""
+        
 
-        candidate_limit = max(limit, 20)
+        candidate_limit = max(limit * 5, 20)
 
         points = self.vector_store.search(
             query_vector=query_vector,
