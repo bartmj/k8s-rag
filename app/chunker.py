@@ -4,6 +4,7 @@ from markdown_it import MarkdownIt
 from app.config import settings
 
 K8S_DOCS_PREFIX = "content/en/docs/"
+KUBERNETES_BASE_URL = "https://kubernetes.io"
 
 MIN_CHUNK_WORDS = 120
 MAX_CHUNK_WORDS = 400
@@ -219,17 +220,23 @@ def extract_links(markdown: str) -> list[dict]:
     """Extract Markdown links together with their type."""
     links = []
 
-    # Find all Markdown links in the document.
     for match in re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", markdown):
         text = match.group(1).strip()
         url = match.group(2).strip()
 
-        # Store the link text, target URL, and whether it is internal or external.
+        if url.startswith(("http://", "https://")):
+            link_type = "external"
+        elif url.startswith("/"):
+            link_type = "internal"
+            url = KUBERNETES_BASE_URL + url
+        else:
+            link_type = "internal"
+
         links.append(
             {
                 "text": text,
                 "url": url,
-                "type": "external" if url.startswith("http") else "internal",
+                "type": link_type,
             }
         )
 
