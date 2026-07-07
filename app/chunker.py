@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 from markdown_it import MarkdownIt
-
+from config import settings
 
 K8S_DOCS_PREFIX = "content/en/docs/"
 
@@ -400,32 +400,6 @@ def expand_feature_state_shortcodes(markdown: str) -> str:
     return markdown
 
 
-def clean_markdown_for_chunking(
-    markdown: str,
-    source_file: str,
-) -> str:
-    """Clean Kubernetes Markdown before semantic chunking."""
-    markdown = remove_front_matter(markdown)
-    markdown = remove_html_comments(markdown)
-    markdown = expand_admonition_shortcodes(markdown)
-    markdown = expand_feature_state_shortcodes(markdown)
-    markdown = replace_glossary_tooltips(markdown)
-
-    # markdown = expand_code_sample_shortcodes(
-    #     markdown=markdown,
-    #     source_file=source_file,
-    # )
-
-    markdown = remove_remaining_hugo_shortcodes(markdown)
-    markdown = remove_inline_markdown_formatting(markdown)
-
-    # remaining = re.findall(r"\{\{.*?\}\}", markdown, flags=re.DOTALL)
-    # print(len(remaining))
-    # print(remaining[:20])
-
-    return markdown.strip()
-
-
 def append_section(
     sections: list[dict],
     current_lines: list[str],
@@ -660,7 +634,7 @@ def extract_code_sample_files(markdown: str) -> list[str]:
 
 def load_code_sample(code_sample_file: str) -> str:
     # Kubernetes code samples are stored in content/en/examples.
-    path = Path("data/kubernetes-website/content/en/examples") / code_sample_file
+    path = settings.code_samples_dir / code_sample_file
 
     if not path.exists():
         return ""
@@ -684,6 +658,28 @@ def format_code_sample_chunk(
         f"Code sample: {code_sample_file}\n\n"
         f"```{language}\n{code_sample_text}\n```"
     )
+
+
+def clean_markdown_for_chunking(
+    markdown: str,
+    source_file: str,
+) -> str:
+    """Clean Kubernetes Markdown before semantic chunking."""
+    markdown = remove_front_matter(markdown)
+    markdown = remove_html_comments(markdown)
+    markdown = expand_admonition_shortcodes(markdown)
+    markdown = expand_feature_state_shortcodes(markdown)
+    markdown = replace_glossary_tooltips(markdown)
+
+    # markdown = expand_code_sample_shortcodes(
+    #     markdown=markdown,
+    #     source_file=source_file,
+    # )
+
+    markdown = remove_remaining_hugo_shortcodes(markdown)
+    markdown = remove_inline_markdown_formatting(markdown)
+
+    return markdown.strip()
 
 
 def chunk_markdown(

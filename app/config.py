@@ -5,6 +5,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     # Paths
     raw_docs_dir: Path = Path("data/kubernetes-website/content/en/docs")
+    code_samples_dir: Path = Path(
+        "data/kubernetes-website/content/en/examples"
+    )
     chunks_path: Path = Path("data/processed/chunks.json")
 
     # Qdrant
