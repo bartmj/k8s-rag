@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 from markdown_it import MarkdownIt
-from config import settings
+from app.config import settings
 
 K8S_DOCS_PREFIX = "content/en/docs/"
 
