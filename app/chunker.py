@@ -243,7 +243,17 @@ def detect_code_language(file_path: str) -> str:
         ".yaml": "yaml",
         ".yml": "yaml",
         ".json": "json",
-        ".sh": "shell",
+        ".sh": "bash",
+        ".bash": "bash",
+        ".py": "python",
+        ".go": "go",
+        ".js": "javascript",
+        ".ts": "typescript",
+        ".java": "java",
+        ".cs": "csharp",
+        ".xml": "xml",
+        ".toml": "toml",
+        ".ini": "ini",
         ".conf": "conf",
         ".txt": "text",
     }
@@ -561,10 +571,6 @@ def split_large_section(section: dict) -> list[dict]:
             chunks.append(
                 {
                     "title_path": section["title_path"],
-                    "title_paths": section.get(
-                        "title_paths",
-                        [section["title_path"]],
-                    ),
                     "text": chunk_text,
                 }
             )
@@ -650,11 +656,13 @@ def format_code_sample_chunk(
 ) -> str:
     # Add document and section context so the code sample is easier to
     # retrieve semantically.
+    language = detect_code_language(code_sample_file) or "text"
+
     return (
         f"Title: {title}\n"
         f"Section: {title_path}\n"
         f"Code sample: {code_sample_file}\n\n"
-        f"```yaml\n{code_sample_text}\n```"
+        f"```{language}\n{code_sample_text}\n```"
     )
 
 
