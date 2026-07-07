@@ -549,6 +549,24 @@ def split_markdown_blocks(text: str) -> list[str]:
     return blocks
 
 
+def get_overlap_blocks(
+    blocks: list[str],
+    overlap_words: int,
+) -> list[str]:
+    """Return the trailing blocks used as overlap for the next chunk."""
+    overlap = []
+    word_count = 0
+
+    for block in reversed(blocks):
+        overlap.insert(0, block)
+        word_count += count_words(block)
+
+        if word_count >= overlap_words:
+            break
+
+    return overlap
+
+
 def split_large_section(section: dict) -> list[dict]:
     """Split a large section without leaving chunks below MIN_CHUNK_WORDS."""
     blocks = split_markdown_blocks(section["text"])
@@ -568,6 +586,7 @@ def split_large_section(section: dict) -> list[dict]:
             and current_word_count + block_word_count > MAX_CHUNK_WORDS
         ):
             chunk_text = "\n\n".join(current_blocks).strip()
+
             chunks.append(
                 {
                     "title_path": section["title_path"],
@@ -575,9 +594,14 @@ def split_large_section(section: dict) -> list[dict]:
                 }
             )
 
-            # Start a new chunk after saving the completed one.
-            current_blocks = []
-            current_word_count = 0
+            # Start the next chunk with an overlap from the previous one.
+            current_blocks = get_overlap_blocks(
+                current_blocks,
+                CHUNK_OVERLAP_WORDS,
+            )
+            current_word_count = count_words(
+                "\n\n".join(current_blocks)
+            )
 
         current_blocks.append(block)
         current_word_count += block_word_count
@@ -594,10 +618,6 @@ def split_large_section(section: dict) -> list[dict]:
             chunks.append(
                 {
                     "title_path": section["title_path"],
-                    "title_paths": section.get(
-                        "title_paths",
-                        [section["title_path"]],
-                    ),
                     "text": chunk_text,
                 }
             )
