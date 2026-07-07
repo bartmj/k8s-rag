@@ -411,11 +411,14 @@ def append_section(
 
     if not section_text:
         return
-
+    # print("=" * 80)
+    # print(raw_text[:500])
+    # print(extract_links(raw_text))
     sections.append(
         {
             "title_path": " > ".join(current_path),
             "anchor": current_anchor,
+            "links": extract_links(section_text),
             "text": section_text,
         }
     )
@@ -541,19 +544,29 @@ def get_overlap_blocks(
     return overlap
 
 
+def remove_overlap_prefix(
+    blocks: list[str],
+    overlap_blocks: list[str],
+) -> list[str]:
+    """Remove overlap blocks from the beginning of a chunk."""
+    if blocks[: len(overlap_blocks)] == overlap_blocks:
+        return blocks[len(overlap_blocks):]
+
+    return blocks
+    
+
 def split_large_section(section: dict) -> list[dict]:
-    """Split a large section without leaving chunks below MIN_CHUNK_WORDS."""
+    """Split a large section into chunks with block-based overlap."""
     blocks = split_markdown_blocks(section["text"])
 
     chunks = []
     current_blocks = []
     current_word_count = 0
+    current_overlap_blocks = []
 
     for block in blocks:
         block_word_count = count_words(block)
 
-        # Save the current chunk only if adding the next block would exceed
-        # the maximum size and the current chunk is already large enough.
         if (
             current_blocks
             and current_word_count >= MIN_CHUNK_WORDS
@@ -561,18 +574,16 @@ def split_large_section(section: dict) -> list[dict]:
         ):
             chunk_text = "\n\n".join(current_blocks).strip()
 
-            chunks.append(
-                {
-                    "title_path": section["title_path"],
-                    "text": chunk_text,
-                }
-            )
+            chunk = section.copy()
+            chunk["text"] = chunk_text
+            chunks.append(chunk)
 
-            # Start the next chunk with an overlap from the previous one.
-            current_blocks = get_overlap_blocks(
+            current_overlap_blocks = get_overlap_blocks(
                 current_blocks,
                 CHUNK_OVERLAP_WORDS,
             )
+
+            current_blocks = current_overlap_blocks.copy()
             current_word_count = count_words(
                 "\n\n".join(current_blocks)
             )
@@ -580,21 +591,25 @@ def split_large_section(section: dict) -> list[dict]:
         current_blocks.append(block)
         current_word_count += block_word_count
 
-    # If the final chunk is too small, merge it with the previous chunk.
     if current_blocks:
-        chunk_text = "\n\n".join(current_blocks).strip()
-
         if chunks and current_word_count < MIN_CHUNK_WORDS:
-            chunks[-1]["text"] = (
-                chunks[-1]["text"].rstrip() + "\n\n" + chunk_text
+            non_overlap_blocks = remove_overlap_prefix(
+                current_blocks,
+                current_overlap_blocks,
             )
+
+            if non_overlap_blocks:
+                chunks[-1]["text"] = (
+                    chunks[-1]["text"].rstrip()
+                    + "\n\n"
+                    + "\n\n".join(non_overlap_blocks).strip()
+                )
         else:
-            chunks.append(
-                {
-                    "title_path": section["title_path"],
-                    "text": chunk_text,
-                }
-            )
+            chunk_text = "\n\n".join(current_blocks).strip()
+
+            chunk = section.copy()
+            chunk["text"] = chunk_text
+            chunks.append(chunk)
 
     return chunks
 
@@ -660,9 +675,8 @@ def format_code_sample_chunk(
     )
 
 
-def clean_markdown_for_chunking(
+def prepare_markdown_for_chunking(
     markdown: str,
-    source_file: str,
 ) -> str:
     """Clean Kubernetes Markdown before semantic chunking."""
     markdown = remove_front_matter(markdown)
@@ -671,15 +685,90 @@ def clean_markdown_for_chunking(
     markdown = expand_feature_state_shortcodes(markdown)
     markdown = replace_glossary_tooltips(markdown)
 
-    # markdown = expand_code_sample_shortcodes(
-    #     markdown=markdown,
-    #     source_file=source_file,
-    # )
-
     markdown = remove_remaining_hugo_shortcodes(markdown)
-    markdown = remove_inline_markdown_formatting(markdown)
 
     return markdown.strip()
+
+
+def build_final_sections(markdown: str) -> list[dict]:
+    """Split cleaned Markdown into final text sections."""
+    sections = split_by_headings(markdown)
+    sections = merge_short_sections(sections)
+
+    final_sections = []
+
+    for section in sections:
+        final_sections.extend(split_large_section(section))
+
+    return final_sections
+
+
+def build_text_chunk(
+    section: dict,
+    source_file: str,
+    title: str,
+    base_url: str,
+    chunk_index: int,
+) -> dict:
+    """Build a final searchable text chunk from a section."""
+    raw_text = section["text"]
+    section_text = replace_links_with_anchor_text(raw_text)
+    section_text = remove_inline_markdown_formatting(section_text)
+
+    title_path = prepend_title_to_title_path(
+        title=title,
+        title_path=section["title_path"],
+    )
+
+    anchor = section.get("anchor", "")
+
+    return {
+        "text": section_text,
+        "source_file": source_file,
+        "title": title,
+        "title_path": title_path,
+        "url": build_section_url(base_url, anchor),
+        "links": extract_links(raw_text),
+        "chunk_type": "text",
+        "chunk_index": chunk_index,
+        "word_count": count_words(section_text),
+    }
+
+
+def build_code_sample_chunk(
+    code_sample_file: str,
+    source_file: str,
+    title: str,
+    base_url: str,
+    chunk_index: int,
+) -> dict | None:
+    """Build a searchable chunk for a referenced Kubernetes code sample."""
+    code_sample_text = load_code_sample(code_sample_file)
+
+    if not code_sample_text:
+        return None
+
+    title_path = f"{title} > Code sample: {code_sample_file}"
+
+    chunk_text = format_code_sample_chunk(
+        title=title,
+        title_path=title_path,
+        code_sample_file=code_sample_file,
+        code_sample_text=code_sample_text,
+    )
+
+    return {
+        "text": chunk_text,
+        "source_file": source_file,
+        "title": title,
+        "title_path": title_path,
+        "url": base_url,
+        "links": [],
+        "chunk_type": "code_sample",
+        "code_sample_file": code_sample_file,
+        "chunk_index": chunk_index,
+        "word_count": count_words(chunk_text),
+    }
 
 
 def chunk_markdown(
@@ -689,91 +778,40 @@ def chunk_markdown(
     """Split a Markdown document into searchable chunks with metadata."""
     title = extract_title(markdown, source_file)
     base_url = build_k8s_url(source_file)
-
-    # Extract code sample references before cleaning, because cleaning may
-    # replace Hugo shortcodes with plain text markers.
     code_sample_files = extract_code_sample_files(markdown)
 
-    cleaned_markdown = clean_markdown_for_chunking(
+    prepared_markdown = prepare_markdown_for_chunking(
         markdown=markdown,
-        source_file=source_file,
     )
 
-    if not cleaned_markdown:
+    if not prepared_markdown:
         return []
 
-    # Split the document into sections based on Markdown headings.
-    sections = split_by_headings(cleaned_markdown)
-
-    # Merge very short sections so they contain enough context for retrieval.
-    sections = merge_short_sections(sections)
-
-    final_sections = []
-
-    # Split very large sections to keep chunks within the configured size.
-    for section in sections:
-        final_sections.extend(split_large_section(section))
+    sections = build_final_sections(prepared_markdown)
 
     chunks = []
 
-    for section in final_sections:
-        title_path = prepend_title_to_title_path(
-            title=title,
-            title_path=section["title_path"],
-        )
-
-        # Keep original Markdown links as metadata.
-        links = extract_links(section["text"])
-
-        # Replace Markdown links in the chunk text with visible anchor text.
-        section_text = replace_links_with_anchor_text(section["text"])
-
-        # Use the section anchor only to build the final URL. The anchor does
-        # not need to be stored separately in the chunk metadata.
-        anchor = section.get("anchor", "")
-
+    for section in sections:
         chunks.append(
-            {
-                "text": section_text,
-                "source_file": source_file,
-                "title": title,
-                "title_path": title_path,
-                "url": build_section_url(base_url, anchor),
-                "links": links,
-                "chunk_type": "text",
-                "chunk_index": len(chunks),
-                "word_count": count_words(section_text),
-            }
+            build_text_chunk(
+                section=section,
+                source_file=source_file,
+                title=title,
+                base_url=base_url,
+                chunk_index=len(chunks),
+            )
         )
 
     for code_sample_file in code_sample_files:
-        code_sample_text = load_code_sample(code_sample_file)
-
-        if not code_sample_text:
-            continue
-
-        code_sample_title_path = f"{title} > Code sample: {code_sample_file}"
-
-        code_sample_chunk_text = format_code_sample_chunk(
-            title=title,
-            title_path=code_sample_title_path,
+        chunk = build_code_sample_chunk(
             code_sample_file=code_sample_file,
-            code_sample_text=code_sample_text,
+            source_file=source_file,
+            title=title,
+            base_url=base_url,
+            chunk_index=len(chunks),
         )
 
-        chunks.append(
-            {
-                "text": code_sample_chunk_text,
-                "source_file": source_file,
-                "title": title,
-                "title_path": code_sample_title_path,
-                "url": base_url,
-                "links": [],
-                "chunk_type": "code_sample",
-                "code_sample_file": code_sample_file,
-                "chunk_index": len(chunks),
-                "word_count": count_words(code_sample_chunk_text),
-            }
-        )
+        if chunk is not None:
+            chunks.append(chunk)
 
     return chunks
