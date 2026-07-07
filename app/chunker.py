@@ -158,7 +158,7 @@ def extract_title(markdown: str, source_file: str) -> str:
 
 
 def remove_front_matter(markdown: str) -> str:
-    # Remove YAML front matter from the beginning of the Markdown document.
+    """Remove the YAML front matter from the beginning of the Markdown document."""
     return re.sub(
         r"^---\n.*?\n---\n?",
         "",
@@ -234,7 +234,7 @@ def extract_links(markdown: str) -> list[dict]:
 
         links.append(
             {
-                "text": text,
+                "text": text.strip(),
                 "url": url,
                 "type": link_type,
             }
@@ -418,9 +418,7 @@ def append_section(
 
     if not section_text:
         return
-    # print("=" * 80)
-    # print(raw_text[:500])
-    # print(extract_links(raw_text))
+
     sections.append(
         {
             "title_path": " > ".join(current_path),
@@ -434,7 +432,7 @@ def append_section(
 def split_by_headings(markdown: str) -> list[dict]:
     """Split Markdown text into sections based on heading hierarchy."""
     lines = markdown.splitlines()
-
+    
     sections = []
     current_lines = []
     current_path = []
@@ -647,7 +645,7 @@ def prepend_title_to_title_path(title: str, title_path: str) -> str:
 
 
 def extract_code_sample_files(markdown: str) -> list[str]:
-    # Extract Hugo code_sample shortcode file paths.
+    """Extract Hugo code_sample shortcode file paths."""
     return re.findall(
         r'{{%?\s*code_sample\s+file="([^"]+)"\s*%?}}',
         markdown,
@@ -655,7 +653,7 @@ def extract_code_sample_files(markdown: str) -> list[str]:
 
 
 def load_code_sample(code_sample_file: str) -> str:
-    # Kubernetes code samples are stored in content/en/examples.
+    """Load the content of a code sample file."""
     path = settings.code_samples_dir / code_sample_file
 
     if not path.exists():
@@ -670,8 +668,7 @@ def format_code_sample_chunk(
     code_sample_file: str,
     code_sample_text: str,
 ) -> str:
-    # Add document and section context so the code sample is easier to
-    # retrieve semantically.
+    """Format a code sample chunk with document and section context."""
     language = detect_code_language(code_sample_file) or "text"
 
     return (
@@ -751,7 +748,7 @@ def build_code_sample_chunk(
 ) -> dict | None:
     """Build a searchable chunk for a referenced Kubernetes code sample."""
     code_sample_text = load_code_sample(code_sample_file)
-
+    
     if not code_sample_text:
         return None
 
