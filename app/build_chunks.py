@@ -5,13 +5,31 @@ from app.config import settings
 from app.loaders import load_markdown_files
 
 
-def is_low_value_chunk(chunk: dict) -> bool:
-    """Return True for small index chunks that are not useful for retrieval."""
-    return (
-        chunk["source_file"].endswith("_index.md")
-        and chunk["word_count"] < 50
-        and not chunk["links"]
-    )
+INTRO_PHRASES = (
+    "This page provides",
+    # "This page explains",
+    # "This page describes",
+    # "This section describes",
+    # "This page shows",
+    # "Learn about",
+)
+
+
+def should_discard_intro_chunk(chunk: dict) -> bool:
+    """Return True if the chunk is an uninformative introductory paragraph."""
+    if chunk["chunk_index"] != 0:
+        return False
+
+    if chunk["word_count"] >= 40:
+        return False
+
+    text = chunk["text"].strip()
+
+    # Keep chunks that already contain richer Markdown structure.
+    if any(token in text for token in ("#", "* ", "- ", "```")):
+        return False
+
+    return text.startswith(INTRO_PHRASES)
 
 
 def build_chunks() -> list[dict]:
@@ -35,7 +53,7 @@ def build_chunks() -> list[dict]:
         chunks = [
             chunk
             for chunk in chunks
-            if not is_low_value_chunk(chunk)
+            if not should_discard_intro_chunk(chunk)
         ]
 
         all_chunks.extend(chunks)

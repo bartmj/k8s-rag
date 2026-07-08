@@ -480,37 +480,6 @@ def split_by_headings(markdown: str) -> list[dict]:
     return sections
 
 
-def merge_short_sections(sections: list[dict]) -> list[dict]:
-    """Merge consecutive sections until they reach the minimum chunk size."""
-    merged = []
-    buffer = None
-
-    for section in sections:
-        # Initialize the merge buffer with the first section.
-        if buffer is None:
-            buffer = section
-            continue
-
-        # Merge the next section if the current buffer is too short.
-        if count_words(buffer["text"]) < MIN_CHUNK_WORDS:
-            buffer = {
-                # Use the deepest heading after merging sections.
-                "title_path": section["title_path"],
-                "anchor": section["anchor"],
-                "text": f"{buffer['text']}\n\n{section['text']}",
-            }
-        else:
-            # Save the completed section and start a new buffer.
-            merged.append(buffer)
-            buffer = section
-
-    # Append the final buffered section.
-    if buffer is not None:
-        merged.append(buffer)
-
-    return merged
-
-
 def split_markdown_blocks(text: str) -> list[str]:
     """Split Markdown into paragraph-like blocks while preserving code fences."""
     blocks = []
@@ -626,7 +595,7 @@ def split_large_section(section: dict) -> list[dict]:
 
     return chunks
 
-
+    
 def prepend_title_to_title_path(title: str, title_path: str) -> str:
     """Prepend the document title to the heading path if needed."""
     # Use the document title when the section has no headings.
@@ -715,7 +684,6 @@ def prepare_markdown_for_chunking(
 def build_final_sections(markdown: str) -> list[dict]:
     """Split cleaned Markdown into final text sections."""
     sections = split_by_headings(markdown)
-    sections = merge_short_sections(sections)
 
     final_sections = []
 
