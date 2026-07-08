@@ -429,13 +429,17 @@ def append_section(
     )
 
 
+def get_current_path(headings_by_level: dict[int, str]) -> list[str]:
+    return [headings_by_level[level] for level in sorted(headings_by_level)]
+
+
 def split_by_headings(markdown: str) -> list[dict]:
     """Split Markdown text into sections based on heading hierarchy."""
     lines = markdown.splitlines()
     
     sections = []
     current_lines = []
-    current_path = []
+    headings_by_level = {}
     current_anchor = ""
 
     for line in lines:
@@ -448,7 +452,7 @@ def split_by_headings(markdown: str) -> list[dict]:
         append_section(
             sections=sections,
             current_lines=current_lines,
-            current_path=current_path,
+            current_path=get_current_path(headings_by_level),
             current_anchor=current_anchor,
         )
 
@@ -457,15 +461,19 @@ def split_by_headings(markdown: str) -> list[dict]:
 
         heading, current_anchor = extract_heading_anchor(raw_heading)
 
-        current_path = current_path[: level - 1]
-        current_path.append(heading)
+        headings_by_level[level] = heading
+
+        # usuń nagłówki z głębszych poziomów
+        for lvl in list(headings_by_level):
+            if lvl > level:
+                del headings_by_level[lvl]
 
         current_lines = [line]
 
     append_section(
         sections=sections,
         current_lines=current_lines,
-        current_path=current_path,
+        current_path=get_current_path(headings_by_level),
         current_anchor=current_anchor,
     )
 
