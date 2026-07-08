@@ -678,19 +678,29 @@ def format_code_sample_chunk(
         f"```{language}\n{code_sample_text}\n```"
     )
 
+## {{% heading "whatsnext" %}}
+def remove_whats_next_section(markdown: str) -> str:
+    """Remove the final 'What's next' section from a Kubernetes document."""
+    return re.sub(
+        r'^#{2,6}\s+\{\{%\s*heading\s+"whatsnext"\s*%\}\}.*\Z',
+        "",
+        markdown,
+        flags=re.MULTILINE | re.DOTALL
+    )
+
 
 def prepare_markdown_for_chunking(
     markdown: str,
 ) -> str:
     """Clean Kubernetes Markdown before semantic chunking."""
     markdown = remove_front_matter(markdown)
+    markdown = remove_whats_next_section(markdown)
     markdown = remove_html_comments(markdown)
     markdown = expand_admonition_shortcodes(markdown)
-    markdown = expand_feature_state_shortcodes(markdown)
     markdown = replace_glossary_tooltips(markdown)
+    markdown = expand_feature_state_shortcodes(markdown)
 
     markdown = remove_remaining_hugo_shortcodes(markdown)
-
     return markdown.strip()
 
 
@@ -780,7 +790,7 @@ def chunk_markdown(
     source_file: str,
 ) -> list[dict]:
     """Split a Markdown document into searchable chunks with metadata."""
-    title = extract_title(markdown, source_file)
+    title = extract_title(markdown, source_file) 
     base_url = build_k8s_url(source_file)
     code_sample_files = extract_code_sample_files(markdown)
 
