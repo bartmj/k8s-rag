@@ -1,7 +1,11 @@
 import re
 from pathlib import Path
+from urllib.parse import urljoin
+
 from markdown_it import MarkdownIt
+
 from app.config import settings
+
 
 K8S_DOCS_PREFIX = "content/en/docs/"
 KUBERNETES_BASE_URL = "https://kubernetes.io"
@@ -9,6 +13,9 @@ KUBERNETES_BASE_URL = "https://kubernetes.io"
 MIN_CHUNK_WORDS = 120
 MAX_CHUNK_WORDS = 400
 CHUNK_OVERLAP_WORDS = 60
+
+
+MD = MarkdownIt("commonmark")
 
 
 def remove_inline_markdown_formatting(text: str) -> str:
@@ -19,9 +26,7 @@ def remove_inline_markdown_formatting(text: str) -> str:
     formatting markers (such as emphasis) to be removed without affecting
     plain text, inline code, or other Markdown constructs.
     """
-
-    md = MarkdownIt("commonmark")
-    tokens = md.parseInline(text, env={})
+    tokens = MD.parseInline(text)
 
     # If no inline tokens were produced, return the original text unchanged.
     if not tokens or not tokens[0].children:
@@ -216,29 +221,51 @@ def build_section_url(base_url: str, anchor: str) -> str:
     return f"{base_url}#{anchor}"
 
 
-def extract_links(markdown: str) -> list[dict]:
-    """Extract Markdown links together with their type."""
+def extract_links(markdown: str, page_url: str) -> list[dict]:
+    """Extract Markdown links together with their normalized URL and type."""
     links = []
 
-    for match in re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", markdown):
-        text = match.group(1).strip()
-        url = match.group(2).strip()
+    for token in MD.parse(markdown):
+        if token.type != "inline":
+            continue
 
-        if url.startswith(("http://", "https://")):
-            link_type = "external"
-        elif url.startswith("/"):
-            link_type = "internal"
-            url = KUBERNETES_BASE_URL + url
-        else:
-            link_type = "internal"
+        children = token.children or []
+        i = 0
 
-        links.append(
-            {
-                "text": text.strip(),
-                "url": url,
-                "type": link_type,
-            }
-        )
+        while i < len(children):
+            child = children[i]
+
+            if child.type != "link_open":
+                i += 1
+                continue
+
+            href = child.attrGet("href")
+            if href is None:
+                i += 1
+                continue
+
+            text = ""
+            j = i + 1
+
+            while j < len(children) and children[j].type != "link_close":
+                text += children[j].content
+                j += 1
+
+            if href.startswith(("http://", "https://")):
+                link_type = "external"
+            else:
+                link_type = "internal"
+                href = urljoin(page_url, href)
+
+            links.append(
+                {
+                    "text": text,
+                    "url": href,
+                    "type": link_type,
+                }
+            )
+
+            i = j + 1
 
     return links
 
@@ -423,7 +450,6 @@ def append_section(
         {
             "title_path": " > ".join(current_path),
             "anchor": current_anchor,
-            "links": extract_links(section_text),
             "text": section_text,
         }
     )
@@ -718,7 +744,10 @@ def build_text_chunk(
         "title": title,
         "title_path": title_path,
         "url": build_section_url(base_url, anchor),
-        "links": extract_links(raw_text),
+        "links": extract_links(
+            markdown=raw_text,
+            page_url=base_url,
+        ),
         "chunk_type": "text",
         "chunk_index": chunk_index,
         "word_count": count_words(section_text),
@@ -778,7 +807,7 @@ def chunk_markdown(
         return []
 
     sections = build_final_sections(prepared_markdown)
-
+    
     chunks = []
 
     for section in sections:
@@ -805,3 +834,24 @@ def chunk_markdown(
             chunks.append(chunk)
 
     return chunks
+
+def main() -> None:
+    # Run the chunking pipeline on a single document for local debugging.
+    source_file = (
+        "data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md"
+    )
+
+    markdown = Path(source_file).read_text(encoding="utf-8")
+
+    chunks = chunk_markdown(
+        markdown=markdown,
+        source_file=source_file,
+    )
+
+    # Inspect the generated chunks while developing.
+    print(chunks[0])
+
+
+# Execute the debug entry point only when this module is run directly.
+if __name__ == "__main__":
+    main()
