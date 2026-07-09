@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # Paths
+    kubernetes_website_dir: Path = Path("data/kubernetes-website")
     raw_docs_dir: Path = Path("data/kubernetes-website/content/en/docs")
     code_samples_dir: Path = Path(
         "data/kubernetes-website/content/en/examples"

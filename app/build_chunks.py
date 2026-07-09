@@ -2,7 +2,7 @@ import json
 
 from app.chunker import chunk_markdown
 from app.config import settings
-from app.loaders import load_markdown_files
+from app.loaders import load_kubernetes_version, load_markdown_files
 
 
 INTRO_PHRASES = (
@@ -34,6 +34,10 @@ def should_discard_intro_chunk(chunk: dict) -> bool:
 
 def build_chunks() -> list[dict]:
     """Load Markdown files, split them into chunks, and assign chunk IDs."""
+    kubernetes_version = load_kubernetes_version(
+        str(settings.kubernetes_website_dir)
+    )
+
     # Load all Markdown documents from the configured documentation directory.
     docs = sorted(
         load_markdown_files(str(settings.raw_docs_dir)),
@@ -47,6 +51,8 @@ def build_chunks() -> list[dict]:
         chunks = chunk_markdown(
             markdown=doc["text"],
             source_file=doc["path"],
+            kubernetes_version=kubernetes_version,
+
         )
 
         # Remove chunks that are unlikely to improve retrieval quality.

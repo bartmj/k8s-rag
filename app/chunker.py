@@ -410,28 +410,7 @@ def remove_remaining_hugo_shortcodes(markdown: str) -> str:
     return markdown
 
 
-def expand_feature_state_shortcodes(markdown: str) -> str:
-    """
-    Convert Kubernetes feature-state shortcodes to readable plain text.
 
-    Preserves feature maturity (for example, Alpha, Beta, Stable) and
-    feature gate names so they remain available for retrieval and embeddings.
-    """
-    # Convert feature maturity into readable metadata.
-    markdown = re.sub(
-        r'\{\{<\s*feature-state[^>]*state="([^"]+)"[^>]*>\}\}',
-        lambda match: f"\n\nFEATURE STATE: {match.group(1).title()}\n\n",
-        markdown,
-    )
-
-    # Preserve feature gate names.
-    markdown = re.sub(
-        r'\{\{<\s*feature-state[^>]*feature_gate_name="([^"]+)"[^>]*>\}\}',
-        lambda match: f"\n\nFEATURE GATE: {match.group(1)}\n\n",
-        markdown,
-    )
-
-    return markdown
 
 
 def append_section(
@@ -681,7 +660,7 @@ def format_code_sample_chunk(
         f"```{language}\n{code_sample_text}\n```"
     )
 
-## {{% heading "whatsnext" %}}
+
 def remove_whats_next_section(markdown: str) -> str:
     """Remove the final 'What's next' section from a Kubernetes document."""
     return re.sub(
@@ -692,13 +671,62 @@ def remove_whats_next_section(markdown: str) -> str:
     )
 
 
+def expand_feature_state_shortcodes(markdown: str) -> str:
+    """
+    Convert Kubernetes feature-state shortcodes to readable plain text.
+
+    Preserves feature maturity (for example, Alpha, Beta, Stable) and
+    feature gate names so they remain available for retrieval and embeddings.
+    """
+
+    def replace(match: re.Match[str]) -> str:
+        shortcode = match.group(0)
+
+        state = re.search(r'state="([^"]+)"', shortcode)
+        gate = re.search(r'feature_gate_name="([^"]+)"', shortcode)
+
+        lines = []
+
+        if state:
+            lines.append(f"Feature State: {state.group(1).title()}")
+
+        if gate:
+            lines.append(f"Feature Gate: {gate.group(1)}")
+
+        return "\n\n" + "\n".join(lines) + "\n\n"
+
+    return re.sub(
+        r"\{\{<\s*feature-state.*?>\}\}",
+        replace,
+        markdown,
+        flags=re.DOTALL,
+    )
+
+
+def expand_kubernetes_version_shortcodes(
+    markdown: str,
+    kubernetes_version: str,
+) -> str:
+    """Replace Kubernetes version shortcodes with the current version."""
+    return re.sub(
+        r"\{\{<\s*skew\s+currentVersion\s*>\}\}",
+        kubernetes_version,
+        markdown,
+    )
+
+
 def prepare_markdown_for_chunking(
     markdown: str,
+    kubernetes_version: str
 ) -> str:
     """Clean Kubernetes Markdown before semantic chunking."""
     markdown = remove_front_matter(markdown)
     markdown = remove_whats_next_section(markdown)
     markdown = remove_html_comments(markdown)
+    markdown = expand_kubernetes_version_shortcodes(
+        markdown,
+        kubernetes_version,
+    )
     markdown = expand_admonition_shortcodes(markdown)
     markdown = replace_glossary_tooltips(markdown)
     markdown = expand_feature_state_shortcodes(markdown)
@@ -793,6 +821,7 @@ def build_code_sample_chunk(
 def chunk_markdown(
     markdown: str,
     source_file: str,
+    kubernetes_version: str
 ) -> list[dict]:
     """Split a Markdown document into searchable chunks with metadata."""
     title = extract_title(markdown, source_file) 
@@ -801,6 +830,7 @@ def chunk_markdown(
 
     prepared_markdown = prepare_markdown_for_chunking(
         markdown=markdown,
+        kubernetes_version=kubernetes_version,
     )
 
     if not prepared_markdown:
@@ -846,10 +876,11 @@ def main() -> None:
     chunks = chunk_markdown(
         markdown=markdown,
         source_file=source_file,
+        kubernetes_version="1.32", # this value is only for dubugging and testing purposes
     )
 
     # Inspect the generated chunks while developing.
-    print(chunks[0])
+    # print(chunks[0])
 
 
 # Execute the debug entry point only when this module is run directly.

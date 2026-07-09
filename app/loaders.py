@@ -1,4 +1,5 @@
 from pathlib import Path
+import tomllib
 from typing import TypedDict
 
 
@@ -38,3 +39,21 @@ def load_markdown_files(directory: str) -> list[RawDocument]:
             )
 
     return documents
+
+
+def load_kubernetes_version(repo_root: str) -> str:
+    """Load the Kubernetes documentation version from hugo.toml."""
+    config_path = Path(repo_root) / "hugo.toml"
+
+    with config_path.open("rb") as f:
+        config = tomllib.load(f)
+
+    return config["params"]["version"].removeprefix("v")
+
+    
+def load_kubernetes_docs(repo_root: str) -> tuple[list[RawDocument], str]:
+    version = load_kubernetes_version(repo_root)
+    documents = load_markdown_files(
+        Path(repo_root) / "content" / "en"
+    )
+    return documents, version
