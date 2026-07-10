@@ -6,6 +6,8 @@ from markdown_it import MarkdownIt
 
 from app.config import settings
 
+from bs4 import BeautifulSoup, Tag
+
 
 K8S_DOCS_PREFIX = "content/en/docs/"
 KUBERNETES_BASE_URL = "https://kubernetes.io"
@@ -741,6 +743,190 @@ def expand_kubernetes_version_shortcodes(
     )
 
 
+def convert_html_tables(markdown: str) -> str:
+    """
+    Convert HTML tables into Markdown or readable lists.
+
+    Simple tables are converted to Markdown tables. Tables containing
+    rowspan or colspan attributes are converted to lists so relationships
+    between merged cells remain explicit.
+    """
+    soup = BeautifulSoup(markdown, "html.parser")
+
+    for table in soup.find_all("table"):
+        if table.find(attrs={"rowspan": True}) or table.find(
+            attrs={"colspan": True}
+        ):
+            replacement = _html_table_to_list(table)
+        else:
+            replacement = _html_table_to_markdown(table)
+
+        table.replace_with(f"\n\n{replacement}\n\n")
+
+    return str(soup)
+
+
+def _html_table_to_markdown(table: Tag) -> str:
+    """Convert a simple HTML table to a Markdown table."""
+    rows = _extract_table_rows(table)
+
+    if not rows:
+        return ""
+
+    headers = rows[0]
+    body = rows[1:]
+
+    column_count = max(len(row) for row in rows)
+    headers = _pad_row(headers, column_count)
+    body = [_pad_row(row, column_count) for row in body]
+
+    lines = [
+        "| " + " | ".join(headers) + " |",
+        "| " + " | ".join("---" for _ in range(column_count)) + " |",
+    ]
+
+    lines.extend(
+        "| " + " | ".join(row) + " |"
+        for row in body
+    )
+
+    return "\n".join(lines)
+
+
+def _html_table_to_list(table: Tag) -> str:
+    """
+    Convert a table containing merged cells into a readable nested list.
+
+    Values from rowspan cells are propagated to subsequent rows so that
+    each list item contains complete context.
+    """
+    rows = _extract_expanded_table_rows(table)
+
+    if len(rows) < 2:
+        return _html_table_to_markdown(table)
+
+    headers = rows[0]
+    body = rows[1:]
+    items = []
+
+    for row in body:
+        values = _pad_row(row, len(headers))
+        fields = [
+            (header, value)
+            for header, value in zip(headers, values)
+            if value
+        ]
+
+        if not fields:
+            continue
+
+        first_header, first_value = fields[0]
+
+        if first_header:
+            lines = [f"- **{first_header}:** {first_value}"]
+        else:
+            lines = [f"- {first_value}"]
+
+        for header, value in fields[1:]:
+            if header:
+                lines.append(f"  - **{header}:** {value}")
+            else:
+                lines.append(f"  - {value}")
+
+        items.append("\n".join(lines))
+
+    return "\n\n".join(items)
+
+
+def _extract_table_rows(table: Tag) -> list[list[str]]:
+    """Extract rows and cells from a simple HTML table."""
+    rows = []
+
+    for row in table.find_all("tr"):
+        cells = row.find_all(["th", "td"], recursive=False)
+
+        if not cells:
+            continue
+
+        rows.append([
+            _get_cell_text(cell)
+            for cell in cells
+        ])
+
+    return rows
+
+
+def _extract_expanded_table_rows(table: Tag) -> list[list[str]]:
+    """
+    Extract table rows while expanding rowspan and colspan cells.
+
+    A rowspan value is repeated in subsequent rows. A colspan value is
+    repeated across all covered columns.
+    """
+    result = []
+    active_rowspans: dict[int, tuple[str, int]] = {}
+
+    for row in table.find_all("tr"):
+        output_row = []
+        column_index = 0
+
+        cells = row.find_all(["th", "td"], recursive=False)
+        cell_index = 0
+
+        while cell_index < len(cells) or active_rowspans:
+            if column_index in active_rowspans:
+                value, remaining_rows = active_rowspans[column_index]
+                output_row.append(value)
+
+                if remaining_rows <= 1:
+                    del active_rowspans[column_index]
+                else:
+                    active_rowspans[column_index] = (
+                        value,
+                        remaining_rows - 1,
+                    )
+
+                column_index += 1
+                continue
+
+            if cell_index >= len(cells):
+                break
+
+            cell = cells[cell_index]
+            cell_index += 1
+
+            value = _get_cell_text(cell)
+            rowspan = int(cell.get("rowspan", 1))
+            colspan = int(cell.get("colspan", 1))
+
+            for offset in range(colspan):
+                output_row.append(value)
+
+                if rowspan > 1:
+                    active_rowspans[column_index + offset] = (
+                        value,
+                        rowspan - 1,
+                    )
+
+            column_index += colspan
+
+        if output_row:
+            result.append(output_row)
+
+    return result
+
+
+def _get_cell_text(cell: Tag) -> str:
+    """Return normalized text from an HTML table cell."""
+    text = cell.get_text(" ", strip=True)
+    return " ".join(text.split())
+
+
+def _pad_row(row: list[str], size: int) -> list[str]:
+    """Pad a table row to the requested number of columns."""
+    return row + [""] * (size - len(row))
+
+
 def prepare_markdown_for_chunking(
     markdown: str,
     kubernetes_version: str,
@@ -748,6 +934,9 @@ def prepare_markdown_for_chunking(
     """Clean Kubernetes Markdown before semantic chunking."""
     markdown = remove_front_matter(markdown)
     markdown = remove_whats_next_section(markdown)
+
+    markdown = convert_html_tables(markdown)
+    markdown = clean_html(markdown)
 
     markdown = expand_kubernetes_version_shortcodes(
         markdown,
@@ -758,9 +947,9 @@ def prepare_markdown_for_chunking(
     markdown = expand_feature_state_shortcodes(markdown)
 
     markdown = remove_remaining_hugo_shortcodes(markdown)
-    markdown = clean_html(markdown)
 
     return markdown.strip()
+
 
 def build_final_sections(markdown: str) -> list[dict]:
     """Split cleaned Markdown into final text sections."""
@@ -892,8 +1081,10 @@ def chunk_markdown(
 
     return chunks
 
+
 def main() -> None:
     # Run the chunking pipeline on a single document for local debugging.
+    # This hard-coded value is only for dubugging and testing purposes.
     source_file = (
         "data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md"
     )
@@ -903,7 +1094,7 @@ def main() -> None:
     chunks = chunk_markdown(
         markdown=markdown,
         source_file=source_file,
-        kubernetes_version="1.32", # this value is only for dubugging and testing purposes
+        kubernetes_version="1.32", # This hard-coded value is only for dubugging and testing purposes.
     )
 
     # Inspect the generated chunks while developing.
