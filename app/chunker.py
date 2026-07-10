@@ -314,6 +314,32 @@ def remove_html_comments(markdown: str) -> str:
     )
 
 
+def remove_html_anchors(markdown: str) -> str:
+    """Remove HTML anchor tags used only for navigation."""
+    return re.sub(
+        r"<a\b[^>]*id=\"[^\"]*\"[^>]*>(?:</a>)?|<a\b[^>]*id=\"[^\"]*\"\s*/>",
+        "",
+        markdown,
+    )
+
+
+# def remove_html_navigation_elements(markdown: str) -> str:
+#     """Remove HTML elements used only for document navigation."""
+#     markdown = re.sub(
+#         r"<a\b[^>]*id=\"[^\"]*\"[^>]*>(?:</a>)?|<a\b[^>]*id=\"[^\"]*\"\s*/>",
+#         "",
+#         markdown,
+#     )
+#     return markdown
+
+
+def clean_html(markdown: str) -> str:
+    """Remove HTML elements that do not contribute semantic content."""
+    markdown = remove_html_comments(markdown)
+    markdown = remove_html_anchors(markdown)
+    return markdown
+
+
 def replace_glossary_tooltips(markdown: str) -> str:
     """
     Replace Hugo glossary tooltip shortcodes with their visible text.
@@ -717,12 +743,12 @@ def expand_kubernetes_version_shortcodes(
 
 def prepare_markdown_for_chunking(
     markdown: str,
-    kubernetes_version: str
+    kubernetes_version: str,
 ) -> str:
     """Clean Kubernetes Markdown before semantic chunking."""
     markdown = remove_front_matter(markdown)
     markdown = remove_whats_next_section(markdown)
-    markdown = remove_html_comments(markdown)
+
     markdown = expand_kubernetes_version_shortcodes(
         markdown,
         kubernetes_version,
@@ -732,8 +758,9 @@ def prepare_markdown_for_chunking(
     markdown = expand_feature_state_shortcodes(markdown)
 
     markdown = remove_remaining_hugo_shortcodes(markdown)
-    return markdown.strip()
+    markdown = clean_html(markdown)
 
+    return markdown.strip()
 
 def build_final_sections(markdown: str) -> list[dict]:
     """Split cleaned Markdown into final text sections."""
