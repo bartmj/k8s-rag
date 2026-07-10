@@ -467,15 +467,29 @@ def build_final_sections(markdown: str) -> list[dict]:
 
 
 def split_by_headings(markdown: str) -> list[dict]:
-    """Split Markdown text into sections based on heading hierarchy."""
+    """Split Markdown by headings while ignoring headings inside code blocks."""
     lines = markdown.splitlines()
-    
+
     sections = []
     current_lines = []
     headings_by_level = {}
     current_anchor = ""
+    in_code_block = False
 
     for line in lines:
+        stripped_line = line.strip()
+
+        # Preserve fenced code blocks and track whether we are inside one.
+        if stripped_line.startswith("```"):
+            current_lines.append(line)
+            in_code_block = not in_code_block
+            continue
+
+        # Lines beginning with # inside code are comments, not headings.
+        if in_code_block:
+            current_lines.append(line)
+            continue
+
         heading_match = re.match(r"^(#{1,6})\s+(.+)$", line)
 
         if not heading_match:
@@ -496,7 +510,6 @@ def split_by_headings(markdown: str) -> list[dict]:
 
         headings_by_level[level] = heading
 
-        # usuń nagłówki z głębszych poziomów
         for lvl in list(headings_by_level):
             if lvl > level:
                 del headings_by_level[lvl]
