@@ -703,28 +703,31 @@ def expand_feature_state_shortcodes(markdown: str) -> str:
     """
     Convert Kubernetes feature-state shortcodes to readable plain text.
 
-    Preserves feature maturity (for example, Alpha, Beta, Stable) and
-    feature gate names so they remain available for retrieval and embeddings.
+    Preserve feature gate names and feature maturity when they are explicitly
+    defined in the shortcode so they remain available for retrieval and
+    embeddings.
     """
 
     def replace(match: re.Match[str]) -> str:
         shortcode = match.group(0)
 
-        state = re.search(r'state="([^"]+)"', shortcode)
-        gate = re.search(r'feature_gate_name="([^"]+)"', shortcode)
-
         lines = []
 
+        state = re.search(r'state="([^"]+)"', shortcode)
         if state:
             lines.append(f"Feature State: {state.group(1).title()}")
 
-        if gate:
-            lines.append(f"Feature Gate: {gate.group(1)}")
+        feature_gate = re.search(
+            r'feature_gate_name="([^"]+)"',
+            shortcode,
+        )
+        if feature_gate:
+            lines.append(f"Feature Gate: {feature_gate.group(1)}")
 
-        return "\n\n" + "\n".join(lines) + "\n\n"
+        return "\n\n" + "\n".join(lines) + "\n\n" if lines else ""
 
     return re.sub(
-        r"\{\{<\s*feature-state.*?>\}\}",
+        r"\{\{<\s*feature-state\b.*?>\}\}",
         replace,
         markdown,
         flags=re.DOTALL,
@@ -747,23 +750,36 @@ def convert_html_tables(markdown: str) -> str:
     """
     Convert HTML tables into Markdown or readable lists.
 
-    Simple tables are converted to Markdown tables. Tables containing
-    rowspan or colspan attributes are converted to lists so relationships
-    between merged cells remain explicit.
+    Only HTML table fragments are parsed, so Hugo shortcodes and the
+    remaining Markdown content are preserved unchanged.
     """
-    soup = BeautifulSoup(markdown, "html.parser")
 
-    for table in soup.find_all("table"):
-        if table.find(attrs={"rowspan": True}) or table.find(
-            attrs={"colspan": True}
-        ):
+    def replace_table(match: re.Match[str]) -> str:
+        table_html = match.group(0)
+        soup = BeautifulSoup(table_html, "html.parser")
+        table = soup.find("table")
+
+        if not isinstance(table, Tag):
+            return table_html
+
+        has_merged_cells = (
+            table.find(attrs={"rowspan": True}) is not None
+            or table.find(attrs={"colspan": True}) is not None
+        )
+
+        if has_merged_cells:
             replacement = _html_table_to_list(table)
         else:
             replacement = _html_table_to_markdown(table)
 
-        table.replace_with(f"\n\n{replacement}\n\n")
+        return f"\n\n{replacement}\n\n"
 
-    return str(soup)
+    return re.sub(
+        r"<table\b[^>]*>.*?</table>",
+        replace_table,
+        markdown,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
 
 
 def _html_table_to_markdown(table: Tag) -> str:
@@ -795,7 +811,7 @@ def _html_table_to_markdown(table: Tag) -> str:
 
 def _html_table_to_list(table: Tag) -> str:
     """
-    Convert a table containing merged cells into a readable nested list.
+    Convert a table containing merged cells into a readable list.
 
     Values from rowspan cells are propagated to subsequent rows so that
     each list item contains complete context.
@@ -807,35 +823,26 @@ def _html_table_to_list(table: Tag) -> str:
 
     headers = rows[0]
     body = rows[1:]
-    items = []
+
+    lines = []
 
     for row in body:
         values = _pad_row(row, len(headers))
-        fields = [
-            (header, value)
-            for header, value in zip(headers, values)
-            if value
-        ]
+        fields = []
 
-        if not fields:
-            continue
+        for header, value in zip(headers, values):
+            if not value:
+                continue
 
-        first_header, first_value = fields[0]
-
-        if first_header:
-            lines = [f"- **{first_header}:** {first_value}"]
-        else:
-            lines = [f"- {first_value}"]
-
-        for header, value in fields[1:]:
             if header:
-                lines.append(f"  - **{header}:** {value}")
+                fields.append(f"- **{header}:** {value}")
             else:
-                lines.append(f"  - {value}")
+                fields.append(f"- {value}")
 
-        items.append("\n".join(lines))
+        if fields:
+            lines.append("\n".join(fields))
 
-    return "\n\n".join(items)
+    return "\n\n".join(lines)
 
 
 def _extract_table_rows(table: Tag) -> list[list[str]]:
