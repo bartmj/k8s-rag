@@ -22,68 +22,58 @@ MD = MarkdownIt("commonmark")
 
 def remove_inline_markdown_formatting(text: str) -> str:
     """
-    Removes inline Markdown formatting while preserving the rendered text.
+    Remove inline Markdown formatting while preserving fenced code blocks.
+    """
+    parts = re.split(
+        r"(```[^\n]*\n.*?```)",
+        text,
+        flags=re.DOTALL,
+    )
 
-    The Markdown parser converts the input into inline tokens, allowing
-    formatting markers (such as emphasis) to be removed without affecting
-    plain text, inline code, or other Markdown constructs.
+    output: list[str] = []
+
+    for part in parts:
+        if not part:
+            continue
+
+        # Preserve fenced code blocks exactly as they appear.
+        if part.startswith("```") and part.rstrip().endswith("```"):
+            output.append(part)
+            continue
+
+        output.append(remove_inline_formatting_from_text(part))
+
+    return "".join(output)
+
+
+def remove_inline_formatting_from_text(text: str) -> str:
+    """
+    Remove inline Markdown markers while preserving their rendered content.
     """
     tokens = MD.parseInline(text)
 
-    # If no inline tokens were produced, return the original text unchanged.
     if not tokens or not tokens[0].children:
         return text
 
     output: list[str] = []
 
     for token in tokens[0].children:
-        # Plain text and inline code contain meaningful content that should
-        # remain unchanged in the cleaned output.
-        #
-        # Examples:
-        #   text        -> "Pods are "
-        #   code_inline -> "kubectl get pods"
         if token.type in {"text", "code_inline"}:
             output.append(token.content)
 
-        # Preserve line breaks produced by the Markdown parser.
-        #
-        # softbreak: newline in the source.
-        # hardbreak: explicit Markdown line break (two trailing spaces).
         elif token.type in {"softbreak", "hardbreak"}:
             output.append("\n")
 
-        # Discard emphasis markers while preserving the enclosed text.
-        #
-        # Example:
-        #   em_open
-        #   text("Pods")
-        #   em_close
-        #
-        # becomes:
-        #   Pods
         elif token.type in {
             "em_open",
             "em_close",
             "strong_open",
             "strong_close",
+            "link_open",
+            "link_close",
         }:
             continue
 
-        # Ignore link markers because the link text is emitted separately
-        # as text tokens. For example:
-        #
-        #   link_open
-        #   text("Pods")
-        #   link_close
-        #
-        # becomes:
-        #   Pods
-        elif token.type in {"link_open", "link_close"}:
-            continue
-
-        # Preserve the textual content of any remaining inline elements,
-        # such as image alt text or inline HTML.
         else:
             output.append(token.content)
 
@@ -343,22 +333,23 @@ def clean_html(markdown: str) -> str:
 
 
 def replace_glossary_tooltips(markdown: str) -> str:
-    """
-    Replace Hugo glossary tooltip shortcodes with their visible text.
+    """Replace Hugo glossary tooltip shortcodes with visible text."""
 
-    For example:
-
-        {{< glossary_tooltip text="Pod" term_id="pod" >}}
-
-    becomes:
-
-        Pod
-    """
-    return re.sub(
-        r'\{\{<\s*glossary_tooltip\s+text="([^"]+)".*?>\}\}',
+    # {{< glossary_tooltip text="Pod" term_id="pod" >}} -> Pod
+    markdown = re.sub(
+        r'\{\{<\s*glossary_tooltip\b[^>]*\btext="([^"]+)"[^>]*>\}\}',
         r"\1",
         markdown,
     )
+
+    # {{< glossary_tooltip term_id="etcd" >}} -> etcd
+    markdown = re.sub(
+        r'\{\{<\s*glossary_tooltip\b[^>]*\bterm_id="([^"]+)"[^>]*>\}\}',
+        r"\1",
+        markdown,
+    )
+
+    return markdown
 
 
 def expand_admonition_shortcodes(markdown: str) -> str:
@@ -438,9 +429,6 @@ def remove_remaining_hugo_shortcodes(markdown: str) -> str:
     return markdown
 
 
-
-
-
 def append_section(
     sections: list[dict],
     current_lines: list[str],
@@ -464,6 +452,18 @@ def append_section(
 
 def get_current_path(headings_by_level: dict[int, str]) -> list[str]:
     return [headings_by_level[level] for level in sorted(headings_by_level)]
+
+
+def build_final_sections(markdown: str) -> list[dict]:
+    """Split cleaned Markdown into final text sections."""
+    sections = split_by_headings(markdown)
+
+    final_sections = []
+
+    for section in sections:
+        final_sections.extend(split_large_section(section))
+
+    return final_sections
 
 
 def split_by_headings(markdown: str) -> list[dict]:
@@ -654,14 +654,6 @@ def prepend_title_to_title_path(title: str, title_path: str) -> str:
     return " > ".join([title, *parts])
 
 
-def extract_code_sample_files(markdown: str) -> list[str]:
-    """Extract Hugo code_sample shortcode file paths."""
-    return re.findall(
-        r'{{%?\s*code_sample\s+file="([^"]+)"\s*%?}}',
-        markdown,
-    )
-
-
 def load_code_sample(code_sample_file: str) -> str:
     """Load the content of a code sample file."""
     path = settings.code_samples_dir / code_sample_file
@@ -670,23 +662,6 @@ def load_code_sample(code_sample_file: str) -> str:
         return ""
 
     return path.read_text(encoding="utf-8").strip()
-
-
-def format_code_sample_chunk(
-    title: str,
-    title_path: str,
-    code_sample_file: str,
-    code_sample_text: str,
-) -> str:
-    """Format a code sample chunk with document and section context."""
-    language = detect_code_language(code_sample_file) or "text"
-
-    return (
-        f"Title: {title}\n"
-        f"Section: {title_path}\n"
-        f"Code sample: {code_sample_file}\n\n"
-        f"```{language}\n{code_sample_text}\n```"
-    )
 
 
 def remove_whats_next_section(markdown: str) -> str:
@@ -823,7 +798,6 @@ def _html_table_to_list(table: Tag) -> str:
 
     headers = rows[0]
     body = rows[1:]
-
     lines = []
 
     for row in body:
@@ -835,14 +809,14 @@ def _html_table_to_list(table: Tag) -> str:
                 continue
 
             if header:
-                fields.append(f"- **{header}:** {value}")
+                fields.append(f"{header}: {value}")
             else:
-                fields.append(f"- {value}")
+                fields.append(value)
 
         if fields:
-            lines.append("\n".join(fields))
+            lines.append(f"- {'; '.join(fields)}")
 
-    return "\n\n".join(lines)
+    return "\n".join(lines)
 
 
 def _extract_table_rows(table: Tag) -> list[list[str]]:
@@ -942,6 +916,8 @@ def prepare_markdown_for_chunking(
     markdown = remove_front_matter(markdown)
     markdown = remove_whats_next_section(markdown)
 
+    markdown = expand_code_sample_shortcodes(markdown)
+
     markdown = convert_html_tables(markdown)
     markdown = clean_html(markdown)
 
@@ -956,18 +932,6 @@ def prepare_markdown_for_chunking(
     markdown = remove_remaining_hugo_shortcodes(markdown)
 
     return markdown.strip()
-
-
-def build_final_sections(markdown: str) -> list[dict]:
-    """Split cleaned Markdown into final text sections."""
-    sections = split_by_headings(markdown)
-
-    final_sections = []
-
-    for section in sections:
-        final_sections.extend(split_large_section(section))
-
-    return final_sections
 
 
 def build_text_chunk(
@@ -1005,51 +969,42 @@ def build_text_chunk(
     }
 
 
-def build_code_sample_chunk(
-    code_sample_file: str,
-    source_file: str,
-    title: str,
-    base_url: str,
-    chunk_index: int,
-) -> dict | None:
-    """Build a searchable chunk for a referenced Kubernetes code sample."""
-    code_sample_text = load_code_sample(code_sample_file)
-    
-    if not code_sample_text:
-        return None
+def expand_code_sample_shortcodes(markdown: str) -> str:
+    """Replace Hugo code_sample shortcodes with actual fenced code blocks."""
 
-    title_path = f"{title} > Code sample: {code_sample_file}"
+    def replace(match: re.Match[str]) -> str:
+        code_sample_file = match.group(1)
+        code_sample_text = load_code_sample(code_sample_file)
 
-    chunk_text = format_code_sample_chunk(
-        title=title,
-        title_path=title_path,
-        code_sample_file=code_sample_file,
-        code_sample_text=code_sample_text,
+        if not code_sample_text:
+            return ""
+
+        language = detect_code_language(code_sample_file) or "text"
+
+        return (
+            f"\n\n```{language}\n"
+            f"{code_sample_text}\n"
+            f"```\n\n"
+        )
+
+    return re.sub(
+        r'{{%?\s*code_sample\s+file="([^"]+)"\s*%?}}',
+        replace,
+        markdown,
     )
-
-    return {
-        "text": chunk_text,
-        "source_file": source_file,
-        "title": title,
-        "title_path": title_path,
-        "url": base_url,
-        "links": [],
-        "chunk_type": "code_sample",
-        "code_sample_file": code_sample_file,
-        "chunk_index": chunk_index,
-        "word_count": count_words(chunk_text),
-    }
 
 
 def chunk_markdown(
     markdown: str,
     source_file: str,
-    kubernetes_version: str
+    kubernetes_version: str,
 ) -> list[dict]:
     """Split a Markdown document into searchable chunks with metadata."""
-    title = extract_title(markdown, source_file) 
+    title = extract_title(markdown, source_file)
     base_url = build_k8s_url(source_file)
-    code_sample_files = extract_code_sample_files(markdown)
+
+    # Replace code_sample shortcodes with the actual code before chunking.
+    markdown = expand_code_sample_shortcodes(markdown)
 
     prepared_markdown = prepare_markdown_for_chunking(
         markdown=markdown,
@@ -1060,7 +1015,7 @@ def chunk_markdown(
         return []
 
     sections = build_final_sections(prepared_markdown)
-    
+
     chunks = []
 
     for section in sections:
@@ -1073,18 +1028,6 @@ def chunk_markdown(
                 chunk_index=len(chunks),
             )
         )
-
-    for code_sample_file in code_sample_files:
-        chunk = build_code_sample_chunk(
-            code_sample_file=code_sample_file,
-            source_file=source_file,
-            title=title,
-            base_url=base_url,
-            chunk_index=len(chunks),
-        )
-
-        if chunk is not None:
-            chunks.append(chunk)
 
     return chunks
 

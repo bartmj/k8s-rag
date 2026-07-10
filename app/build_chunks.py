@@ -7,7 +7,7 @@ from app.loaders import load_kubernetes_version, load_markdown_files
 
 INTRO_PHRASES = (
     "This page provides",
-    # "This page explains",
+    "This page explains",
     # "This page describes",
     # "This section describes",
     # "This page shows",

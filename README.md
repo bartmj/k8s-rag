@@ -210,9 +210,9 @@ To jest spójna ścieżka badawcza i łatwa do uzasadnienia w pracy.
 
 <!-- API -->
 ```bash
-curl -s http://localhost:8000/ask \
+curl -s http://localhost:8000/search \
   -H "Content-Type: application/json" \
   -d '{
-    "question": "How do I create a Pod in Kubernetes?",
+    "question": "Hive an example manifest that shows the required fields and object spec for a Kubernetes Deployment.",
     "limit": 5
   }' | jq
