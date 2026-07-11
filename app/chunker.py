@@ -20,6 +20,170 @@ CHUNK_OVERLAP_WORDS = 60
 MD = MarkdownIt("commonmark")
 
 
+TRANSITION_PATTERNS = (
+    r"\bthe following examples?\b",
+    r"\bto illustrate\b",
+    r"\bas shown below\b",
+    r"\bthe following sections?\b",
+    r"\bthe following table\b",
+    r"\bthe following command\b",
+)
+
+
+INTRO_PHRASES = (
+    "This page provides",
+    "This page explains",
+    "This page describes",
+)
+
+
+def should_discard_intro_chunk(chunk: dict) -> bool:
+    """Return whether a chunk is an uninformative document introduction."""
+    if chunk["chunk_index"] != 0:
+        return False
+
+    if chunk["word_count"] >= 40:
+        return False
+
+    text = chunk["text"].strip()
+
+    # Keep introductions containing meaningful Markdown structures.
+    if any(token in text for token in ("#", "* ", "- ", "```")):
+        return False
+    
+    return text.startswith(INTRO_PHRASES)
+
+
+def should_merge_small_chunk(
+    chunk: dict,
+    next_chunk: dict,
+) -> bool:
+    """Return whether a small chunk should be merged with the next chunk."""
+    if chunk["word_count"] >= 20:
+        return False
+
+    if not next_chunk["title_path"].startswith(chunk["title_path"]):
+        return False
+
+    text = chunk["text"].strip()
+
+    # Keep short chunks containing meaningful structures.
+    if any(token in text for token in ("```", "|", "- ", "* ")):
+        return False
+
+    return (
+        is_transition_chunk(chunk)
+        or text.startswith("#")
+    )
+
+
+def postprocess_chunks(chunks: list[dict]) -> list[dict]:
+    """Clean, merge, and reindex generated chunks."""
+    chunks = [
+        chunk
+        for chunk in chunks
+        if not should_discard_intro_chunk(chunk)
+    ]
+
+    chunks = merge_transition_chunks(chunks)
+
+    return reindex_chunks(chunks)
+
+
+def is_transition_chunk(chunk: dict) -> bool:
+    """Return whether a chunk only introduces the following content."""
+    if chunk["word_count"] > 40:
+        return False
+
+    text = " ".join(chunk["text"].lower().split())
+
+    return any(
+        re.search(pattern, text)
+        for pattern in TRANSITION_PATTERNS
+    )
+
+
+def merge_small_chunks(chunks: list[dict]) -> list[dict]:
+    """Merge eligible small chunks with the following chunk."""
+    merged_chunks = []
+    index = 0
+
+    while index < len(chunks):
+        chunk = chunks[index]
+
+        if index + 1 < len(chunks):
+            next_chunk = chunks[index + 1]
+
+            if should_merge_small_chunk(chunk, next_chunk):
+                merged_chunks.append(
+                    {
+                        **next_chunk,
+                        "text": (
+                            f"{chunk['text'].rstrip()}\n\n"
+                            f"{next_chunk['text'].lstrip()}"
+                        ),
+                        "word_count": (
+                            chunk["word_count"]
+                            + next_chunk["word_count"]
+                        ),
+                    }
+                )
+                index += 2
+                continue
+
+        merged_chunks.append(chunk)
+        index += 1
+
+    return merged_chunks
+
+
+def merge_transition_chunks(chunks: list[dict]) -> list[dict]:
+    """Merge short transition chunks with the following chunk."""
+    merged_chunks = []
+    index = 0
+
+    while index < len(chunks):
+        chunk = chunks[index]
+
+        if (
+            index + 1 < len(chunks)
+            and is_transition_chunk(chunk)
+        ):
+            next_chunk = chunks[index + 1]
+
+            # Merge only if the next chunk belongs to the same section
+            # or a direct subsection.
+            if next_chunk["title_path"].startswith(chunk["title_path"]):
+                merged_chunks.append(
+                    {
+                        **next_chunk,
+                        "text": (
+                            f"{chunk['text'].rstrip()}\n\n"
+                            f"{next_chunk['text'].lstrip()}"
+                        ),
+                        "word_count": (
+                            chunk["word_count"]
+                            + next_chunk["word_count"]
+                        ),
+                    }
+                )
+                index += 2
+                continue
+
+        merged_chunks.append(chunk)
+        index += 1
+
+    return merged_chunks
+
+
+def reindex_chunks(chunks: list[dict]) -> list[dict]:
+    """Reassign sequential chunk indexes."""
+    for index, chunk in enumerate(chunks):
+        chunk["chunk_index"] = index
+
+    return chunks
+
+
 def remove_inline_markdown_formatting(text: str) -> str:
     """
     Remove inline Markdown formatting while preserving fenced code blocks.
@@ -1016,9 +1180,6 @@ def chunk_markdown(
     title = extract_title(markdown, source_file)
     base_url = build_k8s_url(source_file)
 
-    # Replace code_sample shortcodes with the actual code before chunking.
-    markdown = expand_code_sample_shortcodes(markdown)
-
     prepared_markdown = prepare_markdown_for_chunking(
         markdown=markdown,
         kubernetes_version=kubernetes_version,
@@ -1042,7 +1203,7 @@ def chunk_markdown(
             )
         )
 
-    return chunks
+    return postprocess_chunks(chunks)
 
 
 def main() -> None:
