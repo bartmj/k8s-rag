@@ -178,41 +178,11 @@ curl -s http://localhost:11434/api/generate \
   }' | jq -r '.response'
 ```
 
-## generowanie benchmarku
-Etap 1 – prototyp
-
-Wygeneruj pytania dla 20 chunków.
-
-Sprawdź:
-
-czy pytania są dobre,
-czy odpowiedzi są poprawne,
-czy JSON jest zgodny z oczekiwaniami.
-Etap 2 – pilotaż
-
-Potem zwiększ do 100–200 chunków.
-
-To już wystarczy do pierwszych testów retrievera.
-
-Etap 3 – pełny benchmark
-
-Dopiero gdy prompt będzie dopracowany, wygeneruj pytania dla wszystkich chunków. To możesz zostawić na noc.
-
-###
-Masz więc bardzo logiczną sekwencję eksperymentów do opisania:
-
-Dense retrieval (baseline)
-Hybrid retrieval (dense + sparse) → wyraźna poprawa Recall i MRR
-Hybrid + reranker → próba dalszej poprawy Recall@1 i MRR
-
-To jest spójna ścieżka badawcza i łatwa do uzasadnienia w pracy.
-
-
 <!-- API -->
 ```bash
 curl -s http://localhost:8000/search \
   -H "Content-Type: application/json" \
   -d '{
-    "question": "Hive an example manifest that shows the required fields and object spec for a Kubernetes Deployment.",
+    "question": "What kind of data can be stored in the binaryData field of a ConfigMap?",
     "limit": 5
   }' | jq

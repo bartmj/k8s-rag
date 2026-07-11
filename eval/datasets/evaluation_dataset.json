@@ -1,81 +1,108 @@
 [
   {
-    "question": "What should you use instead of a ConfigMap if you need to store confidential data?",
-    "answer": "A Secret",
+    "question": "What is a recommended way to manage configuration data for an application running both locally and in the cloud?",
+    "answer": "Use a ConfigMap to store configuration data separately from the application code.",
     "gold_chunk_ids": [
-      0
+      2
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > Motivation"
   },
   {
-    "question": "What is a limitation of ConfigMaps regarding the size of the data they can store?",
-    "answer": "ConfigMaps cannot store more than 1 MiB of data.",
+    "question": "What is the maximum size of data that can be stored in a ConfigMap in Kubernetes?",
+    "answer": "A ConfigMap can hold up to 1 MiB of data.",
     "gold_chunk_ids": [
-      0
+      2
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > Motivation"
   },
   {
-    "question": "What type of data can be stored in the binaryData field of a ConfigMap?",
+    "question": "What kind of data can be stored in the binaryData field of a ConfigMap?",
     "answer": "binary data as base64-encoded strings",
     "gold_chunk_ids": [
-      1
+      3
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > ConfigMap object"
   },
   {
-    "question": "What is the maximum length restriction for the name of a ConfigMap in Kubernetes?",
-    "answer": "The name of a ConfigMap must be a valid DNS subdomain name, implying it should follow standard DNS naming conventions but no specific length limit is mentioned.",
+    "question": "What is the naming rule for the name of a ConfigMap in Kubernetes?",
+    "answer": "a valid DNS subdomain name",
     "gold_chunk_ids": [
-      1
+      3
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > ConfigMap object"
   },
   {
-    "question": "How can a ConfigMap be used to set environment variables for a container in a Pod?",
-    "answer": "A ConfigMap can be used to set environment variables for a container in a Pod by defining the environment variables in the ConfigMap's metadata and then referencing them in the container's spec.",
-    "gold_chunk_ids": [
-      2
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
-    "title_path": "ConfigMaps > ConfigMaps and Pods"
-  },
-  {
-    "question": "What is the difference between using a ConfigMap to configure a container through a command argument versus writing code to read the ConfigMap using the Kubernetes API?",
-    "answer": "Using a ConfigMap to configure a container through a command argument involves embedding the ConfigMap's data directly into the container's command line arguments. Writing code to read the ConfigMap using the Kubernetes API allows the application to subscribe to updates and react to changes in the ConfigMap, providing more dynamic and flexible configuration management.",
-    "gold_chunk_ids": [
-      2
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
-    "title_path": "ConfigMaps > ConfigMaps and Pods"
-  },
-  {
-    "question": "What environment variable is defined in the Pod configuration and what key does it correspond to in the ConfigMap 'game-demo'?",
-    "answer": "The environment variable defined is PLAYERINITIALLIVES and it corresponds to the key playerinitiallives in the ConfigMap 'game-demo'.",
-    "gold_chunk_ids": [
-      3
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
-    "title_path": "ConfigMaps > ConfigMaps and Pods"
-  },
-  {
-    "question": "How many files are created when the ConfigMap 'game-demo' is mounted into the Pod's container at /config, and what are their names?",
-    "answer": "Two files are created when the ConfigMap 'game-demo' is mounted into the Pod's container at /config. Their names are game.properties and user-interface.properties.",
-    "gold_chunk_ids": [
-      3
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
-    "title_path": "ConfigMaps > ConfigMaps and Pods"
-  },
-  {
-    "question": "How do you mount a ConfigMap as a file in a Pod's volume?",
-    "answer": "Create a ConfigMap, modify the Pod definition to add a volume referencing the ConfigMap, and add a volumeMounts entry for each container that needs the ConfigMap. The volumeMounts entry should specify a mountPath where the ConfigMap will appear, and set readOnly to true.",
+    "question": "What are the two methods for using a ConfigMap to configure environment variables in a container?",
+    "answer": "Environment variables for a container",
     "gold_chunk_ids": [
       4
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > ConfigMaps and Pods"
+  },
+  {
+    "question": "How can a ConfigMap be used within a Pod to provide configuration data that can be accessed by the application running inside the container through the Kubernetes API?",
+    "answer": "Write code to run inside the Pod that uses the Kubernetes API to read a ConfigMap",
+    "gold_chunk_ids": [
+      4
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > ConfigMaps and Pods"
+  },
+  {
+    "question": "How does the Pod consume the ConfigMap values defined in the example?",
+    "answer": "The Pod consumes the ConfigMap values by mounting the ConfigMap as a volume and specifying which keys should be mounted as files. In the example, the keys 'game.properties' and 'user-interface.properties' are mounted as '/config/game.properties' and '/config/user-interface.properties', respectively.",
+    "gold_chunk_ids": [
+      5
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > ConfigMaps and Pods"
+  },
+  {
+    "question": "What would happen if the items array was omitted in the volume definition of the Pod spec?",
+    "answer": "If the items array was omitted, each key in the ConfigMap would be treated as a separate file with the same name as the key, resulting in four files being created under the '/config' directory.",
+    "gold_chunk_ids": [
+      5
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > ConfigMaps and Pods"
+  },
+  {
+    "question": "What is a common use case for ConfigMaps in Kubernetes?",
+    "answer": "ConfigMaps can be used to configure settings for containers running in a Pod in the same namespace.",
+    "gold_chunk_ids": [
+      6
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > Using ConfigMaps"
+  },
+  {
+    "question": "Can ConfigMaps be used independently of Pods and how might this be utilized?",
+    "answer": "Yes, ConfigMaps can be used independently by other parts of the system, such as adjusting the behavior of addons or operators.",
+    "gold_chunk_ids": [
+      6
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > Using ConfigMaps"
+  },
+  {
+    "question": "How do you make a ConfigMap available to a Pod as a file within a container?",
+    "answer": "Create a volume by referencing the ConfigMap in the Pod's specification, then mount this volume into the container at a specific path where the ConfigMap files will be accessible.",
+    "gold_chunk_ids": [
+      7
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > Using ConfigMaps > Using ConfigMaps as files from a Pod"
+  },
+  {
+    "question": "What should be done if a Pod has multiple containers and you want both to access the same ConfigMap?",
+    "answer": "Each container that needs to access the ConfigMap must have its own volumeMounts entry, but only one volumes entry is required per ConfigMap.",
+    "gold_chunk_ids": [
+      7
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > Using ConfigMaps > Using ConfigMaps as files from a Pod"
@@ -84,7 +111,7 @@
     "question": "What happens to ConfigMaps consumed as environment variables when the ConfigMap is updated?",
     "answer": "ConfigMaps consumed as environment variables are not updated automatically and require a pod restart.",
     "gold_chunk_ids": [
-      5
+      8
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > Using ConfigMaps > Using ConfigMaps as files from a Pod > Mounted ConfigMaps are updated automatically"
@@ -93,95 +120,68 @@
     "question": "How does the kubelet check if the mounted ConfigMap is fresh after an update?",
     "answer": "The kubelet checks whether the mounted ConfigMap is fresh on every periodic sync using its local cache.",
     "gold_chunk_ids": [
-      5
+      8
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > Using ConfigMaps > Using ConfigMaps as files from a Pod > Mounted ConfigMaps are updated automatically"
   },
   {
-    "question": "How do you specify that a Pod should use specific keys from a ConfigMap as environment variables?",
-    "answer": "Use the `env` section with `valueFrom.configMapKeyRef` to specify individual keys from the ConfigMap.",
+    "question": "How can you specify that a Pod should use specific keys from a ConfigMap as environment variables?",
+    "answer": "Use the env.valueFrom syntax with configMapKeyRef to specify individual keys from the ConfigMap.",
     "gold_chunk_ids": [
-      6
+      9
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > Using ConfigMaps > Using Configmaps as environment variables"
   },
   {
-    "question": "What command is used to create a ConfigMap from a YAML file containing key-value pairs?",
-    "answer": "Use the command `kubectl apply -f <filename>` to create a ConfigMap from a YAML file.",
+    "question": "What is the consequence if a key in a ConfigMap does not conform to the rules for environment variable names in pods?",
+    "answer": "That key will not be made available to the container, but the Pod is still allowed to start.",
     "gold_chunk_ids": [
-      6
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
-    "title_path": "ConfigMaps > Using ConfigMaps > Using Configmaps as environment variables"
-  },
-  {
-    "question": "What happens if an environment variable name in a Kubernetes pod does not follow the naming rules?",
-    "answer": "Those keys are not made available to the container, but the Pod is still allowed to start.",
-    "gold_chunk_ids": [
-      7
+      9
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > Using ConfigMaps > Using Configmaps as environment variables"
   },
   {
     "question": "What is the effect of marking a ConfigMap as immutable in Kubernetes?",
-    "answer": "It protects against accidental or unwanted updates that could cause application outages and reduces the load on kube-apiserver by closing watches for ConfigMaps marked as immutable.",
+    "answer": "Marking a ConfigMap as immutable protects against accidental or unwanted updates that could cause application outages and reduces the load on kube-apiserver by closing watches for ConfigMaps marked as immutable.",
     "gold_chunk_ids": [
-      8
+      10
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > Immutable ConfigMaps"
   },
   {
-    "question": "How can a ConfigMap be made immutable in Kubernetes?",
-    "answer": "By setting the 'immutable' field to 'true' in the ConfigMap's metadata.",
+    "question": "How can you make a ConfigMap immutable in Kubernetes?",
+    "answer": "You can make a ConfigMap immutable by setting the 'immutable' field to true in the ConfigMap's YAML definition.",
     "gold_chunk_ids": [
-      8
+      10
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
     "title_path": "ConfigMaps > Immutable ConfigMaps"
   },
   {
-    "question": "What is the command used in the container to keep it running indefinitely?",
-    "answer": "sleep 3600",
+    "question": "What does the kube-scheduler use the resource requests for containers in a Pod to do?",
+    "answer": "The kube-scheduler uses this information to decide which node to place the Pod on.",
     "gold_chunk_ids": [
-      9
+      11
     ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
-    "title_path": "ConfigMaps > Code sample: configmap/configure-pod.yaml"
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers"
   },
   {
-    "question": "How many ConfigMap keys are mounted as files in the '/config' directory within the pod, and what are their paths?",
-    "answer": "Two ConfigMap keys are mounted as files in the '/config' directory. The paths are 'game.properties' and 'user-interface.properties'.",
+    "question": "What action does the kubelet take when a container's resource limit is specified?",
+    "answer": "The kubelet enforces those limits so that the running container is not allowed to use more of that resource than the limit you set.",
     "gold_chunk_ids": [
-      9
+      11
     ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
-    "title_path": "ConfigMaps > Code sample: configmap/configure-pod.yaml"
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers"
   },
   {
-    "question": "What happens if a container's memory usage exceeds its limit?",
+    "question": "What happens if a container exceeds its memory limit?",
     "answer": "When a container uses more than its memory limit, the kernel may terminate it, but this only happens when the kernel detects memory pressure. Therefore, a container may use more memory than its limit before being killed.",
-    "gold_chunk_ids": [
-      11
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > Requests and limits"
-  },
-  {
-    "question": "How does the kubelet enforce CPU limits for containers?",
-    "answer": "CPU limits are enforced by CPU throttling. When a container approaches its CPU limit, the kernel restricts access to the CPU corresponding to the container's limit, making it a hard limit enforced by the kernel.",
-    "gold_chunk_ids": [
-      11
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > Requests and limits"
-  },
-  {
-    "question": "What happens if a limit is set for a resource but no request is specified in Kubernetes?",
-    "answer": "Kubernetes will use the specified limit as both the limit and the request for the resource.",
     "gold_chunk_ids": [
       12
     ],
@@ -189,120 +189,111 @@
     "title_path": "Resource Management for Pods and Containers > Requests and limits"
   },
   {
-    "question": "What is the base unit for the 'cpu' resource type in Kubernetes?",
+    "question": "How are CPU limits enforced in Kubernetes?",
+    "answer": "CPU limits are enforced by CPU throttling. When a container approaches its CPU limit, the kernel restricts access to the CPU corresponding to the container's limit, making it a hard limit enforced by the kernel.",
+    "gold_chunk_ids": [
+      12
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Requests and limits"
+  },
+  {
+    "question": "What is the base unit for the cpu resource type in Kubernetes?",
     "answer": "cpu (core)",
     "gold_chunk_ids": [
       13
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > Resource types > Huge pages"
+    "title_path": "Resource Management for Pods and Containers > Resource types"
   },
   {
-    "question": "What happens if a container requests more than 40 2MiB huge pages on a system where the default page size is 4KiB?",
-    "answer": "That allocation fails.",
+    "question": "Which resource type in Kubernetes is used for local ephemeral storage and what is its base unit?",
+    "answer": "ephemeral-storage, Bytes",
     "gold_chunk_ids": [
       13
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Resource types"
+  },
+  {
+    "question": "What happens if a container requests more than 40 2MiB huge pages?",
+    "answer": "That allocation fails.",
+    "gold_chunk_ids": [
+      14
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
     "title_path": "Resource Management for Pods and Containers > Resource types > Huge pages"
   },
   {
-    "question": "What does Kubernetes sum up to determine the Pod's resource request for CPU?",
-    "answer": "The sum of the `spec.containers[].resources.requests.cpu` values for all containers in the Pod.",
+    "question": "Can hugepages resources be overcommitted like other compute resources in Kubernetes?",
+    "answer": "No, you cannot overcommit hugepages-* resources.",
     "gold_chunk_ids": [
       14
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > Pod-level resource specification"
+    "title_path": "Resource Management for Pods and Containers > Resource types > Huge pages"
   },
   {
-    "question": "How can you specify resource limits at the Pod level for multiple containers?",
-    "answer": "By setting `spec.resources.limits.cpu`, `spec.resources.limits.memory`, and/or `spec.resources.limits.hugepages-<size>` at the Pod level.",
-    "gold_chunk_ids": [
-      14
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > Pod-level resource specification"
-  },
-  {
-    "question": "What does 1 CPU unit represent in Kubernetes, and how does it differ between physical and virtual machines?",
-    "answer": "1 CPU unit in Kubernetes is equivalent to 1 physical CPU core on a physical host, or 1 virtual core on a virtual machine running inside a physical machine.",
+    "question": "What does the sum of the resources requests for CPU across all containers in a Pod represent?",
+    "answer": "The total CPU resources requested by all containers in the Pod.",
     "gold_chunk_ids": [
       15
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > Resource units in Kubernetes > CPU resource units"
+    "title_path": "Resource Management for Pods and Containers > Resource requests and limits of Pod and container"
   },
   {
-    "question": "How are fractional CPU requests represented in Kubernetes, and what is the equivalent of 0.1 CPU in terms of milliCPU?",
-    "answer": "Fractional CPU requests are represented as decimals, where 0.1 CPU is equivalent to 100m (one hundred millicpu) in Kubernetes.",
+    "question": "How are the resource limits for ephemeral storage calculated for a Pod with multiple containers?",
+    "answer": "The resource limits for ephemeral storage in a Pod is the sum of the individual container's resource limits for ephemeral storage.",
     "gold_chunk_ids": [
       15
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > Resource units in Kubernetes > CPU resource units"
+    "title_path": "Resource Management for Pods and Containers > Resource requests and limits of Pod and container"
   },
   {
-    "question": "What are the valid suffixes for specifying memory limits and requests in Kubernetes, and what do they represent?",
-    "answer": "The valid suffixes for specifying memory limits and requests in Kubernetes include E, P, T, G, M, k, Ei, Pi, Ti, Gi, Mi, and Ki. These represent different units of measurement for bytes, with 'M' representing megabytes and 'm' representing millibytes.",
+    "question": "What resources can be specified at the Pod level in Kubernetes 1.36?",
+    "answer": "In Kubernetes 1.36, resources that can be specified at the Pod level include CPU and/or memory and/or hugepages.",
     "gold_chunk_ids": [
       16
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Pod-level resource specification"
+  },
+  {
+    "question": "How can you specify resource limits for a Pod's CPU in Kubernetes 1.36?",
+    "answer": "You can specify resource limits for a Pod's CPU by including 'spec.resources.limits.cpu' in the Pod's specification.",
+    "gold_chunk_ids": [
+      16
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Pod-level resource specification"
+  },
+  {
+    "question": "What does 0.5 CPU units request in terms of actual CPU time compared to 1.0 CPU unit?",
+    "answer": "0.5 CPU units request half as much CPU time compared to 1.0 CPU unit.",
+    "gold_chunk_ids": [
+      18
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Resource units in Kubernetes > CPU resource units"
+  },
+  {
+    "question": "How should CPU units be specified in Kubernetes to ensure accuracy and avoid invalid values for amounts less than 1 CPU unit?",
+    "answer": "CPU units should be specified using the milliCPU form instead of the decimal form when using less than 1 CPU unit to ensure accuracy and avoid invalid values.",
+    "gold_chunk_ids": [
+      18
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Resource units in Kubernetes > CPU resource units"
+  },
+  {
+    "question": "What are the valid suffixes for expressing memory limits and requests in Kubernetes, and what do they represent?",
+    "answer": "The valid suffixes for expressing memory limits and requests in Kubernetes include E, P, T, G, M, k, Ei, Pi, Ti, Gi, Mi, and Ki. These represent different units of measurement for bytes, with 'M' representing megabytes and 'm' representing millibytes.",
+    "gold_chunk_ids": [
+      19
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
     "title_path": "Resource Management for Pods and Containers > Resource units in Kubernetes > Memory resource units"
-  },
-  {
-    "question": "What are the resource requests for the 'app' container in the Pod named 'frontend'?",
-    "answer": "0.25 CPU and 64MiB of memory",
-    "gold_chunk_ids": [
-      17
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > Pod resources example"
-  },
-  {
-    "question": "What is the total limit of CPU and memory for the Pod named 'pod-resources-demo'?",
-    "answer": "1 CPU and 200MiB of memory",
-    "gold_chunk_ids": [
-      17
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > Pod resources example"
-  },
-  {
-    "question": "What does the Kubernetes scheduler ensure regarding resource requests and node capacity?",
-    "answer": "The scheduler ensures that for each resource type (CPU and memory), the sum of the resource requests of the scheduled containers is less than the capacity of the node.",
-    "gold_chunk_ids": [
-      18
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > How Pods with resource requests are scheduled"
-  },
-  {
-    "question": "Why might the scheduler refuse to place a Pod on a node even if current resource usage is low?",
-    "answer": "The scheduler still refuses to place a Pod on a node if the capacity check fails, protecting against a resource shortage on a node when resource usage later increases, such as during a daily peak in request rate.",
-    "gold_chunk_ids": [
-      18
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > How Pods with resource requests are scheduled"
-  },
-  {
-    "question": "What does the CPU limit in Kubernetes define?",
-    "answer": "The CPU limit defines a hard ceiling on how much CPU time the container can use. During each scheduling interval, the Linux kernel checks to see if this limit is exceeded; if so, the kernel waits before allowing that cgroup to resume execution.",
-    "gold_chunk_ids": [
-      19
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > How Kubernetes applies resource requests and limits"
-  },
-  {
-    "question": "How does Kubernetes handle a container's memory allocation if it exceeds its memory limit?",
-    "answer": "If the container tries to allocate more memory than its limit, the Linux kernel out-of-memory subsystem activates and typically intervenes by stopping one of the processes in the container that tried to allocate memory. If that process is the container's PID 1 and the container is marked as restartable, Kubernetes restarts the container.",
-    "gold_chunk_ids": [
-      19
-    ],
-    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
-    "title_path": "Resource Management for Pods and Containers > How Kubernetes applies resource requests and limits"
   }
 ]

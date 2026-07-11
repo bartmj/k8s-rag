@@ -1,7 +1,7 @@
 from app.embeddings import EmbeddingService
 from app.reranker import Reranker
-from app.vector_store import VectorStore
 from app.sparse_embeddings import SparseEmbeddingService
+from app.vector_store import VectorStore
 
 
 class Retriever:
@@ -15,12 +15,10 @@ class Retriever:
         reranker: Reranker | None = None,
     ) -> None:
         """Initialize retrieval components."""
-
         self.embedding_service = embedding_service
         self.sparse_embedding_service = sparse_embedding_service
         self.vector_store = vector_store
         self.reranker = reranker
-
 
     def search(
         self,
@@ -28,13 +26,10 @@ class Retriever:
         limit: int = 5,
     ) -> list[dict]:
         """Retrieve and rerank the most relevant document chunks."""
-        
-        
         query_vector = self.embedding_service.embed_query(question)
         query_sparse_vector = (
             self.sparse_embedding_service.embed_query(question)
         )
-        
 
         candidate_limit = max(limit * 5, 20)
 
