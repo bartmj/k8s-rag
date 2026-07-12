@@ -63,6 +63,7 @@ def print_short_chunks(
         print(f"Words      : {len(chunk['text'].split())}")
         print(f"Title path : {chunk['title_path']}")
         print(f"Source     : {chunk['source_file']}")
+        print(f"URL        : {chunk['url']}")
         print("\nText:")
         print(chunk["text"])
 
