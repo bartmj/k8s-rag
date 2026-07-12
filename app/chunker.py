@@ -8,6 +8,7 @@ from app.config import settings
 
 from bs4 import BeautifulSoup, Tag
 
+DEBUG_SHORT_CHUNKS = True
 
 K8S_DOCS_PREFIX = "content/en/docs/"
 KUBERNETES_BASE_URL = "https://kubernetes.io"
@@ -35,6 +36,36 @@ INTRO_PHRASES = (
     "This page explains",
     "This page describes",
 )
+
+
+from pprint import pprint
+
+
+def print_short_chunks(
+    chunks: list[dict],
+    max_words: int = 30,
+    limit: int = 50,
+) -> None:
+    """Print chunks containing at most ``max_words`` words."""
+
+    short_chunks = sorted(
+        (
+            (chunk_index, chunk)
+            for chunk_index, chunk in enumerate(chunks)
+            if len(chunk["text"].split()) <= max_words
+        ),
+        key=lambda item: len(item[1]["text"].split()),
+    )
+
+    print(f"Found {len(short_chunks)} chunks with <= {max_words} words.")
+
+    for index, (chunk_index, chunk) in enumerate(
+        short_chunks[:limit],
+        start=1,
+    ):
+        print("\n" + "-" * 80)
+        print(f"Short chunk #{index} (original index: {chunk_index})")
+        pprint(chunk, sort_dicts=False)
 
 
 def should_discard_intro_chunk(chunk: dict) -> bool:
@@ -85,9 +116,13 @@ def postprocess_chunks(chunks: list[dict]) -> list[dict]:
         if not should_discard_intro_chunk(chunk)
     ]
 
-    chunks = merge_transition_chunks(chunks)
+    chunks = merge_small_chunks(chunks)
+    chunks = reindex_chunks(chunks)
 
-    return reindex_chunks(chunks)
+    if DEBUG_SHORT_CHUNKS:
+        print_short_chunks(chunks)
+
+    return chunks
 
 
 def is_transition_chunk(chunk: dict) -> bool:
