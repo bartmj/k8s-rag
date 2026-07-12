@@ -19,6 +19,7 @@ MD = MarkdownIt("commonmark")
 
 
 TRANSITION_PATTERNS = (
+    r"\bthis page shows\b",
     r"\bthe following examples?\b",
     r"\bto illustrate\b",
     r"\bas shown below\b",
@@ -59,7 +60,11 @@ def print_short_chunks(
     ):
         print("\n" + "-" * 80)
         print(f"Short chunk #{index} (original index: {chunk_index})")
-        pprint(chunk, sort_dicts=False)
+        print(f"Words      : {len(chunk['text'].split())}")
+        print(f"Title path : {chunk['title_path']}")
+        print(f"Source     : {chunk['source_file']}")
+        print("\nText:")
+        print(chunk["text"])
 
 
 def should_discard_intro_chunk(chunk: dict) -> bool:
