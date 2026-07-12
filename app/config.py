@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     qdrant_api_key: str | None = None
     qdrant_collection: str = "k8s_docs_baseline_v0"
 
+    # Kubernetes
+    k8s_docs_prefix: str = "content/en/docs/"
+    kubernetes_base_url: str = "https://kubernetes.io"
+
     # Embeddings
     embedding_model: str = (
         "sentence-transformers/all-MiniLM-L6-v2"
@@ -30,5 +34,7 @@ class Settings(BaseSettings):
         env_file=".env",
         extra="ignore",
     )
+
+    debug_short_chunks: bool = True  # Set to True to print short chunks for debugging
 
 settings = Settings()

@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 from urllib.parse import urljoin
+from pprint import pprint
 
 from markdown_it import MarkdownIt
 
@@ -8,10 +9,6 @@ from app.config import settings
 
 from bs4 import BeautifulSoup, Tag
 
-DEBUG_SHORT_CHUNKS = True
-
-K8S_DOCS_PREFIX = "content/en/docs/"
-KUBERNETES_BASE_URL = "https://kubernetes.io"
 
 MIN_CHUNK_WORDS = 120
 MAX_CHUNK_WORDS = 400
@@ -36,9 +33,6 @@ INTRO_PHRASES = (
     "This page explains",
     "This page describes",
 )
-
-
-from pprint import pprint
 
 
 def print_short_chunks(
@@ -119,7 +113,7 @@ def postprocess_chunks(chunks: list[dict]) -> list[dict]:
     chunks = merge_small_chunks(chunks)
     chunks = reindex_chunks(chunks)
 
-    if DEBUG_SHORT_CHUNKS:
+    if settings.debug_short_chunks:
         print_short_chunks(chunks)
 
     return chunks
@@ -392,8 +386,8 @@ def build_k8s_url(source_file: str) -> str:
 
     # Remove the local documentation root so that only the path relative to
     # the Kubernetes documentation remains.
-    if K8S_DOCS_PREFIX in normalized_path:
-        normalized_path = normalized_path.split(K8S_DOCS_PREFIX, 1)[1]
+    if settings.k8s_docs_prefix in normalized_path:
+        normalized_path = normalized_path.split(settings.k8s_docs_prefix, 1)[1]
 
     # Convert special index pages and Markdown filenames into documentation
     # URL paths.
