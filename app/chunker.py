@@ -52,7 +52,7 @@ def print_short_chunks(
         key=lambda item: len(item[1]["text"].split()),
     )
 
-    print(f"Found {len(short_chunks)} chunks with <= {max_words} words.")
+    # print(f"Found {len(short_chunks)} chunks with <= {max_words} words.")
 
     for index, (chunk_index, chunk) in enumerate(
         short_chunks[:limit],
@@ -83,59 +83,6 @@ def should_discard_intro_chunk(chunk: dict) -> bool:
         return False
     
     return text.startswith(INTRO_PHRASES)
-
-
-def should_merge_small_chunk(
-    chunk: dict,
-    next_chunk: dict,
-) -> bool:
-    """Return whether a small chunk should be merged with the next chunk."""
-    if chunk["word_count"] >= 20:
-        return False
-
-    if not next_chunk["title_path"].startswith(chunk["title_path"]):
-        return False
-
-    text = chunk["text"].strip()
-
-    # Keep short chunks containing meaningful structures.
-    if any(token in text for token in ("```", "|", "- ", "* ")):
-        return False
-
-    return (
-        is_transition_chunk(chunk)
-        or text.startswith("#")
-    )
-
-
-def postprocess_chunks(chunks: list[dict]) -> list[dict]:
-    """Clean, merge, and reindex generated chunks."""
-    chunks = [
-        chunk
-        for chunk in chunks
-        if not should_discard_intro_chunk(chunk)
-    ]
-
-    chunks = merge_small_chunks(chunks)
-    chunks = reindex_chunks(chunks)
-
-    if settings.debug_short_chunks:
-        print_short_chunks(chunks)
-
-    return chunks
-
-
-def is_transition_chunk(chunk: dict) -> bool:
-    """Return whether a chunk only introduces the following content."""
-    if chunk["word_count"] > 40:
-        return False
-
-    text = " ".join(chunk["text"].lower().split())
-
-    return any(
-        re.search(pattern, text)
-        for pattern in TRANSITION_PATTERNS
-    )
 
 
 def merge_small_chunks(chunks: list[dict]) -> list[dict]:
@@ -172,43 +119,89 @@ def merge_small_chunks(chunks: list[dict]) -> list[dict]:
     return merged_chunks
 
 
-def merge_transition_chunks(chunks: list[dict]) -> list[dict]:
-    """Merge short transition chunks with the following chunk."""
-    merged_chunks = []
-    index = 0
+def should_merge_small_chunk(
+    chunk: dict,
+    next_chunk: dict,
+) -> bool:
+    """Return whether a small chunk should be merged with the next chunk."""
+    text = chunk["text"].strip()
+    word_count = chunk["word_count"]
 
-    while index < len(chunks):
-        chunk = chunks[index]
+    if not next_chunk["title_path"].startswith(chunk["title_path"]):
+        return False
 
-        if (
-            index + 1 < len(chunks)
-            and is_transition_chunk(chunk)
-        ):
-            next_chunk = chunks[index + 1]
+    # Keep short chunks containing meaningful structures.
+    if any(token in text for token in ("```", "|", "- ", "* ")):
+        return False
 
-            # Merge only if the next chunk belongs to the same section
-            # or a direct subsection.
-            if next_chunk["title_path"].startswith(chunk["title_path"]):
-                merged_chunks.append(
-                    {
-                        **next_chunk,
-                        "text": (
-                            f"{chunk['text'].rstrip()}\n\n"
-                            f"{next_chunk['text'].lstrip()}"
-                        ),
-                        "word_count": (
-                            chunk["word_count"]
-                            + next_chunk["word_count"]
-                        ),
-                    }
-                )
-                index += 2
-                continue
+    if is_transition_chunk(chunk):
+        return word_count < 50
 
-        merged_chunks.append(chunk)
-        index += 1
+    if text.startswith("#"):
+        return word_count < 20
 
-    return merged_chunks
+    return False
+
+
+def remove_heading_only_chunks(
+    chunks: list[dict],
+) -> list[dict]:
+    """Remove chunks containing only Markdown headings."""
+    return [
+        chunk
+        for chunk in chunks
+        if not is_heading_only_chunk(chunk)
+    ]
+
+
+def is_heading_only_chunk(chunk: dict) -> bool:
+    """Return True if the chunk contains only Markdown headings."""
+    text = chunk.get("text", "").strip()
+
+    if not text:
+        return True
+
+    lines = [
+        line.strip()
+        for line in text.splitlines()
+        if line.strip()
+    ]
+
+    return bool(lines) and all(
+        re.fullmatch(r"#{1,6}\s+.+", line)
+        for line in lines
+    )
+
+
+def postprocess_chunks(chunks: list[dict]) -> list[dict]:
+    """Clean, merge, and reindex generated chunks."""
+    chunks = [
+        chunk
+        for chunk in chunks
+        if not should_discard_intro_chunk(chunk)
+    ]
+
+    chunks = remove_heading_only_chunks(chunks)
+    chunks = merge_small_chunks(chunks)
+    chunks = reindex_chunks(chunks)
+
+    if settings.debug_short_chunks:
+        print_short_chunks(chunks)
+
+    return chunks
+
+
+def is_transition_chunk(chunk: dict) -> bool:
+    """Return whether a chunk only introduces the following content."""
+    if chunk["word_count"] > 40:
+        return False
+
+    text = " ".join(chunk["text"].lower().split())
+
+    return any(
+        re.search(pattern, text)
+        for pattern in TRANSITION_PATTERNS
+    )
 
 
 def reindex_chunks(chunks: list[dict]) -> list[dict]:
@@ -282,6 +275,31 @@ def remove_inline_formatting_from_text(text: str) -> str:
 def count_words(text: str) -> int:
     """Return the number of whitespace-separated words in the text."""
     return len(text.split())
+
+
+def expand_heading_shortcodes(markdown: str) -> str:
+    """Replace every Hugo heading shortcode with readable Markdown text."""
+
+    def replace_heading(match: re.Match[str]) -> str:
+        hashes = match.group("hashes")
+        heading_key = match.group("key")
+
+        heading_text = (
+            heading_key
+            .replace("-", " ")
+            .replace("_", " ")
+            .strip()
+            .capitalize()
+        )
+
+        return f"{hashes} {heading_text}"
+
+    return re.sub(
+        r'(?m)^(?P<hashes>#{1,6})\s*'
+        r'\{\{%\s*heading\s+"(?P<key>[^"]+)"\s*%\}\}\s*$',
+        replace_heading,
+        markdown,
+    )
 
 
 def slugify_heading(heading: str) -> str:
@@ -1140,6 +1158,9 @@ def prepare_markdown_for_chunking(
     markdown = expand_admonition_shortcodes(markdown)
     markdown = replace_glossary_tooltips(markdown)
     markdown = expand_feature_state_shortcodes(markdown)
+
+    # <-- tutaj
+    markdown = expand_heading_shortcodes(markdown)
 
     markdown = remove_remaining_hugo_shortcodes(markdown)
 
