@@ -9,7 +9,8 @@ class Settings(BaseSettings):
     code_samples_dir: Path = Path(
         "data/kubernetes-website/content/en/examples"
     )
-    chunks_path: Path = Path("data/processed/chunks.json")
+    includes_dir: Path = Path("data/kubernetes-website/content/en/includes")
+    chunks_dir: Path = Path("data/processed/chunks.json")
 
     # Qdrant
     qdrant_url: str

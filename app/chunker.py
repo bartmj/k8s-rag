@@ -2,6 +2,7 @@ import re
 from pathlib import Path
 from urllib.parse import urljoin
 from pprint import pprint
+import logging
 
 from markdown_it import MarkdownIt
 
@@ -13,6 +14,9 @@ from bs4 import BeautifulSoup, Tag
 MIN_CHUNK_WORDS = 120
 MAX_CHUNK_WORDS = 400
 CHUNK_OVERLAP_WORDS = 60
+
+
+logger = logging.getLogger(__name__)
 
 
 MD = MarkdownIt("commonmark")
@@ -66,6 +70,54 @@ def print_short_chunks(
         print(f"URL        : {chunk['url']}")
         print("\nText:")
         print(chunk["text"])
+
+
+def expand_include_shortcodes(
+    markdown: str,
+    includes_dir: Path,
+) -> str:
+    """Replace Kubernetes include shortcodes with included file content."""
+
+    def replace_include(match: re.Match[str]) -> str:
+        filename = match.group(1)
+        include_path = includes_dir / filename
+
+        if not include_path.is_file():
+            logger.warning(
+                "Include file not found: %s",
+                include_path,
+            )
+            return match.group(0)
+
+        try:
+            content = include_path.read_text(
+                encoding="utf-8",
+            ).strip()
+        except OSError as error:
+            logger.warning(
+                "Could not read include file %s: %s",
+                include_path,
+                error,
+            )
+            return match.group(0)
+
+        if not content:
+            logger.warning(
+                "Include file is empty: %s",
+                include_path,
+            )
+            return match.group(0)
+
+        return content
+
+    pattern = re.compile(
+        r'\{\{[<%]\s*include\s+"([^"]+)"\s*[>%]\}\}'
+    )
+
+    return pattern.sub(
+        replace_include,
+        markdown,
+    )
 
 
 def should_discard_intro_chunk(chunk: dict) -> bool:
@@ -1141,11 +1193,16 @@ def _pad_row(row: list[str], size: int) -> list[str]:
 def prepare_markdown_for_chunking(
     markdown: str,
     kubernetes_version: str,
+    includes_dir: Path,
 ) -> str:
     """Clean Kubernetes Markdown before semantic chunking."""
     markdown = remove_front_matter(markdown)
     markdown = remove_whats_next_section(markdown)
 
+    markdown = expand_include_shortcodes(
+        markdown,
+        includes_dir,
+    )
     markdown = expand_code_sample_shortcodes(markdown)
 
     markdown = convert_html_tables(markdown)
@@ -1158,8 +1215,6 @@ def prepare_markdown_for_chunking(
     markdown = expand_admonition_shortcodes(markdown)
     markdown = replace_glossary_tooltips(markdown)
     markdown = expand_feature_state_shortcodes(markdown)
-
-    # <-- tutaj
     markdown = expand_heading_shortcodes(markdown)
 
     markdown = remove_remaining_hugo_shortcodes(markdown)
@@ -1239,6 +1294,7 @@ def chunk_markdown(
     prepared_markdown = prepare_markdown_for_chunking(
         markdown=markdown,
         kubernetes_version=kubernetes_version,
+        includes_dir=settings.includes_dir
     )
 
     if not prepared_markdown:

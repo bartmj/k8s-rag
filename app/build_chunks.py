@@ -49,9 +49,9 @@ def build_chunks() -> list[dict]:
 
 def save_chunks(chunks: list[dict]) -> None:
     """Save processed chunks to the configured JSON file."""
-    settings.chunks_path.parent.mkdir(parents=True, exist_ok=True)
+    settings.chunks_dir.parent.mkdir(parents=True, exist_ok=True)
 
-    settings.chunks_path.write_text(
+    settings.chunks_dir.write_text(
         json.dumps(chunks, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
@@ -62,7 +62,7 @@ def main() -> None:
     chunks = build_chunks()
     save_chunks(chunks)
 
-    print(f"Saved {len(chunks)} chunks to {settings.chunks_path}")
+    print(f"Saved {len(chunks)} chunks to {settings.chunks_dir}")
 
 
 if __name__ == "__main__":
