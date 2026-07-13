@@ -23,6 +23,7 @@ MD = MarkdownIt("commonmark")
 
 
 TRANSITION_PATTERNS = (
+    r"\bthis guide demonstrates\b",
     r"\bthis page shows\b",
     r"\bthis task shows\b",
     r"\bthe following examples?\b",
@@ -51,8 +52,6 @@ def print_short_chunks(
         ),
         key=lambda item: len(item[1]["text"].split()),
     )
-
-    # print(f"Found {len(short_chunks)} chunks with <= {max_words} words.")
 
     for index, (chunk_index, chunk) in enumerate(
         short_chunks[:limit],
@@ -134,37 +133,45 @@ def should_discard_intro_chunk(chunk: dict) -> bool:
 
 
 def merge_small_chunks(chunks: list[dict]) -> list[dict]:
-    """Merge eligible small chunks with the following chunk."""
+    """Merge eligible small chunks with following chunks."""
+    if not chunks:
+        return []
+
     merged_chunks = []
-    index = 0
+    current_chunk = chunks[0]
 
-    while index < len(chunks):
-        chunk = chunks[index]
+    for next_chunk in chunks[1:]:
+        if should_merge_small_chunk(current_chunk, next_chunk):
+            current_chunk = {
+                **next_chunk,
+                "text": (
+                    f"{current_chunk['text'].rstrip()}\n\n"
+                    f"{next_chunk['text'].lstrip()}"
+                ),
+                "word_count": (
+                    current_chunk["word_count"]
+                    + next_chunk["word_count"]
+                ),
+            }
+            continue
 
-        if index + 1 < len(chunks):
-            next_chunk = chunks[index + 1]
+        merged_chunks.append(current_chunk)
+        current_chunk = next_chunk
 
-            if should_merge_small_chunk(chunk, next_chunk):
-                merged_chunks.append(
-                    {
-                        **next_chunk,
-                        "text": (
-                            f"{chunk['text'].rstrip()}\n\n"
-                            f"{next_chunk['text'].lstrip()}"
-                        ),
-                        "word_count": (
-                            chunk["word_count"]
-                            + next_chunk["word_count"]
-                        ),
-                    }
-                )
-                index += 2
-                continue
-
-        merged_chunks.append(chunk)
-        index += 1
+    merged_chunks.append(current_chunk)
 
     return merged_chunks
+
+
+def is_prerequisites_chunk(chunk: dict) -> bool:
+    """Return whether the chunk contains a Prerequisites section."""
+    title_path = chunk.get("title_path", "").lower()
+    text = chunk.get("text", "").lower()
+
+    return (
+        title_path.endswith("> prerequisites")
+        or "## prerequisites" in text
+    )
 
 
 def should_merge_small_chunk(
@@ -175,10 +182,22 @@ def should_merge_small_chunk(
     text = chunk["text"].strip()
     word_count = chunk["word_count"]
 
+    if chunk["source_file"] != next_chunk["source_file"]:
+        return False
+
+    # if is_prerequisites_chunk(chunk):
+    #     print("\nPREREQUISITES DEBUG")
+    #     print("Current:", chunk["title_path"])
+    #     print("Next:", next_chunk["title_path"])
+    #     print("Same source:", chunk["source_file"] == next_chunk["source_file"])
+    #     print("Word count:", chunk["word_count"])
+
+    if is_prerequisites_chunk(chunk):
+        return word_count < 60
+
     if not next_chunk["title_path"].startswith(chunk["title_path"]):
         return False
 
-    # Keep short chunks containing meaningful structures.
     if any(token in text for token in ("```", "|", "- ", "* ")):
         return False
 
