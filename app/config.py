@@ -36,6 +36,6 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    debug_short_chunks: bool = True  # Set to True to print short chunks for debugging
+    debug_short_chunks: bool = False  # Set to True to print short chunks for debugging
 
 settings = Settings()

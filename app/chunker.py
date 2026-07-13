@@ -24,12 +24,8 @@ MD = MarkdownIt("commonmark")
 
 TRANSITION_PATTERNS = (
     r"\bthis page shows\b",
+    r"\bthis task shows\b",
     r"\bthe following examples?\b",
-    r"\bto illustrate\b",
-    r"\bas shown below\b",
-    r"\bthe following sections?\b",
-    r"\bthe following table\b",
-    r"\bthe following command\b",
 )
 
 
