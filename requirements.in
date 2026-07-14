@@ -11,3 +11,7 @@ markdown-it-py
 pydantic-settings
 openai
 fastembed
+beautifulsoup4
+markdownify
+requests
+html-to-markdown
