@@ -5,6 +5,8 @@ from markdownify import markdownify
 
 from app.postprocess import postprocess_chunks
 
+import re
+
 
 HEADING_TAGS = {
     "h1",
@@ -14,6 +16,44 @@ HEADING_TAGS = {
     "h5",
     "h6",
 }
+
+
+def html_elements_to_markdown(
+    elements: list[Tag],
+) -> str:
+    """Convert article elements to Markdown."""
+    html = "\n".join(
+        str(element)
+        for element in elements
+    )
+
+    markdown = markdownify(
+        html,
+        heading_style="ATX",
+        bullets="-",
+    )
+
+    markdown = strip_markdown_links(
+        markdown
+    )
+
+    lines = [
+        line.rstrip()
+        for line in markdown.splitlines()
+    ]
+
+    return "\n".join(lines).strip()
+
+
+def strip_markdown_links(
+    text: str,
+) -> str:
+    """Replace Markdown links with their visible text."""
+    return re.sub(
+        r"\[([^\]]+)\]\([^)]+\)",
+        r"\1",
+        text,
+    )
 
 
 def load_rendered_page(url: str) -> BeautifulSoup:
@@ -92,29 +132,6 @@ def normalize_code_blocks(
 
         if isinstance(pre, Tag):
             highlight.replace_with(pre)
-
-
-def html_elements_to_markdown(
-    elements: list[Tag],
-) -> str:
-    """Convert article elements to Markdown."""
-    html = "\n".join(
-        str(element)
-        for element in elements
-    )
-
-    markdown = markdownify(
-        html,
-        heading_style="ATX",
-        bullets="-",
-    )
-
-    lines = [
-        line.rstrip()
-        for line in markdown.splitlines()
-    ]
-
-    return "\n".join(lines).strip()
 
 
 def split_into_sections(

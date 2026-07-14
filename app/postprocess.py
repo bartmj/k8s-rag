@@ -5,7 +5,7 @@ INTRO_PHRASES = (
     "this page describes",
 )
 
-
+    
 def discard_navigation_chunks(
     chunks: list[dict],
 ) -> list[dict]:
