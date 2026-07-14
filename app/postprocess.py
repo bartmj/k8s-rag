@@ -6,6 +6,25 @@ INTRO_PHRASES = (
 )
 
 
+def discard_navigation_chunks(
+    chunks: list[dict],
+) -> list[dict]:
+    """Discard uninformative navigation chunks."""
+    navigation_titles = {
+        "What's next",
+        # "See also",
+    }
+
+    return [
+        chunk
+        for chunk in chunks
+        if not (
+            chunk["title"] in navigation_titles
+            and chunk["word_count"] < 50
+        )
+    ]
+    
+
 def should_discard_intro_chunk(
     chunk: dict,
     index: int,
@@ -144,6 +163,7 @@ def postprocess_chunks(
 ) -> list[dict]:
     """Apply postprocessing rules to generated chunks."""
     chunks = discard_intro_chunks(chunks)
+    chunks = discard_navigation_chunks(chunks)
     chunks = merge_transition_chunks(chunks)
 
     return chunks

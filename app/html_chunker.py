@@ -30,9 +30,13 @@ def load_rendered_page(url: str) -> BeautifulSoup:
     )
 
 
-def find_article_content(soup: BeautifulSoup) -> Tag:
+def find_article_content(
+    soup: BeautifulSoup,
+) -> Tag:
     """Find the main Kubernetes documentation content."""
-    content = soup.select_one("div.td-content")
+    content = soup.select_one(
+        "div.td-content"
+    )
 
     if not isinstance(content, Tag):
         raise ValueError(
@@ -42,7 +46,9 @@ def find_article_content(soup: BeautifulSoup) -> Tag:
     return content
 
 
-def clean_article_content(content: Tag) -> None:
+def clean_article_content(
+    content: Tag,
+) -> None:
     """Remove UI and metadata elements from article content."""
     selectors_to_remove = (
         "header.article-meta",
@@ -53,19 +59,29 @@ def clean_article_content(content: Tag) -> None:
     )
 
     for selector in selectors_to_remove:
-        for element in content.select(selector):
+        for element in content.select(
+            selector
+        ):
             element.decompose()
 
 
-def normalize_code_blocks(content: Tag) -> None:
+def normalize_code_blocks(
+    content: Tag,
+) -> None:
     """Normalize Hugo code blocks before Markdown conversion."""
-    for highlight in content.select("div.highlight"):
-        code = highlight.select_one("pre > code")
+    for highlight in content.select(
+        "div.highlight"
+    ):
+        code = highlight.select_one(
+            "pre > code"
+        )
 
         if not isinstance(code, Tag):
             continue
 
-        language = code.get("data-lang")
+        language = code.get(
+            "data-lang"
+        )
 
         if language:
             code["class"] = [
@@ -113,7 +129,9 @@ def split_into_sections(
         recursive=False,
     ):
         if element.name in HEADING_TAGS:
-            level = int(element.name[1])
+            level = int(
+                element.name[1]
+            )
 
             title = element.get_text(
                 " ",
@@ -128,32 +146,41 @@ def split_into_sections(
             current_section = {
                 "title": title,
                 "heading_level": level,
-                "title_path": heading_stack.copy(),
+                "title_path": (
+                    heading_stack.copy()
+                ),
                 "elements": [],
             }
 
-            sections.append(current_section)
+            sections.append(
+                current_section
+            )
             continue
 
         if current_section is not None:
-            current_section["elements"].append(
-                element
-            )
+            current_section[
+                "elements"
+            ].append(element)
 
     return sections
 
 
 def build_chunks_from_page(
     url: str,
+    source_file: str,
 ) -> list[dict]:
     """Build Markdown chunks from a rendered documentation page."""
     soup = load_rendered_page(url)
-    content = find_article_content(soup)
+    content = find_article_content(
+        soup
+    )
 
     clean_article_content(content)
     normalize_code_blocks(content)
 
-    sections = split_into_sections(content)
+    sections = split_into_sections(
+        content
+    )
     chunks: list[dict] = []
 
     for section in sections:
@@ -167,11 +194,14 @@ def build_chunks_from_page(
         )
 
         text = (
-            f"{heading} {section['title']}"
+            f"{heading} "
+            f"{section['title']}"
         )
 
         if body:
-            text = f"{text}\n\n{body}"
+            text = (
+                f"{text}\n\n{body}"
+            )
 
         chunks.append(
             {
@@ -180,7 +210,12 @@ def build_chunks_from_page(
                 "title_path": " > ".join(
                     section["title_path"]
                 ),
-                "heading_level": heading_level,
+                "heading_level": (
+                    heading_level
+                ),
+                "source_file": (
+                    source_file
+                ),
                 "url": url,
                 "word_count": len(
                     text.split()
@@ -188,7 +223,9 @@ def build_chunks_from_page(
             }
         )
 
-    return postprocess_chunks(chunks)
+    return postprocess_chunks(
+        chunks
+    )
 
 
 def print_chunks(
@@ -199,15 +236,23 @@ def print_chunks(
         chunks,
         start=1,
     ):
-        print("\n" + "=" * 80)
+        print(
+            "\n" + "=" * 80
+        )
         print(f"Chunk {index}")
         print(
-            f"Title path: "
+            "Source file: "
+            f"{chunk['source_file']}"
+        )
+        print(
+            "Title path: "
             f"{chunk['title_path']}"
         )
-        print(f"URL: {chunk['url']}")
         print(
-            f"Words: "
+            f"URL: {chunk['url']}"
+        )
+        print(
+            "Words: "
             f"{chunk['word_count']}"
         )
         print("-" * 80)
@@ -220,8 +265,16 @@ if __name__ == "__main__":
         "run-application/delete-stateful-set/"
     )
 
+    source_file = (
+        "data/kubernetes-website/content/en/docs/"
+        "tasks/run-application/"
+        "delete-stateful-set.md"
+    )
+
     chunks = build_chunks_from_page(
-        page_url
+        url=page_url,
+        source_file=source_file,
     )
 
     print_chunks(chunks)
+
