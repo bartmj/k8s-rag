@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     k8s_docs_prefix: str = "content/en/docs/"
     kubernetes_base_url: str = "https://kubernetes.io"
 
+    # Hugo serwer 
+    docs_server_url: str = "http://localhost:1313"
+    content_dir: Path = kubernetes_website_dir / "content/en"
+
     # Embeddings
     embedding_model: str = (
         "sentence-transformers/all-MiniLM-L6-v2"
