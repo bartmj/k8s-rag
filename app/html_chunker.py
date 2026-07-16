@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from bs4.element import Tag
 from markdownify import markdownify
+from bs4 import Tag
 
 from app.postprocess import postprocess_chunks
 
@@ -46,10 +47,6 @@ def html_elements_to_markdown(
         bullets="-",
     )
 
-    markdown = strip_markdown_links(
-        markdown
-    )
-
     lines = [
         line.rstrip()
         for line in markdown.splitlines()
@@ -58,15 +55,12 @@ def html_elements_to_markdown(
     return "\n".join(lines).strip()
 
 
-def strip_markdown_links(
-    text: str,
-) -> str:
-    """Replace Markdown links with their visible text."""
-    return re.sub(
-        r"\[([^\]]+)\]\([^)]+\)",
-        r"\1",
-        text,
-    )
+def unwrap_links(
+    content: Tag,
+) -> None:
+    """Replace HTML links with their visible content."""
+    for link in content.find_all("a"):
+        link.unwrap()
 
 
 def load_rendered_page(url: str) -> BeautifulSoup:
@@ -208,10 +202,9 @@ def build_chunks_from_page(
     clean_article_content(content)
     normalize_code_blocks(content)
     replace_figures_with_captions(content)
-    
-    sections = split_into_sections(
-        content
-    )
+    unwrap_links(content)
+
+    sections = split_into_sections(content)
     chunks: list[dict] = []
 
     for section in sections:
