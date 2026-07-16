@@ -22,6 +22,7 @@ TRANSITION_TITLES = {
 TRANSITION_PHRASES = (
     "selected addons are described below",
     "understanding these variations",
+
 )
     
 
@@ -94,11 +95,9 @@ def should_discard_intro_chunk(
 
 def contains_meaningful_markdown(body: str) -> bool:
     """Return whether body contains meaningful Markdown structures."""
-    lines = body.splitlines()
-
     return any(
-        line.startswith(("```", "- ", "* ", "|"))
-        for line in lines
+        line.lstrip().startswith(("```", "- ", "* ", "|"))
+        for line in body.splitlines()
     )
 
 
@@ -129,7 +128,7 @@ def belongs_to_same_page(
     next_chunk: dict,
 ) -> bool:
     """Return whether two adjacent chunks belong to the same page."""
-    return chunk.get("url") == next_chunk.get("url")
+    return chunk["url"] == next_chunk["url"]
 
 
 def is_transition_chunk(chunk: dict) -> bool:
@@ -155,24 +154,18 @@ def merge_transition_chunks(
     pending_chunks: list[dict] = []
 
     for chunk in chunks:
-        if is_transition_chunk(chunk):
-            if (
-                not pending_chunks
-                or belongs_to_same_page(
-                    pending_chunks[-1],
-                    chunk,
-                )
-            ):
-                pending_chunks.append(chunk)
-                continue
-
-        if (
-            pending_chunks
-            and belongs_to_same_page(
-                pending_chunks[-1],
-                chunk,
-            )
+        if pending_chunks and not belongs_to_same_page(
+            pending_chunks[-1],
+            chunk,
         ):
+            merged_chunks.extend(pending_chunks)
+            pending_chunks.clear()
+
+        if is_transition_chunk(chunk):
+            pending_chunks.append(chunk)
+            continue
+
+        if pending_chunks:
             combined_text = "\n\n".join(
                 pending["text"]
                 for pending in pending_chunks
@@ -189,10 +182,6 @@ def merge_transition_chunks(
                 "word_count": len(combined_text.split()),
             }
 
-            pending_chunks.clear()
-
-        elif pending_chunks:
-            merged_chunks.extend(pending_chunks)
             pending_chunks.clear()
 
         merged_chunks.append(chunk)
