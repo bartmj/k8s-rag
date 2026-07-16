@@ -18,6 +18,19 @@ HEADING_TAGS = {
 }
 
 
+def replace_figures_with_captions(
+    soup: BeautifulSoup,
+) -> None:
+    """Replace figure elements with their captions, if present."""
+    for figure in soup.select("figure"):
+        caption = figure.find("figcaption")
+
+        if caption is not None:
+            figure.replace_with(caption)
+        else:
+            figure.decompose()
+
+
 def html_elements_to_markdown(
     elements: list[Tag],
 ) -> str:
@@ -194,7 +207,8 @@ def build_chunks_from_page(
 
     clean_article_content(content)
     normalize_code_blocks(content)
-
+    replace_figures_with_captions(content)
+    
     sections = split_into_sections(
         content
     )
