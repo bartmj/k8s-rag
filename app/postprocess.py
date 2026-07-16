@@ -5,23 +5,30 @@ INTRO_PHRASES = (
     "this page describes",
 )
 
+TRANSITION_TITLES = {
+    "before you begin",
+}
+
+TRANSITION_PHRASES = (
+    "selected addons are described below",
+    "understanding these variations",
+)
+
+UNINFORMATIVE_CHUNK_TITLES = {
+    "what's next",
+    "see also",
+    "configuring garbage collection",
+}
+
     
-def discard_navigation_chunks(
+def discard_uninformative_chunks(
     chunks: list[dict],
 ) -> list[dict]:
-    """Discard uninformative navigation chunks."""
-    navigation_titles = {
-        "What's next",
-        # "See also",
-    }
-
+    """Discard uninformative chunks."""
     return [
         chunk
         for chunk in chunks
-        if not (
-            chunk["title"] in navigation_titles
-            and chunk["word_count"] < 50
-        )
+        if chunk["title"].strip().lower() not in UNINFORMATIVE_CHUNK_TITLES
     ]
     
 
@@ -77,33 +84,6 @@ def discard_intro_chunks(
     ]
 
 
-def is_transition_chunk(chunk: dict) -> bool:
-    """Return whether a chunk mainly introduces the following section."""
-    title = chunk["title"].strip().lower()
-    text = chunk["text"].strip().lower()
-    word_count = chunk["word_count"]
-
-    if word_count >= 50:
-        return False
-
-    transition_titles = {
-        "before you begin",
-    }
-
-    transition_phrases = (
-        # "this page shows",
-        # "this task shows",
-    )
-
-    if title in transition_titles:
-        return True
-
-    return any(
-        phrase in text
-        for phrase in transition_phrases
-    )
-
-
 def belongs_to_same_branch(
     chunk: dict,
     next_chunk: dict,
@@ -112,10 +92,46 @@ def belongs_to_same_branch(
     return chunk.get("url") == next_chunk.get("url")
 
 
+def is_short_parent_chunk(
+    chunk: dict,
+    next_chunk: dict,
+) -> bool:
+    """Return whether a short parent section should be merged with its first child."""
+    if chunk["word_count"] >= 30:
+        return False
+
+    if next_chunk["heading_level"] != chunk["heading_level"] + 1:
+        return False
+
+    parent_path = chunk["title_path"]
+    child_path = next_chunk["title_path"]
+
+    return child_path.startswith(
+        f"{parent_path} > "
+    )
+
+
+def is_transition_chunk(chunk: dict) -> bool:
+    """Return whether a chunk mainly introduces the following section."""
+    title = chunk["title"].strip().lower()
+    text = chunk["text"].strip().lower()
+
+    if chunk["word_count"] >= 50:
+        return False
+
+    if title in TRANSITION_TITLES:
+        return True
+
+    return any(
+        phrase in text
+        for phrase in TRANSITION_PHRASES
+    )
+
+
 def merge_transition_chunks(
     chunks: list[dict],
 ) -> list[dict]:
-    """Merge short transition chunks with the following chunk."""
+    """Merge short introductory chunks with the following related chunk."""
     merged_chunks: list[dict] = []
     index = 0
 
@@ -126,8 +142,14 @@ def merge_transition_chunks(
             next_chunk = chunks[index + 1]
 
             should_merge = (
-                is_transition_chunk(chunk)
-                and belongs_to_same_branch(
+                (
+                    is_transition_chunk(chunk)
+                    and belongs_to_same_branch(
+                        chunk,
+                        next_chunk,
+                    )
+                )
+                or is_short_parent_chunk(
                     chunk,
                     next_chunk,
                 )
@@ -163,7 +185,7 @@ def postprocess_chunks(
 ) -> list[dict]:
     """Apply postprocessing rules to generated chunks."""
     chunks = discard_intro_chunks(chunks)
-    chunks = discard_navigation_chunks(chunks)
+    chunks = discard_uninformative_chunks(chunks)
     chunks = merge_transition_chunks(chunks)
 
     return chunks

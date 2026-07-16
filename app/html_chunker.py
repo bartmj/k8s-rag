@@ -189,6 +189,14 @@ def split_into_sections(
     return sections
 
 
+def remove_horizontal_rules(
+    content: Tag,
+) -> None:
+    """Remove horizontal rules from article content."""
+    for rule in content.find_all("hr"):
+        rule.decompose()
+
+
 def build_chunks_from_page(
     url: str,
     source_file: str,
@@ -200,6 +208,7 @@ def build_chunks_from_page(
     )
 
     clean_article_content(content)
+    remove_horizontal_rules(content)
     normalize_code_blocks(content)
     replace_figures_with_captions(content)
     unwrap_links(content)
