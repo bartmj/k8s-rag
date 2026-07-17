@@ -9,9 +9,12 @@ UNINFORMATIVE_PHRASES = (
     "for general concepts",
 )
 
-UNINFORMATIVE_CHUNK_TITLES = {
+ALWAYS_UNINFORMATIVE_CHUNK_TITLES = {
     "what's next",
     "see also",
+}
+
+SHORT_UNINFORMATIVE_CHUNK_TITLES = {
     "configuring garbage collection",
     "addons",
 }
@@ -25,14 +28,15 @@ TRANSITION_PHRASES = (
 )
     
 
-def is_uninformative_chunk(
-    chunk: dict,
-) -> bool:
+def is_uninformative_chunk(chunk: dict) -> bool:
     """Return whether a chunk contains no useful standalone information."""
     title = chunk["title"].strip().lower()
 
+    if title in ALWAYS_UNINFORMATIVE_CHUNK_TITLES:
+        return True
+
     if (
-        title in UNINFORMATIVE_CHUNK_TITLES
+        title in SHORT_UNINFORMATIVE_CHUNK_TITLES
         and chunk["word_count"] < 50
     ):
         return True
