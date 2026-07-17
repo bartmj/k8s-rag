@@ -13,6 +13,7 @@ UNINFORMATIVE_CHUNK_TITLES = {
     "what's next",
     "see also",
     "configuring garbage collection",
+    "addons",
 }
 
 TRANSITION_TITLES = {
@@ -20,9 +21,7 @@ TRANSITION_TITLES = {
 }
 
 TRANSITION_PHRASES = (
-    "selected addons are described below",
     "understanding these variations",
-
 )
     
 
@@ -143,7 +142,10 @@ def is_transition_chunk(chunk: dict) -> bool:
 
     body = get_chunk_body(chunk).lower()
 
-    return body.startswith(TRANSITION_PHRASES)
+    return any(
+        phrase in body
+        for phrase in TRANSITION_PHRASES
+    )
 
 
 def merge_transition_chunks(
