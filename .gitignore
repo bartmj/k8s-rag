@@ -1,11 +1,5 @@
 # Kubernetes docs dataset
 data/kubernetes-website/
-data/raw
-# Optional copied docs
-data/k8s-docs-only/
-
-# Generated data
-data/processed/
 
 # Vector DB local data
 vector_store/

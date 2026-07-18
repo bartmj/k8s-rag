@@ -203,9 +203,7 @@ def build_chunks_from_page(
 ) -> list[dict]:
     """Build Markdown chunks from a rendered documentation page."""
     soup = load_rendered_page(url)
-    content = find_article_content(
-        soup
-    )
+    content = find_article_content(soup)
 
     clean_article_content(content)
     remove_horizontal_rules(content)
@@ -217,9 +215,7 @@ def build_chunks_from_page(
     chunks: list[dict] = []
 
     for section in sections:
-        heading_level = section[
-            "heading_level"
-        ]
+        heading_level = section["heading_level"]
         heading = "#" * heading_level
 
         body = html_elements_to_markdown(
@@ -232,9 +228,7 @@ def build_chunks_from_page(
         )
 
         if body:
-            text = (
-                f"{text}\n\n{body}"
-            )
+            text = f"{text}\n\n{body}"
 
         chunks.append(
             {
@@ -243,22 +237,23 @@ def build_chunks_from_page(
                 "title_path": " > ".join(
                     section["title_path"]
                 ),
-                "heading_level": (
-                    heading_level
-                ),
-                "source_file": (
-                    source_file
-                ),
+                "heading_level": heading_level,
+                "source_file": source_file,
                 "url": url,
-                "word_count": len(
-                    text.split()
-                ),
+                "word_count": len(text.split()),
             }
         )
 
-    return postprocess_chunks(
-        chunks
-    )
+    chunks = postprocess_chunks(chunks)
+
+    # Numer w obrębie jednego dokumentu.
+    for chunk_index, chunk in enumerate(
+        chunks,
+        start=0,
+    ):
+        chunk["chunk_index"] = chunk_index
+
+    return chunks
 
 
 def print_chunks(

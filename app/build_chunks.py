@@ -96,9 +96,13 @@ def build_chunks() -> list[dict]:
             )
             continue
 
-        all_chunks.extend(
-            chunks
-        )
+        all_chunks.extend(chunks)
+
+    for chunk_id, chunk in enumerate(
+        all_chunks,
+        start=1,
+    ):
+        chunk["chunk_id"] = chunk_id
 
     return all_chunks
 
