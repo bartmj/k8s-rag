@@ -26,7 +26,79 @@ TRANSITION_TITLES = {
 TRANSITION_PHRASES = (
     "understanding these variations",
 )
+
+REFERENCE_ONLY_PHRASES = (
+    "see ",
+    "read ",
+    "you can learn how",
+    "refer to ",
+)
+
+
+SECTION_WRAPPER_MAX_BODY_WORDS = 30
+
+
+def discard_section_wrapper_chunks(
+    chunks: list[dict],
+) -> list[dict]:
+    """Discard short parent chunks that only introduce child sections."""
+    filtered_chunks: list[dict] = []
+
+    for index, chunk in enumerate(chunks):
+        next_chunk = (
+            chunks[index + 1]
+            if index + 1 < len(chunks)
+            else None
+        )
+
+        if is_section_wrapper(chunk, next_chunk):
+            continue
+
+        filtered_chunks.append(chunk)
+
+    return filtered_chunks
+
     
+def is_section_wrapper(
+    chunk: dict,
+    next_chunk: dict | None,
+) -> bool:
+    """Return whether a chunk only introduces its child sections."""
+    if next_chunk is None:
+        return False
+
+    if not belong_to_same_page(chunk, next_chunk):
+        return False
+
+    if next_chunk["heading_level"] <= chunk["heading_level"]:
+        return False
+
+    current_path = chunk["title_path"].strip()
+    next_path = next_chunk["title_path"].strip()
+
+    if not next_path.startswith(f"{current_path} >"):
+        return False
+
+    body = get_chunk_body(chunk).strip()
+
+    if not body:
+        return False  # heading-only obsługujesz osobno
+
+    body_word_count = len(body.split())
+
+    return body_word_count <= SECTION_WRAPPER_MAX_BODY_WORDS
+
+
+def discard_heading_only_chunks(
+    chunks: list[dict],
+) -> list[dict]:
+    """Discard chunks that contain only a Markdown heading."""
+    return [
+        chunk
+        for chunk in chunks
+        if get_chunk_body(chunk).strip()
+    ]
+
 
 def is_uninformative_chunk(chunk: dict) -> bool:
     """Return whether a chunk contains no useful standalone information."""
@@ -44,15 +116,12 @@ def is_uninformative_chunk(chunk: dict) -> bool:
     if chunk["word_count"] >= 50:
         return False
 
-    body = get_chunk_body(chunk).lower()
+    body = get_chunk_body(chunk).strip().lower()
 
-    return body.startswith(UNINFORMATIVE_PHRASES)
-
-
-def get_chunk_body(chunk: dict) -> str:
-    """Return chunk text without its Markdown heading."""
-    lines = chunk["text"].splitlines()
-    return "\n".join(lines[1:]).strip()
+    return (
+        body.startswith(UNINFORMATIVE_PHRASES)
+        or body.startswith(REFERENCE_ONLY_PHRASES)
+    )
 
 
 def discard_uninformative_chunks(
@@ -66,6 +135,12 @@ def discard_uninformative_chunks(
     ]
 
 
+def get_chunk_body(chunk: dict) -> str:
+    """Return chunk text without its Markdown heading."""
+    lines = chunk["text"].splitlines()
+    return "\n".join(lines[1:]).strip()
+
+
 def should_discard_intro_chunk(
     chunk: dict,
     previous_chunk: dict | None,
@@ -73,7 +148,7 @@ def should_discard_intro_chunk(
     """Return whether a chunk is an uninformative page introduction."""
     is_first_on_page = (
         previous_chunk is None
-        or not belongs_to_same_page(previous_chunk, chunk)
+        or not belong_to_same_page(previous_chunk, chunk)
     )
 
     if not is_first_on_page:
@@ -126,7 +201,7 @@ def discard_intro_chunks(
     return result
 
 
-def belongs_to_same_page(
+def belong_to_same_page(
     chunk: dict,
     next_chunk: dict,
 ) -> bool:
@@ -160,7 +235,7 @@ def merge_transition_chunks(
     pending_chunks: list[dict] = []
 
     for chunk in chunks:
-        if pending_chunks and not belongs_to_same_page(
+        if pending_chunks and not belong_to_same_page(
             pending_chunks[-1],
             chunk,
         ):
@@ -201,8 +276,11 @@ def postprocess_chunks(
     chunks: list[dict],
 ) -> list[dict]:
     """Apply postprocessing rules to generated chunks."""
+    """Apply postprocessing rules to generated chunks."""
     chunks = discard_intro_chunks(chunks)
-    chunks = discard_uninformative_chunks(chunks)
     chunks = merge_transition_chunks(chunks)
+    chunks = discard_heading_only_chunks(chunks)
+    chunks = discard_uninformative_chunks(chunks)
+    chunks = discard_section_wrapper_chunks(chunks)
 
     return chunks
