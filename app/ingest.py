@@ -54,7 +54,7 @@ def run_ingest() -> None:
         sparse_vectors=sparse_vectors,
     )
 
-    print(f"Saved {len(chunks)} chunks to {settings.chunks_path}")
+    print(f"Saved {len(chunks)} chunks to {settings.chunks_dir}")
     print(f"Indexed {len(chunks)} chunks")
 
 
