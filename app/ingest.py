@@ -4,6 +4,7 @@ from app.vector_store import VectorStore
 from app.sparse_embeddings import SparseEmbeddingService
 from app.config import settings
 
+
 def create_embedding_text(chunk: dict) -> str:
     """
     Create text used for embedding a chunk.

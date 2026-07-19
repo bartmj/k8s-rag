@@ -9,8 +9,7 @@ A Retrieval-Augmented Generation (RAG) application for answering Kubernetes-rela
 
 ## TODO
 
-- Reduce cognitive complexity in `chunker`
-- Reduce cognitive complexity in `upsert_chunks`
+04_generate_retriever_eval_dataset -> generate 100 questions 
 
 ## Setup
 
