@@ -115,5 +115,2210 @@
     ],
     "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
     "title_path": "Deployments > Deployment status > Complete Deployment"
+  },
+  {
+    "question": "What happens if a cluster-scoped dependent specifies a namespaced kind as an owner in Kubernetes v1.20+?",
+    "answer": "In v1.20+, if a cluster-scoped dependent specifies a namespaced kind as an owner, it is treated as having an unresolvable owner reference, and is not able to be garbage collected.",
+    "gold_chunk_ids": [
+      55
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/garbage-collection.md",
+    "title_path": "Garbage Collection > Owners and dependents"
+  },
+  {
+    "question": "What does specifying a scheduling group do for a set of tightly-coupled Pods in Kubernetes?",
+    "answer": "It enables the kube-scheduler to apply group-level coordinated placement decisions for the entire group at once.",
+    "gold_chunk_ids": [
+      342
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > Working with Pods > Specifying a scheduling group"
+  },
+  {
+    "question": "What command can be used to preview the changes before applying them when managing Kubernetes objects with configuration files?",
+    "answer": "You can use the command `kubectl diff -f configs/` to preview the changes before applying them.",
+    "gold_chunk_ids": [
+      249
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/object-management.md",
+    "title_path": "Kubernetes Object Management > Declarative object configuration > Examples"
+  },
+  {
+    "question": "How should Kubernetes nodes be configured to use cgroup v2?",
+    "answer": "Kubernetes nodes should be configured to use a Linux distribution that enables and uses cgroup v2 by default.",
+    "gold_chunk_ids": [
+      23
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cgroups.md",
+    "title_path": "About cgroup v2 > Using cgroup v2"
+  },
+  {
+    "question": "What enhancements does cgroup v2 offer over cgroup v1 that make it suitable for Kubernetes resource management and isolation?",
+    "answer": "cgroup v2 offers a single unified hierarchy design in API, safer sub-tree delegation to containers, newer features like Pressure Stall Information, and enhanced resource allocation management and isolation across multiple resources, including unified accounting for different types of memory allocations and non-immediate resource changes.",
+    "gold_chunk_ids": [
+      22
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cgroups.md",
+    "title_path": "About cgroup v2 > What is cgroup v2?"
+  },
+  {
+    "question": "How does the Kubernetes API server handle the deletion of owner objects and their dependent objects in background cascading deletion?",
+    "answer": "In background cascading deletion, the Kubernetes API server deletes the owner object immediately and the garbage collector controller cleans up the dependent objects in the background. If a finalizer exists, it ensures that objects are not deleted until all necessary clean-up tasks are completed.",
+    "gold_chunk_ids": [
+      58
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/garbage-collection.md",
+    "title_path": "Garbage Collection > Cascading deletion > Background cascading deletion"
+  },
+  {
+    "question": "What precautions should be taken to ensure the security of Kubernetes Secrets?",
+    "answer": "To ensure the security of Kubernetes Secrets, take at least the following steps: enable Encryption at Rest for Secrets, enable or configure RBAC rules with least-privilege access to Secrets, restrict Secret access to specific containers, and consider using external Secret store providers.",
+    "gold_chunk_ids": [
+      127
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets"
+  },
+  {
+    "question": "What types of Secret should be used for storing credentials for accessing a container image registry, and what are the differences between them?",
+    "answer": "For storing credentials for accessing a container image registry, you should use either the `kubernetes.io/dockercfg` or `kubernetes.io/dockerconfigjson` types of Secret. The `kubernetes.io/dockercfg` stores a serialized `~/.dockercfg` file, while `kubernetes.io/dockerconfigjson` stores a serialized JSON following the format of `~/.docker/config.json`.",
+    "gold_chunk_ids": [
+      135
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Types of Secret > Docker config Secrets"
+  },
+  {
+    "question": "What does the endpoints controller do for headless Services with selectors?",
+    "answer": "The endpoints controller creates EndpointSlices in the Kubernetes API and modifies the DNS configuration to return A or AAAA records that point directly to the Pods backing the Service.",
+    "gold_chunk_ids": [
+      291
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Headless Services > With selectors"
+  },
+  {
+    "question": "How do the observed generation fields relate to the status fields during an in-progress resize operation?",
+    "answer": "During an in-progress resize, the observed generation fields reflect the status fields from the previous generation until the new specifications are fully applied.",
+    "gold_chunk_ids": [
+      348
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > Pod update and replacement > Pod generation > Indirect Status Updates"
+  },
+  {
+    "question": "What types of customization can be done with the Kubernetes scheduler?",
+    "answer": "Custom schedulers can be deployed to work alongside the default Kubernetes scheduler or to replace it entirely.",
+    "gold_chunk_ids": [
+      20
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/_index.md",
+    "title_path": "Cluster Architecture > Architecture variations > Customization and extensibility"
+  },
+  {
+    "question": "What happens to existing Pods when a Deployment with .spec.strategy.type set to Recreate is upgraded?",
+    "answer": "All existing Pods are killed before new ones are created when .spec.strategy.type is set to Recreate.",
+    "gold_chunk_ids": [
+      326
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Writing a Deployment Spec > Strategy > Recreate Deployment"
+  },
+  {
+    "question": "How does Kubernetes report the resource usage of a Pod, and where can it be retrieved from if monitoring tools are available?",
+    "answer": "Kubernetes reports the resource usage of a Pod as part of the Pod status. If monitoring tools are available in the cluster, the resource usage can be retrieved either from the Metrics API directly or from the monitoring tools.",
+    "gold_chunk_ids": [
+      115
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > How Kubernetes applies resource requests and limits > Monitoring compute & memory resource usage"
+  },
+  {
+    "question": "What is the process called when Kubernetes assigns a Pod to a specific node, and what happens if the node cannot start the Pod?",
+    "answer": "The process of assigning a Pod to a specific node is called binding, and if the node cannot start the Pod (e.g., if the node crashes before the Pod starts), then that particular Pod never starts.",
+    "gold_chunk_ids": [
+      419
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Pod lifetime"
+  },
+  {
+    "question": "What are the different methods to handle disruptive actions on a Kubernetes cluster without downtime?",
+    "answer": "Methods include accepting downtime during the upgrade, failover to another complete replica cluster which incurs costs for duplicated nodes and human effort, and writing disruption-tolerant applications using PDBs which offer no downtime, minimal resource duplication, and allow for more automation.",
+    "gold_chunk_ids": [
+      383
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/disruptions.md",
+    "title_path": "Disruptions > How to perform Disruptive Actions on your Cluster"
+  },
+  {
+    "question": "What is enhanced Pod readiness and how does it work with the kubelet to determine Pod readiness?",
+    "answer": "Enhanced Pod readiness allows your application to inject extra feedback or signals into the Pod's `.status`; this is done by setting `readinessGates` in the Pod's `spec` to specify a list of additional conditions that the kubelet evaluates for Pod readiness. The kubelet uses these custom conditions, managed by a controller, as an extra input to decide if the Pod is ready.",
+    "gold_chunk_ids": [
+      412
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-condition.md",
+    "title_path": "Pod Conditions > Enhanced Pod readiness"
+  },
+  {
+    "question": "How does the kubelet manage static Pods and what is their primary use case?",
+    "answer": "Static Pods are managed directly by the kubelet daemon on a specific node without the API server observing them. Their primary use case is to run a self-hosted control plane, such as using the kubelet to supervise individual control plane components like kube-apiserver, kube-controller-manager, kube-scheduler, and etcd.",
+    "gold_chunk_ids": [
+      501
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/static-pods.md",
+    "title_path": "Static Pods"
+  },
+  {
+    "question": "What are the disadvantages of using declarative object configuration in Kubernetes compared to imperative object configuration?",
+    "answer": "Imperative object configuration works best on files, not directories, and updates to live objects must be reflected in configuration files, or they will be lost during the next replacement.",
+    "gold_chunk_ids": [
+      247
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/object-management.md",
+    "title_path": "Kubernetes Object Management > Imperative object configuration > Trade-offs"
+  },
+  {
+    "question": "What types of credentials can be stored in Kubernetes Secrets for Pods?",
+    "answer": "Secrets can store credentials such as SSH keys or passwords for Pods.",
+    "gold_chunk_ids": [
+      128
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Uses for Secrets"
+  },
+  {
+    "question": "How does a Service in Kubernetes help in managing the communication between front-end and back-end Pods when the back-end Pods are dynamic and ephemeral?",
+    "answer": "A Service in Kubernetes helps by providing a stable network endpoint that front-end Pods can use to communicate with the back-end Pods, even though the back-end Pods are dynamically created and destroyed.",
+    "gold_chunk_ids": [
+      262
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service"
+  },
+  {
+    "question": "What does a controller do when a Node fails and its Pods stop working?",
+    "answer": "A controller notices that Pods on that Node have stopped working and creates a replacement Pod, which is placed on a healthy Node.",
+    "gold_chunk_ids": [
+      341
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > Working with Pods > Pods and controllers"
+  },
+  {
+    "question": "What does the kube-scheduler do in the Kubernetes system?",
+    "answer": "The kube-scheduler looks for Pods not yet bound to a node, and assigns each Pod to a suitable node.",
+    "gold_chunk_ids": [
+      162
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/components.md",
+    "title_path": "Kubernetes Components > Core Components > Control Plane Components"
+  },
+  {
+    "question": "How does Memory QoS use cgroup v2 to manage memory in Kubernetes Pods?",
+    "answer": "Memory QoS uses the memory controller of cgroup v2 to manage memory throttling and protection in Kubernetes, based on the Pod's QoS class.",
+    "gold_chunk_ids": [
+      467
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Memory QoS with cgroup v2"
+  },
+  {
+    "question": "What is etcd and what role does it play in a Kubernetes cluster?",
+    "answer": "etcd is a consistent and highly-available key value store used as Kubernetes' backing store for all cluster data.",
+    "gold_chunk_ids": [
+      4
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/_index.md",
+    "title_path": "Cluster Architecture > Control plane components > etcd"
+  },
+  {
+    "question": "What happens if a Pod's containers are ready but at least one custom condition is missing or False?",
+    "answer": "If a Pod's containers are ready but at least one custom condition is missing or False, the kubelet sets the Pod's condition to ContainersReady.",
+    "gold_chunk_ids": [
+      441
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Pod conditions > Status for Pod readiness"
+  },
+  {
+    "question": "How does the kubelet handle resource allocation for BestEffort Pods when a node experiences resource pressure?",
+    "answer": "The kubelet prefers to evict BestEffort Pods if the node comes under resource pressure.",
+    "gold_chunk_ids": [
+      465
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Quality of Service classes > BestEffort"
+  },
+  {
+    "question": "How can a ConfigMap be used to configure a container's environment variables in a Pod?",
+    "answer": "A ConfigMap can be used to configure a container's environment variables in a Pod by defining environment variables with the `valueFrom` field that references the ConfigMap and the specific key containing the desired value.",
+    "gold_chunk_ids": [
+      94
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > ConfigMaps and Pods"
+  },
+  {
+    "question": "What conditions can cause a Pod to be marked with the DisruptionTarget condition and what do they mean?",
+    "answer": "A Pod can be marked with the DisruptionTarget condition due to being preempted by a scheduler, deleted by the Taint Manager, evicted by the Eviction API, deleted by Pod garbage collection, or terminated by the kubelet. Each reason indicates a specific scenario for Pod termination.",
+    "gold_chunk_ids": [
+      410
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-condition.md",
+    "title_path": "Pod Conditions > Other Pod conditions > DisruptionTarget"
+  },
+  {
+    "question": "What happens to sidecar containers during Pod termination in Kubernetes?",
+    "answer": "Sidecar containers will receive the SIGTERM signal, followed by the SIGKILL signal, before they have time to terminate gracefully, leading to exit codes different from 0.",
+    "gold_chunk_ids": [
+      497
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/sidecar-containers.md",
+    "title_path": "Sidecar Containers > Differences from application containers"
+  },
+  {
+    "question": "How are different instances of the same application distinguished in Kubernetes using labels?",
+    "answer": "Different instances of the same application are distinguished using separate labels where the application name is recorded as `app.kubernetes.io/name` and the instance name is represented as `app.kubernetes.io/instance` with a unique value for each instance.",
+    "gold_chunk_ids": [
+      196
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/common-labels.md",
+    "title_path": "Recommended Labels > Applications And Instances Of Applications"
+  },
+  {
+    "question": "How can liveness probes be used effectively with readiness probes in Kubernetes?",
+    "answer": "A common pattern for liveness probes is to use the same low-cost HTTP endpoint as for readiness probes, but with a higher failureThreshold. This ensures that the pod is observed as not-ready for some period of time before it is hard killed.",
+    "gold_chunk_ids": [
+      478
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md",
+    "title_path": "Liveness, Readiness, and Startup Probes > When to use each probe > When should you use a liveness probe?"
+  },
+  {
+    "question": "What is the limitation of using ConfigMaps for storing configuration data in Kubernetes, and what alternative should be considered if the data exceeds 1 MiB?",
+    "answer": "A ConfigMap is not designed to hold large chunks of data. The data stored in a ConfigMap cannot exceed 1 MiB. If you need to store settings that are larger than this limit, you may want to consider mounting a volume or use a separate database or file service.",
+    "gold_chunk_ids": [
+      92
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > Motivation"
+  },
+  {
+    "question": "What does the 'OOMKilled' reason indicate about a container's termination in Kubernetes?",
+    "answer": "The 'OOMKilled' reason indicates that the container tried to use more memory than its limit.",
+    "gold_chunk_ids": [
+      126
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Troubleshooting > My container is terminated"
+  },
+  {
+    "question": "What are the two main approaches Kubernetes uses for resizing CPU and memory resources in Pods after creation?",
+    "answer": "There are two main approaches: Kubernetes supports changing the CPU and memory resources allocated to Pods after they are created.",
+    "gold_chunk_ids": [
+      443
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Resizing Pods"
+  },
+  {
+    "question": "What is the purpose of the recommended labels in Kubernetes applications?",
+    "answer": "The recommended labels allow tools to work interoperably, describing applications in a common manner that all tools can understand, and make it easier to manage applications.",
+    "gold_chunk_ids": [
+      194
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/common-labels.md",
+    "title_path": "Recommended Labels"
+  },
+  {
+    "question": "How does a user namespace in Kubernetes pods help mitigate security risks?",
+    "answer": "A user namespace isolates the user running inside the container from the one in the host, allowing a process running as root in a container to run as a different (non-root) user in the host. This reduces the damage a compromised container can do to the host or other pods in the same node.",
+    "gold_chunk_ids": [
+      505
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/user-namespaces.md",
+    "title_path": "User Namespaces"
+  },
+  {
+    "question": "What is the purpose of defining the sidecar container under initContainers in the given Kubernetes Deployment example?",
+    "answer": "The sidecar container is defined under initContainers to be treated as a sidecar that continues running for the lifetime of the Pod.",
+    "gold_chunk_ids": [
+      494
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/sidecar-containers.md",
+    "title_path": "Sidecar Containers > Sidecar containers in Kubernetes > Example application"
+  },
+  {
+    "question": "What types of resources support set-based requirements according to the given chunk?",
+    "answer": "Newer resources such as Job, Deployment, ReplicaSet, and DaemonSet support set-based requirements.",
+    "gold_chunk_ids": [
+      219
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/labels.md",
+    "title_path": "Labels and Selectors > API > Set references in API objects > Resources that support set-based requirements"
+  },
+  {
+    "question": "What process does Kubernetes use to manage container images and what criteria does it use for garbage collection?",
+    "answer": "Kubernetes manages the lifecycle of all images through its image manager, which is part of the kubelet, with the cooperation of cAdvisor. The kubelet considers the HighThresholdPercent and LowThresholdPercent disk usage limits to trigger garbage collection, deleting images starting with the oldest ones until disk usage reaches the LowThresholdPercent value.",
+    "gold_chunk_ids": [
+      61
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/garbage-collection.md",
+    "title_path": "Garbage Collection > Garbage collection of unused containers and images > Container image lifecycle"
+  },
+  {
+    "question": "What does Kubernetes do when it encounters a resource with finalizers during deletion?",
+    "answer": "Kubernetes marks the resource for deletion by setting `.metadata.deletionTimestamp`, and the target object remains in a terminating state while the control plane takes actions defined by the finalizers. After these actions are complete, the controller removes the relevant finalizers, and if the `metadata.finalizers` field becomes empty, Kubernetes deletes the object.",
+    "gold_chunk_ids": [
+      207
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/finalizers.md",
+    "title_path": "Finalizers"
+  },
+  {
+    "question": "What labels are used for the MySQL StatefulSet and how do they relate to the overall WordPress application deployment?",
+    "answer": "Labels for the MySQL StatefulSet include app.kubernetes.io/name: mysql, app.kubernetes.io/instance: mysql-abcxyz, app.kubernetes.io/version: 5.7.21, app.kubernetes.io/managed-by: Helm, app.kubernetes.io/component: database, and app.kubernetes.io/part-of: wordpress. These labels relate to the overall WordPress application deployment by providing metadata that links the MySQL database to the broader WordPress application.",
+    "gold_chunk_ids": [
+      199
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/common-labels.md",
+    "title_path": "Recommended Labels > Examples > Web Application With A Database"
+  },
+  {
+    "question": "How do shared volumes in a Pod enable multiple containers to access and share data, and what happens if a container needs to be restarted?",
+    "answer": "Shared volumes in a Pod allow all containers in the Pod to access and share data. This enables persistent data to survive even if one of the containers needs to be restarted.",
+    "gold_chunk_ids": [
+      350
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > Resource sharing and communication > Storage in Pods"
+  },
+  {
+    "question": "What happens once a Secret is marked as immutable, and how should existing Pods be managed?",
+    "answer": "Once a Secret is marked as immutable, it is not possible to revert this change nor to mutate the contents of the `data` field. Existing Pods maintain a mount point to the deleted Secret, and it is recommended to recreate these pods.",
+    "gold_chunk_ids": [
+      153
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Immutable Secrets > Marking a Secret as immutable"
+  },
+  {
+    "question": "What is the role of the cloud-controller-manager in Kubernetes and how does it facilitate interaction with cloud infrastructure?",
+    "answer": "The cloud-controller-manager is a Kubernetes control plane component that embeds cloud-specific control logic, allowing it to link the cluster into the cloud provider's API and separate cloud-interaction components from those that only interact with the cluster. This decoupling enables cloud providers to release features at a different pace compared to the main Kubernetes project.",
+    "gold_chunk_ids": [
+      29
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cloud-controller.md",
+    "title_path": "Cloud Controller Manager"
+  },
+  {
+    "question": "What happens when a container is terminated in a Pod, and how can you find out more about it using kubectl?",
+    "answer": "When a container is terminated in a Pod, it either ran to completion or failed for some reason. Using kubectl, you can see a reason, an exit code, and the start and finish time for that container's period of execution.",
+    "gold_chunk_ids": [
+      426
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Container states > Terminated"
+  },
+  {
+    "question": "How do you roll back a Kubernetes Deployment to a previous revision using the command line?",
+    "answer": "To roll back a Kubernetes Deployment to a previous revision, use the command `kubectl rollout undo deployment/nginx-deployment` or specify the revision with `--to-revision` like `kubectl rollout undo deployment/nginx-deployment --to-revision=2`. This will rollback the Deployment to the specified revision.",
+    "gold_chunk_ids": [
+      310
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Rolling Back a Deployment > Rolling Back to a Previous Revision"
+  },
+  {
+    "question": "What happens when an API request reaches an API server that cannot serve a specific API due to version issues or the API being turned off?",
+    "answer": "The API server identifies API groups / versions / resources that it doesn't recognize, and attempts to proxy those requests to a peer API server that is capable of handling the request.",
+    "gold_chunk_ids": [
+      75
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/mixed-version-proxy.md",
+    "title_path": "Mixed Version Proxy > Mixed version proxying"
+  },
+  {
+    "question": "How are the target pods for a service and the managed pods for a replicationcontroller defined?",
+    "answer": "The target pods for a service and the managed pods for a replicationcontroller are defined with a label selector, which is defined in json or yaml files using maps.",
+    "gold_chunk_ids": [
+      218
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/labels.md",
+    "title_path": "Labels and Selectors > API > Set references in API objects > Service and ReplicationController"
+  },
+  {
+    "question": "How does Kubernetes manage its cluster state in a dynamic environment?",
+    "answer": "Kubernetes manages its cluster state by constantly making changes through control loops, allowing the cluster to handle constant change and potentially never reaching a stable state.",
+    "gold_chunk_ids": [
+      51
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/controller.md",
+    "title_path": "Controllers > Desired versus current state"
+  },
+  {
+    "question": "What happens when the .spec.revisionHistoryLimit is set to 0 in a Deployment's configuration?",
+    "answer": "When the .spec.revisionHistoryLimit is set to 0, it results in cleaning up all the history of the Deployment, making it unable to roll back.",
+    "gold_chunk_ids": [
+      319
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Clean up Policy"
+  },
+  {
+    "question": "What are the advantages of using declarative object management with kubectl apply for production workloads?",
+    "answer": "Declarative management helps you track changes, collaborate, and integrate with GitOps workflows.",
+    "gold_chunk_ids": [
+      170
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubectl.md",
+    "title_path": "The kubectl command-line tool > Declarative vs imperative"
+  },
+  {
+    "question": "How does node affinity help in scheduling a Pod, and what is an example of node affinity in action?",
+    "answer": "Node affinity allows you to specify rules that constrain which nodes your Pod can be scheduled on. An example of node affinity in action is a Pod that prefers running on nodes labelled as being on a particular continent, selecting based on the value of `topology.kubernetes.io/zone` label.",
+    "gold_chunk_ids": [
+      372
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md",
+    "title_path": "Advanced Pod Configuration > Influencing Pod scheduling decisions > Node affinity"
+  },
+  {
+    "question": "What does a PriorityClass do in Kubernetes, and how does it affect Pod scheduling?",
+    "answer": "PriorityClasses allow you to set the importance of Pods relative to other Pods. If a Pod cannot be scheduled due to a lack of resources, the kube-scheduler tries to preempt lower priority Pods to make scheduling of higher priority Pods possible.",
+    "gold_chunk_ids": [
+      358
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md",
+    "title_path": "Advanced Pod Configuration > PriorityClasses"
+  },
+  {
+    "question": "What role do owner references play in the deletion process of Kubernetes objects?",
+    "answer": "Owner references are used by Kubernetes to determine which Pods need cleanup when the managing Job is deleted, rather than relying on labels. They can also block the deletion of dependent objects if finalizers are present, potentially causing the targeted owner object to remain longer than expected.",
+    "gold_chunk_ids": [
+      209
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/finalizers.md",
+    "title_path": "Finalizers > Owner references, labels, and finalizers"
+  },
+  {
+    "question": "What are the components that can be included within a Pod besides application containers?",
+    "answer": "Besides application containers, a Pod can contain init containers that run during Pod startup, and ephemeral containers can be injected for debugging a running Pod.",
+    "gold_chunk_ids": [
+      335
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods"
+  },
+  {
+    "question": "What does the memory request primarily define in the context of Pod scheduling?",
+    "answer": "The memory request is mainly used during Pod scheduling on a node that uses cgroups v2, where the container runtime might use it as a hint to set `memory.min` and `memory.low`.",
+    "gold_chunk_ids": [
+      111
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > How Kubernetes applies resource requests and limits"
+  },
+  {
+    "question": "What happens if a Pod's containers are ready but some custom conditions are missing or False?",
+    "answer": "If a Pod's containers are ready but some custom conditions are missing or False, the kubelet sets the Pod's 'Ready' condition to 'status: \"False\"' with 'reason: ReadinessGatesNotReady'.",
+    "gold_chunk_ids": [
+      413
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-condition.md",
+    "title_path": "Pod Conditions > Enhanced Pod readiness > Status for Pod readiness"
+  },
+  {
+    "question": "What does the Konnectivity service do and how does it work in a Kubernetes cluster?",
+    "answer": "The Konnectivity service provides TCP level proxy for the control plane to cluster communication as a replacement to SSH tunnels. It consists of Konnectivity servers in the control plane network and Konnectivity agents in the nodes network, where the agents initiate connections to the servers and maintain the network connections. After enabling the Konnectivity service, all control plane to nodes traffic goes through these connections.",
+    "gold_chunk_ids": [
+      46
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/control-plane-node-communication.md",
+    "title_path": "Communication between Nodes and the Control Plane > Control plane to node > Konnectivity service"
+  },
+  {
+    "question": "What does the cloud controller manager do in the Kubernetes architecture?",
+    "answer": "The cloud controller manager runs in the control plane as a replicated set of processes and implements multiple controllers in a single process.",
+    "gold_chunk_ids": [
+      30
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cloud-controller.md",
+    "title_path": "Cloud Controller Manager > Design"
+  },
+  {
+    "question": "What is the purpose of ephemeral containers in a Pod and how do they differ from building applications?",
+    "answer": "Ephemeral containers run temporarily in an existing Pod to accomplish user-initiated actions such as troubleshooting, rather than to build applications.",
+    "gold_chunk_ids": [
+      389
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/ephemeral-containers.md",
+    "title_path": "Ephemeral Containers"
+  },
+  {
+    "question": "What are the built-in types of Secrets provided by Kubernetes and what do they represent?",
+    "answer": "Kubernetes provides several built-in types such as Opaque, kubernetes.io/service-account-token, kubernetes.io/dockercfg, kubernetes.io/dockerconfigjson, kubernetes.io/basic-auth, kubernetes.io/ssh-auth, kubernetes.io/tls, and bootstrap.kubernetes.io/token, each representing different kinds of data like arbitrary user-defined data, service account tokens, dockercfg files, docker config files, basic authentication credentials, SSH authentication credentials, TLS client or server data, and bootstrap token data.",
+    "gold_chunk_ids": [
+      132
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Types of Secret"
+  },
+  {
+    "question": "How does kubectl translate commands into actions in the Kubernetes API?",
+    "answer": "kubectl translates your intent into one or more HTTP requests to the Kubernetes API. The API server validates each request, applies it to the cluster state stored in etcd, and returns the result.",
+    "gold_chunk_ids": [
+      168
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubectl.md",
+    "title_path": "The kubectl command-line tool > How kubectl works"
+  },
+  {
+    "question": "What happens if a readiness probe fails and returns a failed state?",
+    "answer": "If the readiness probe returns a failed state, the EndpointSlice controller removes the Pod's IP address from the EndpointSlices of all Services that match the Pod.",
+    "gold_chunk_ids": [
+      449
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Container probes > Readiness probe"
+  },
+  {
+    "question": "What is the role of sidecar containers in a Pod and how do they interact with the main application container?",
+    "answer": "Sidecar containers are secondary containers that run alongside the main application container within the same Pod, enhancing or extending its functionality by providing additional services like logging, monitoring, security, or data synchronization, without directly modifying the primary application code.",
+    "gold_chunk_ids": [
+      492
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/sidecar-containers.md",
+    "title_path": "Sidecar Containers"
+  },
+  {
+    "question": "What criteria does the kubelet use to determine which containers to garbage collect during the process of managing unused containers?",
+    "answer": "The kubelet garbage collects unused containers based on the MinAge, MaxPerPodContainer, and MaxContainers variables, as well as unidentified and deleted containers, typically starting with the oldest first. It also adjusts MaxPerPodContainer to avoid exceeding the global limit of dead containers (MaxContainers) and removes containers owned by deleted pods if they are older than MinAge.",
+    "gold_chunk_ids": [
+      63
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/garbage-collection.md",
+    "title_path": "Garbage Collection > Garbage collection of unused containers and images > Container garbage collection"
+  },
+  {
+    "question": "What guarantees do Guaranteed Pods have regarding resource limits and evictions?",
+    "answer": "Guaranteed Pods have strict resource limits and are least likely to face eviction. They are guaranteed not to be killed until they exceed their limits or there are no lower-priority Pods that can be preempted from the Node.",
+    "gold_chunk_ids": [
+      461
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Quality of Service classes > Guaranteed"
+  },
+  {
+    "question": "How does the kubelet determine the throttling threshold for Burstable pods under memory QoS with cgroup v2?",
+    "answer": "For Burstable pods, the kubelet sets `memory.high` to throttle memory allocation before hitting its hard limit (`memory.max`). The throttling threshold is calculated as `memory.high = requests + memoryThrottlingFactor * (limits - requests)`, where `memoryThrottlingFactor` defaults to 0.9.",
+    "gold_chunk_ids": [
+      468
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Memory QoS with cgroup v2 > Memory throttling"
+  },
+  {
+    "question": "How does a Kubernetes Service map incoming traffic to the correct Pod port?",
+    "answer": "A Service can map any incoming `port` to a `targetPort`. By default and for convenience, the `targetPort` is set to the same value as the `port` field.",
+    "gold_chunk_ids": [
+      265
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Defining a Service"
+  },
+  {
+    "question": "What types of disruptions can occur to Pods according to this guide?",
+    "answer": "This guide covers types of disruptions that can happen to Pods, which is relevant for building highly available applications and performing automated cluster actions like upgrading and autoscaling.",
+    "gold_chunk_ids": [
+      376
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/disruptions.md",
+    "title_path": "Disruptions"
+  },
+  {
+    "question": "What is the purpose of labels in Kubernetes objects and how are they used?",
+    "answer": "Labels are key/value pairs attached to objects such as Pods, used to specify identifying attributes meaningful to users, and are used to organize and select subsets of objects.",
+    "gold_chunk_ids": [
+      210
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/labels.md",
+    "title_path": "Labels and Selectors"
+  },
+  {
+    "question": "How do you mount a ConfigMap as files within a Pod's volume?",
+    "answer": "To mount a ConfigMap as files within a Pod’s volume, you need to add a volume under `.spec.volumes[]`, specify the ConfigMap name in `.spec.volumes[].configMap.name`, and mount it at a specific path in each relevant container with `.spec.containers[].volumeMounts[]`. Each container that needs access to the ConfigMap should have its own `volumeMounts` block with `readOnly = true` and a specified `mountPath`.",
+    "gold_chunk_ids": [
+      96
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > Using ConfigMaps > Using ConfigMaps as files from a Pod"
+  },
+  {
+    "question": "What are the key aspects of label selectors in Kubernetes and what are the implications of overlapping selectors within the same namespace?",
+    "answer": "Label selectors allow clients/users to identify a set of objects via multiple requirements which act as a logical AND operator. For some API types like ReplicaSets, label selectors within the same namespace must not overlap to avoid conflicting instructions. There is no logical OR operator for these conditions.",
+    "gold_chunk_ids": [
+      213
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/labels.md",
+    "title_path": "Labels and Selectors > Label selectors"
+  },
+  {
+    "question": "What operators can be used with field selectors in Kubernetes commands like kubectl?",
+    "answer": "The supported operators are `=`, `==`, and `!=`. These operators are used to filter resources based on specific conditions.",
+    "gold_chunk_ids": [
+      204
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/field-selectors.md",
+    "title_path": "Field Selectors > Supported operators"
+  },
+  {
+    "question": "How do cluster administrators allocate extended resources using DRA?",
+    "answer": "Cluster administrators can specify an `extendedResourceName` in DeviceClass, then the devices matching the DeviceClass can be requested from a pod's extended resource requests.",
+    "gold_chunk_ids": [
+      122
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Extended resources > Managing extended resources > Extended resources allocation by DRA"
+  },
+  {
+    "question": "What happens if an init container fails and the Pod's restart policy is set to Never?",
+    "answer": "If a Pod's init container fails and the Pod has a `restartPolicy` of Never, Kubernetes treats the overall Pod as failed.",
+    "gold_chunk_ids": [
+      394
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/init-containers.md",
+    "title_path": "Init Containers > Understanding init containers"
+  },
+  {
+    "question": "How does Kubernetes ensure that a Secret is only sent to a node if a Pod on that node requires it?",
+    "answer": "A Secret is only sent to a node if a Pod on that node requires it.",
+    "gold_chunk_ids": [
+      154
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Information security for Secrets"
+  },
+  {
+    "question": "What additional fields can be set on the `httpGet` method for HTTP probes in Kubernetes, and what do they represent?",
+    "answer": "Additional fields that can be set on the `httpGet` method include `host`, `scheme`, `path`, `httpHeaders`, and `port`. These fields specify the hostname to connect to, the scheme to use for connecting to the host (defaulting to 'HTTP'), the path to access on the HTTP server (defaulting to '/'), custom headers to set in the request, and the port to access on the container, respectively.",
+    "gold_chunk_ids": [
+      484
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md",
+    "title_path": "Liveness, Readiness, and Startup Probes > Probe mechanism details > HTTP probes"
+  },
+  {
+    "question": "What happens if an init container fails to start or exits with a failure during Pod initialization?",
+    "answer": "If a container fails to start due to the runtime or exits with failure, it is retried according to the Pod's restartPolicy. However, if the Pod's restartPolicy is set to Always, the init containers use the OnFailure restartPolicy.",
+    "gold_chunk_ids": [
+      400
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/init-containers.md",
+    "title_path": "Init Containers > Detailed behavior"
+  },
+  {
+    "question": "How do Pod Disruption Budgets support the separation of Cluster Manager and Application Owner roles?",
+    "answer": "Pod Disruption Budgets support this separation by providing an interface between the Cluster Manager and Application Owner roles.",
+    "gold_chunk_ids": [
+      382
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/disruptions.md",
+    "title_path": "Disruptions > Separating Cluster Owner and Application Owner Roles"
+  },
+  {
+    "question": "What is the role of a controller in regulating the state of a system in Kubernetes?",
+    "answer": "A controller in Kubernetes acts to bring the current state closer to the desired state, similar to how a thermostat regulates room temperature based on the desired state.",
+    "gold_chunk_ids": [
+      47
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/controller.md",
+    "title_path": "Controllers"
+  },
+  {
+    "question": "What is the purpose of the `securityContext` field in the Pod specification?",
+    "answer": "The `securityContext` field in the Pod specification provides granular control over what a Pod or individual containers can do, allowing you to set security constraints such as running as non-root with specific user and group IDs.",
+    "gold_chunk_ids": [
+      352
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > Pod security settings"
+  },
+  {
+    "question": "What are the two methods recommended by the Kubernetes project for achieving container resilience during restarts?",
+    "answer": "The Kubernetes project recommends either failing the Pod and relying on automatic replacement, or designing for container-level resilience.",
+    "gold_chunk_ids": [
+      429
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > How Pods handle problems with containers > Container restarts > Container restarts and resilience"
+  },
+  {
+    "question": "What does the kube-scheduler use the resource request information for when deciding where to place a Pod?",
+    "answer": "The scheduler uses the resource request information to decide which node to place the Pod on.",
+    "gold_chunk_ids": [
+      100
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers"
+  },
+  {
+    "question": "How can you check the details of a specific revision in a Kubernetes Deployment's rollout history?",
+    "answer": "To see the details of each revision, run: `kubectl rollout history deployment/nginx-deployment --revision=2`. The output will show details such as labels, containers, images, and resource requests.",
+    "gold_chunk_ids": [
+      309
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Rolling Back a Deployment > Checking Rollout History of a Deployment"
+  },
+  {
+    "question": "What specific constraints must be followed when configuring the subordinate UID/GID range for the kubelet user to ensure secure pod execution?",
+    "answer": "The subordinate user ID must be a multiple of 65536 and must be greater than or equal to 65536. The subordinate ID count must be a multiple of 65536 and at least 65536 times the maximum number of pods that can run on the node. The subordinate configuration must cover both user IDs and group IDs, and none of the assigned ranges should overlap with any other assignment. Additionally, the subordinate configuration must be specified as a single line.",
+    "gold_chunk_ids": [
+      509
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/user-namespaces.md",
+    "title_path": "User Namespaces > Set up a node to support user namespaces"
+  },
+  {
+    "question": "What is the process Kubernetes follows when a container in a Pod crashes multiple times?",
+    "answer": "Kubernetes attempts an immediate restart based on the Pod's restartPolicy, then applies an exponential backoff delay for subsequent restarts, which is indicated by the CrashLoopBackOff state. If a container runs successfully for a certain duration, the backoff delay is reset, treating any new crash as the first one.",
+    "gold_chunk_ids": [
+      427
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > How Pods handle problems with containers"
+  },
+  {
+    "question": "What kernel version is recommended for using Memory QoS with cgroup v2 in Kubernetes, and why?",
+    "answer": "Kernel 5.9 or higher is recommended because older kernels may trigger a known livelock bug when using `memory.high` throttling.",
+    "gold_chunk_ids": [
+      470
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Memory QoS with cgroup v2 > System requirements"
+  },
+  {
+    "question": "What can the kubelet use topology hints for when the TopologyManager feature gate is enabled?",
+    "answer": "When the TopologyManager feature gate is enabled, the kubelet can use topology hints when making resource assignment decisions.",
+    "gold_chunk_ids": [
+      87
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/nodes.md",
+    "title_path": "Nodes > Node topology"
+  },
+  {
+    "question": "What configurations are required for using cgroup v2 with Kubernetes?",
+    "answer": "OS distribution must enable cgroup v2, the Linux Kernel version must be 5.8 or later, and the container runtime must support cgroup v2, such as containerd v1.4 and later or cri-o v1.20 and later. Additionally, the kubelet and the container runtime must be configured to use the systemd cgroup driver.",
+    "gold_chunk_ids": [
+      24
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cgroups.md",
+    "title_path": "About cgroup v2 > Using cgroup v2 > Requirements"
+  },
+  {
+    "question": "How can you use chained field selectors with kubectl to filter Pods based on multiple conditions?",
+    "answer": "Chained field selectors can be used by combining multiple conditions with a comma-separated list. For example, the kubectl command selects all Pods where the status.phase does not equal Running and the spec.restartPolicy field equals Always.",
+    "gold_chunk_ids": [
+      205
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/field-selectors.md",
+    "title_path": "Field Selectors > Chained selectors"
+  },
+  {
+    "question": "How can the Kubernetes API be extended, and what are the two methods mentioned in the chunk?",
+    "answer": "The Kubernetes API can be extended in two ways: through custom resources, which allow you to declaratively define how the API server should provide your chosen resource API, and by implementing an aggregation layer.",
+    "gold_chunk_ids": [
+      184
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md",
+    "title_path": "The Kubernetes API > API Extension"
+  },
+  {
+    "question": "What version skew range does the kubectl tool support for the cluster's control plane?",
+    "answer": "The `kubectl` tool supports a version skew of plus-or-minus one minor version relative to the cluster's control plane.",
+    "gold_chunk_ids": [
+      172
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubectl.md",
+    "title_path": "The kubectl command-line tool > Version compatibility"
+  },
+  {
+    "question": "How are fractional CPU requests represented in Kubernetes, and what is the smallest unit of CPU resource that can be specified?",
+    "answer": "Fractional requests are allowed, where 0.5 CPU is requested half as much as 1.0 CPU. The smallest unit of CPU resource that can be specified is 1m or 0.001 CPU.",
+    "gold_chunk_ids": [
+      106
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Resource units in Kubernetes > CPU resource units"
+  },
+  {
+    "question": "How can you prevent the scheduler from placing new pods on a specific node without affecting existing pods, and what is the command to do so?",
+    "answer": "To prevent the scheduler from placing new pods on a specific node without affecting existing pods, you can mark the node as unschedulable. This can be done by running the command: kubectl cordon $NODENAME.",
+    "gold_chunk_ids": [
+      81
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/nodes.md",
+    "title_path": "Nodes > Management > Manual Node administration"
+  },
+  {
+    "question": "How do sidecar containers differ from regular init containers in Kubernetes?",
+    "answer": "Sidecar containers remain running after Pod startup and are independent from other init containers and the main application container(s). They can be started, stopped, or restarted without affecting the main application container and other init containers.",
+    "gold_chunk_ids": [
+      493
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/sidecar-containers.md",
+    "title_path": "Sidecar Containers > Sidecar containers in Kubernetes"
+  },
+  {
+    "question": "What fields make up a PodCondition and what do they represent?",
+    "answer": "A PodCondition consists of fields such as `type`, `status`, `lastProbeTime`, `lastTransitionTime`, `reason`, `message`, and `observedGeneration`, which indicate the condition's name, applicability, timestamp of the last probe, timestamp of the last transition, machine-readable reason for the last transition, human-readable details about the last status transition, and the observed generation of the Pod, respectively.",
+    "gold_chunk_ids": [
+      405
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-condition.md",
+    "title_path": "Pod Conditions > Structure of a Pod condition"
+  },
+  {
+    "question": "How does the source kube-apiserver authenticate itself to the destination kube-apiserver during proxy transport and authentication between API servers?",
+    "answer": "The source kube-apiserver uses the existing APIserver client authentication flags `--proxy-client-cert-file` and `--proxy-client-key-file` to present its identity, which is then verified by the destination API server based on the configuration specified with the `--requestheader-client-ca-file` command line argument.",
+    "gold_chunk_ids": [
+      72
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/mixed-version-proxy.md",
+    "title_path": "Mixed Version Proxy > Enabling Peer-aggregated Discovery and Mixed Version Proxy > Proxy transport and authentication between API servers"
+  },
+  {
+    "question": "How can the maximum delay between container start retries be configured in Kubernetes?",
+    "answer": "With the feature gate KubeletCrashLoopBackOffMax enabled, you can reconfigure the maximum delay between container start retries from the default of 300s (5 minutes) by setting the maxContainerRestartPeriod field under crashLoopBackOff in the kubelet configuration, which can be set between '1s' and '300s'.",
+    "gold_chunk_ids": [
+      438
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > How Pods handle problems with containers > Configurable container restart delay"
+  },
+  {
+    "question": "What happens when a Deployment is updated and how does it manage the transition of Pods?",
+    "answer": "When a Deployment is updated, it creates a new ReplicaSet and scales it up, then waits for the new Pods to come up before scaling down the old ReplicaSet. This process ensures that at least the desired number of Pods remain available and limits the number of Pods that can be created or terminated at any given time.",
+    "gold_chunk_ids": [
+      305
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Updating a Deployment"
+  },
+  {
+    "question": "What action will Kubernetes take regarding cgroup v1 by default starting from Kubernetes v1.35?",
+    "answer": "Kubernetes will no longer start the kubelet on a cgroup v1 node by default.",
+    "gold_chunk_ids": [
+      28
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cgroups.md",
+    "title_path": "About cgroup v2 > Deprecation of cgroup v1"
+  },
+  {
+    "question": "How can you determine the cgroup version being used on a Linux node in Kubernetes?",
+    "answer": "To determine the cgroup version, run the command `stat -fc %T /sys/fs/cgroup/`. For cgroup v2, the output will be `cgroup2fs`, and for cgroup v1, it will be `tmpfs.`",
+    "gold_chunk_ids": [
+      27
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cgroups.md",
+    "title_path": "About cgroup v2 > Identify the cgroup version on Linux Nodes"
+  },
+  {
+    "question": "What happens if the requested resource is not found in the non peer-aggregated discovery document on the handling API server?",
+    "answer": "If the requested resource is not found in the non peer-aggregated discovery document, the handling API server fetches the peer API servers that serve the relevant API group / version / resource and then proxies the request to one of the matching peer kube-apiservers that are aware of the requested resource.",
+    "gold_chunk_ids": [
+      76
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/mixed-version-proxy.md",
+    "title_path": "Mixed Version Proxy > Mixed version proxying > How it works under the hood"
+  },
+  {
+    "question": "What does the `kubectl` tool do in relation to Kubernetes objects?",
+    "answer": "The `kubectl` tool is used for creating, inspecting, updating, and deleting Kubernetes objects.",
+    "gold_chunk_ids": [
+      167
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubectl.md",
+    "title_path": "The kubectl command-line tool > Role of kubectl"
+  },
+  {
+    "question": "What are the differences between OpenAPI v2.0 and v3.0 used by Kubernetes for accessing Kubernetes resources?",
+    "answer": "OpenAPI v3 is preferred for accessing Kubernetes resources as it provides a more comprehensive representation compared to v2.0, which drops certain fields like `default`, `nullable`, and `oneOf` due to limitations.",
+    "gold_chunk_ids": [
+      177
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md",
+    "title_path": "The Kubernetes API > OpenAPI interface definition"
+  },
+  {
+    "question": "What resources are included in the Pod overhead for the 'mypod' Pod with the 'kvisor-runtime' RuntimeClass?",
+    "answer": "The Pod overhead includes 2Gi of memory and 500m of CPU.",
+    "gold_chunk_ids": [
+      375
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md",
+    "title_path": "Advanced Pod Configuration > Pod overhead"
+  },
+  {
+    "question": "What actions can Kubernetes take based on the results of container probes?",
+    "answer": "Based on the probe results, Kubernetes can restart unhealthy containers or stop sending traffic to containers that are not ready.",
+    "gold_chunk_ids": [
+      446
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Container probes"
+  },
+  {
+    "question": "How can you check if your Linux distribution is using cgroup v2, and what are the steps to enable it manually if needed?",
+    "answer": "To check if your distribution is using cgroup v2, refer to your distribution's documentation or follow the instructions in Identify the cgroup version on Linux nodes. To enable cgroup v2 manually, modify the kernel cmdline boot arguments by adding `systemd.unified_cgroup_hierarchy=1` in `GRUB_CMDLINE_LINUX` under `/etc/default/grub`, followed by `sudo update-grub`. However, the recommended approach is to use a distribution that already enables cgroup v2 by default.",
+    "gold_chunk_ids": [
+      25
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cgroups.md",
+    "title_path": "About cgroup v2 > Using cgroup v2 > Linux Distribution cgroup v2 support"
+  },
+  {
+    "question": "What happens if a Pod's spec includes both hostnameOverride and hostNetwork fields?",
+    "answer": "If a Pod's spec includes both hostnameOverride and hostNetwork fields, the API server will explicitly reject the create request because these fields cannot be used together.",
+    "gold_chunk_ids": [
+      417
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-hostname.md",
+    "title_path": "Pod Hostname > Hostname with pod's hostnameOverride"
+  },
+  {
+    "question": "How do Pods created with a specific ServiceAccount get their imagePullSecrets configured automatically?",
+    "answer": "Any Pods created with that ServiceAccount or created with that ServiceAccount by default, will get their `imagePullSecrets` field set to that of the service account.",
+    "gold_chunk_ids": [
+      150
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Working with Secrets > Container image pull Secrets > Using imagePullSecrets > Arranging for imagePullSecrets to be automatically attached"
+  },
+  {
+    "question": "What happens if a readiness probe fails and returns a failed state for a Pod?",
+    "answer": "If the readiness probe returns a failed state, the EndpointSlice controller removes the Pod's IP address from the EndpointSlices of all Services that match the Pod.",
+    "gold_chunk_ids": [
+      476
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md",
+    "title_path": "Liveness, Readiness, and Startup Probes > Types of probe > Readiness probe"
+  },
+  {
+    "question": "What is the definition of the Pod's effective request/limit for a resource?",
+    "answer": "The Pod's effective request/limit for a resource is the sum of pod overhead and the higher of: the sum of all non-init containers' (app and sidecar containers) request/limit for a resource, or the effective init request/limit for a resource.",
+    "gold_chunk_ids": [
+      499
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/sidecar-containers.md",
+    "title_path": "Sidecar Containers > Resource sharing within containers"
+  },
+  {
+    "question": "What label must be specified in the Deployment's Pod template to ensure that the correct Pods are managed by the ReplicaSet?",
+    "answer": "The label must be specified in the Deployment's Pod template, specifically under the `.spec.template.metadata.labels` field, and in this case, it is `app: nginx`.",
+    "gold_chunk_ids": [
+      303
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Creating a Deployment"
+  },
+  {
+    "question": "What operations can you perform with kubectl to manage resources in a Kubernetes cluster?",
+    "answer": "You can create, update, and delete objects such as Pods, Deployments, and Services with kubectl.",
+    "gold_chunk_ids": [
+      169
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubectl.md",
+    "title_path": "The kubectl command-line tool > What you can do with kubectl"
+  },
+  {
+    "question": "What happens if a Deployment's Pods' labels match the selector but their template differs from .spec.template?",
+    "answer": "A Deployment may terminate Pods whose labels match the selector if their template is different from .spec.template or if the total number of such Pods exceeds .spec.replicas. It brings up new Pods with .spec.template if the number of Pods is less than the desired number.",
+    "gold_chunk_ids": [
+      324
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Writing a Deployment Spec > Selector"
+  },
+  {
+    "question": "How does the Kubernetes scheduler reduce the initial delay before retrying container start attempts?",
+    "answer": "With the alpha feature gate ReduceDefaultCrashLoopBackOffDecay enabled, container start retries will begin at 1s instead of 10s and increase exponentially by 2x each restart until a maximum delay of 60s.",
+    "gold_chunk_ids": [
+      437
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > How Pods handle problems with containers > Reduced container restart delay"
+  },
+  {
+    "question": "What do labels enable in Kubernetes for managing system objects?",
+    "answer": "Labels enable users to map their own organizational structures onto system objects in a loosely coupled fashion, without requiring clients to store these mappings.",
+    "gold_chunk_ids": [
+      211
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/labels.md",
+    "title_path": "Labels and Selectors > Motivation"
+  },
+  {
+    "question": "What specific factors does the kube-scheduler consider when selecting a node for a Pod's placement?",
+    "answer": "The scheduler considers individual and collective resource requirements, hardware/software/policy constraints, affinity and anti-affinity specifications, data locality, inter-workload interference, and deadlines.",
+    "gold_chunk_ids": [
+      5
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/_index.md",
+    "title_path": "Cluster Architecture > Control plane components > kube-scheduler"
+  },
+  {
+    "question": "How does the kube-scheduler handle new node-level extended resources when scheduling Pods?",
+    "answer": "The scheduler only takes account of the new resource after the kubelet updates the node's `status.allocatable` value asynchronously, which may cause a short delay before the new resource can be used for scheduling.",
+    "gold_chunk_ids": [
+      120
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Extended resources > Managing extended resources > Node-level extended resources > Other resources"
+  },
+  {
+    "question": "How do sidecar containers behave during Pod termination compared to regular init containers?",
+    "answer": "During Pod termination, sidecar containers are postponed for termination until the main application container has fully stopped, and they are then shut down in the reverse order of their appearance in the Pod specification.",
+    "gold_chunk_ids": [
+      495
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/sidecar-containers.md",
+    "title_path": "Sidecar Containers > Sidecar containers and Pod lifecycle"
+  },
+  {
+    "question": "What must the API Server have to decode objects stored with encryption at rest?",
+    "answer": "The API Server must have the key for that storage version in order to decode the object properly.",
+    "gold_chunk_ids": [
+      257
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/storage-version.md",
+    "title_path": "Storage Versions > How storage versions are relevant to encryption at rest"
+  },
+  {
+    "question": "What happens if the startup probe fails for a container in Kubernetes?",
+    "answer": "If the startup probe fails, the kubelet kills the container, and the container is subjected to its restart policy.",
+    "gold_chunk_ids": [
+      474
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md",
+    "title_path": "Liveness, Readiness, and Startup Probes > Types of probe > Startup probe"
+  },
+  {
+    "question": "What does the kubelet monitor regarding local ephemeral storage usage?",
+    "answer": "The kubelet monitors how much local ephemeral storage is being used, provided that local ephemeral storage capacity isolation is enabled.",
+    "gold_chunk_ids": [
+      117
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Local ephemeral storage > Resource monitoring for local ephemeral storage"
+  },
+  {
+    "question": "What does kubectl look for first when it needs configuration settings for a Kubernetes cluster?",
+    "answer": "kubectl looks for a file named config in the $HOME/.kube directory.",
+    "gold_chunk_ids": [
+      166
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubectl.md",
+    "title_path": "The kubectl command-line tool"
+  },
+  {
+    "question": "How does the API Server handle reads and writes regarding storage versions of resources?",
+    "answer": "Reads from the API Server convert the stored data to the API representation of the object, while writes convert the stored object to the new representation upon update.",
+    "gold_chunk_ids": [
+      255
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/storage-version.md",
+    "title_path": "Storage Versions > Storage version to resource mapping"
+  },
+  {
+    "question": "What is the difference between Static Pods and DaemonSets in terms of management and functionality?",
+    "answer": "Static Pods are not managed by the control plane and cannot be rolled out, rolled back, or scaled using standard Kubernetes mechanisms, whereas DaemonSets provide these capabilities and are recommended for running node-level workloads.",
+    "gold_chunk_ids": [
+      504
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/static-pods.md",
+    "title_path": "Static Pods > Static Pods vs DaemonSets"
+  },
+  {
+    "question": "What happens when a PodGroup with the 'gang' policy is used in Kubernetes scheduling?",
+    "answer": "The 'gang' policy causes the Pod to enter an 'all-or-nothing' scheduling lifecycle, where the scheduler tries to place at least minCount Pods in the group simultaneously; none of them bind to nodes unless the minimum is met.",
+    "gold_chunk_ids": [
+      490
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/scheduling-group.md",
+    "title_path": "Scheduling Group > Behavior"
+  },
+  {
+    "question": "How do you specify a specific port number for a NodePort service in Kubernetes?",
+    "answer": "You can specify a value in the nodePort field, which the control plane will either allocate or report as a failure due to potential port collisions. You must ensure the specified port is within the valid range for NodePort use.",
+    "gold_chunk_ids": [
+      279
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Service type > type: NodePort > Choosing your own port"
+  },
+  {
+    "question": "What happens if a Node object is created with an invalid name or if the kubelet does not register correctly?",
+    "answer": "Kubernetes keeps the object for the invalid Node and continues checking to see whether it becomes healthy. You, or a controller, must explicitly delete the Node object to stop that health checking.",
+    "gold_chunk_ids": [
+      78
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/nodes.md",
+    "title_path": "Nodes > Management"
+  },
+  {
+    "question": "How does Service Internal Traffic Policy help with network communication between Pods on the same node?",
+    "answer": "Service Internal Traffic Policy restricts internal traffic to route only to endpoints within the same node, which can help reduce costs and improve performance by avoiding a round trip via the cluster network.",
+    "gold_chunk_ids": [
+      259
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service-traffic-policy.md",
+    "title_path": "Service Internal Traffic Policy"
+  },
+  {
+    "question": "What happens if the startup probe fails for a container in Kubernetes?",
+    "answer": "If the startup probe fails, the kubelet kills the container, and the container is subjected to its restart policy.",
+    "gold_chunk_ids": [
+      447
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Container probes > Startup probe"
+  },
+  {
+    "question": "How are labels used in a simple stateless service with Kubernetes Deployment and Service objects?",
+    "answer": "Labels are used in their simplest form with the `Deployment` and `Service` objects, specifically with `app.kubernetes.io/name` and `app.kubernetes.io/instance` to identify the service.",
+    "gold_chunk_ids": [
+      198
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/common-labels.md",
+    "title_path": "Recommended Labels > Examples > A Simple Stateless Service"
+  },
+  {
+    "question": "What aspects of the communication between the API server and the Kubernetes cluster are documented to help users secure their network configuration?",
+    "answer": "This document catalogs the communication paths between the API server and the Kubernetes cluster, allowing users to customize their installation to harden the network configuration such that the cluster can be run on an untrusted network (or on fully public IPs on a cloud provider).",
+    "gold_chunk_ids": [
+      40
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/control-plane-node-communication.md",
+    "title_path": "Communication between Nodes and the Control Plane"
+  },
+  {
+    "question": "What does the `.spec.revisionHistoryLimit` field in a Deployment's specification do, and what is its default value?",
+    "answer": ".spec.revisionHistoryLimit is an optional field that specifies the number of old ReplicaSets to retain to allow rollback. By default, 10 old ReplicaSets will be kept.",
+    "gold_chunk_ids": [
+      333
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Writing a Deployment Spec > Revision History Limit"
+  },
+  {
+    "question": "What are some examples of tasks that can be performed by init containers in Kubernetes?",
+    "answer": "Init containers can wait for a Service to be created, register the Pod with a remote server, wait before starting the app container, clone a Git repository into a Volume, or place values into a configuration file and generate the main app configuration file using Jinja.",
+    "gold_chunk_ids": [
+      398
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/init-containers.md",
+    "title_path": "Init Containers > Using init containers > Examples"
+  },
+  {
+    "question": "How do ConfigMaps mounted as volumes get updated in a Pod, and what is the delay involved?",
+    "answer": "When a ConfigMap currently consumed in a volume is updated, the kubelet checks whether the mounted ConfigMap is fresh on every periodic sync using its local cache. The delay from the update to the projection of new keys to the Pod can be the sum of the kubelet sync period and the cache propagation delay, which varies based on the cache type chosen.",
+    "gold_chunk_ids": [
+      97
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md",
+    "title_path": "ConfigMaps > Using ConfigMaps > Using ConfigMaps as files from a Pod > Mounted ConfigMaps are updated automatically"
+  },
+  {
+    "question": "What does the Kubernetes control plane do when the type field is set to NodePort for a Service?",
+    "answer": "The Kubernetes control plane allocates a port from a range specified by --service-node-port-range flag (default: 30000-32767) and each node proxies that port into the Service. The Service reports the allocated port in its .spec.ports[*].nodePort field.",
+    "gold_chunk_ids": [
+      278
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Service type > type: NodePort"
+  },
+  {
+    "question": "What change does enabling the ControllerManagerReleaseLeaderElectionLockOnExit feature gate make to the kube-controller-manager's leader election process?",
+    "answer": "Enabling the ControllerManagerReleaseLeaderElectionLockOnExit feature gate makes the kube-controller-manager actively release its leader election lock during leader transitions, allowing a new leader to be elected more quickly and reducing leader transition latency.",
+    "gold_chunk_ids": [
+      67
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/leases.md",
+    "title_path": "Leases > Leader election > Kube controller manager lock release on exit"
+  },
+  {
+    "question": "What does the kubelet do if the PodReadyToStartContainers condition is False and True?",
+    "answer": "If the PodReadyToStartContainers condition is False, the kubelet indicates that the Pod does not have a runtime sandbox with networking configured. If the condition is True, it means the kubelet has successfully created the sandbox and configured the network for the Pod.",
+    "gold_chunk_ids": [
+      408
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-condition.md",
+    "title_path": "Pod Conditions > Lifecycle Pod conditions > PodReadyToStartContainers"
+  },
+  {
+    "question": "What happens if a physical entity like a Node is recreated under the same name without deleting and re-creating the Node in Kubernetes?",
+    "answer": "Kubernetes treats the new host as the old one, which may lead to inconsistencies.",
+    "gold_chunk_ids": [
+      224
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/names.md",
+    "title_path": "Object Names and IDs > Names"
+  },
+  {
+    "question": "How does Kubernetes manage the distribution of network endpoints across EndpointSlices for a Service?",
+    "answer": "Kubernetes creates a new EndpointSlice when each existing EndpointSlice contains at least 100 endpoints, and it adds new endpoint information to the newly created EndpointSlice once an extra endpoint needs to be added.",
+    "gold_chunk_ids": [
+      270
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Defining a Service > EndpointSlices"
+  },
+  {
+    "question": "How can Kubernetes handle container failures in a Pod, and what are the different ways to configure restart policies?",
+    "answer": "Kubernetes can restart a container if it stops or fails, but a restart isn't always necessary, especially for init containers which run only once during Pod startup. Restart policies can be configured at the Pod level, container level, or through sidecar containers, allowing for specific overrides.",
+    "gold_chunk_ids": [
+      428
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > How Pods handle problems with containers > Container restarts"
+  },
+  {
+    "question": "What steps are required to use a Secret as an environment variable in a Pod?",
+    "answer": "For each container in your Pod specification, add an environment variable for each Secret key that you want to use to the `env[].valueFrom.secretKeyRef` field. Modify your image and/or command line so that the program looks for values in the specified environment variables.",
+    "gold_chunk_ids": [
+      147
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Working with Secrets > Using Secrets as environment variables"
+  },
+  {
+    "question": "What happens to the owner object when it enters the deletion in progress state during foreground cascading deletion?",
+    "answer": "The owner object's metadata.deletionTimestamp field is set to the time it was marked for deletion, and its metadata.finalizers field is set to foregroundDeletion. The object remains visible through the Kubernetes API until the deletion process is complete.",
+    "gold_chunk_ids": [
+      57
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/garbage-collection.md",
+    "title_path": "Garbage Collection > Cascading deletion > Foreground cascading deletion"
+  },
+  {
+    "question": "How do pods connect to the API server securely in Kubernetes?",
+    "answer": "Pods connect to the API server securely by leveraging a service account, which automatically injects the public root certificate and a valid bearer token into the pod when it is instantiated.",
+    "gold_chunk_ids": [
+      41
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/control-plane-node-communication.md",
+    "title_path": "Communication between Nodes and the Control Plane > Node to Control Plane"
+  },
+  {
+    "question": "What information does the Discovery API provide for each resource?",
+    "answer": "The Discovery API provides the name, cluster or namespaced scope, endpoint URL and supported verbs, alternative names, and group, version, and kind for each resource.",
+    "gold_chunk_ids": [
+      174
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md",
+    "title_path": "The Kubernetes API > Discovery API"
+  },
+  {
+    "question": "How can you relabel existing pods using kubectl, and what command would you use to verify the changes?",
+    "answer": "You can relabel existing pods using the `kubectl label` command. For example, to label all NGINX Pods as frontend tier, you would run `kubectl label pods -l app=nginx tier=fe`. To verify the changes, you can use `kubectl get pods -l app=nginx -L tier`.",
+    "gold_chunk_ids": [
+      222
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/labels.md",
+    "title_path": "Labels and Selectors > Updating labels"
+  },
+  {
+    "question": "How does the kubelet make TCP probe connections for pods, and why can't a service name be used in the host parameter?",
+    "answer": "The kubelet makes TCP probe connections at the node level, not within the pod, so a service name cannot be used in the host parameter since the kubelet is unable to resolve it.",
+    "gold_chunk_ids": [
+      486
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md",
+    "title_path": "Liveness, Readiness, and Startup Probes > Probe mechanism details > TCP probes"
+  },
+  {
+    "question": "What is the purpose of linking a Pod to a PodGroup in Kubernetes scheduling?",
+    "answer": "Linking a Pod to a PodGroup enables the scheduler to apply group-level policies such as gang scheduling rather than treating each Pod independently.",
+    "gold_chunk_ids": [
+      488
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/scheduling-group.md",
+    "title_path": "Scheduling Group"
+  },
+  {
+    "question": "What happens if a node's labels are changed on kubelet restart without re-registering the node with the API server?",
+    "answer": "If a node's labels are changed on kubelet restart without re-registering the node with the API server, Pods already scheduled on the Node may misbehave or cause issues because labels are only set (or modified) upon Node registration with the API server.",
+    "gold_chunk_ids": [
+      80
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/nodes.md",
+    "title_path": "Nodes > Management > Self-registration of Nodes"
+  },
+  {
+    "question": "How does Kubernetes handle container readiness after a kubelet restart under different feature gate settings?",
+    "answer": "By default, the kubelet does not change container statuses after a restart, keeping containers that were marked as ready as such. In Kubernetes 1.36, you can opt into a legacy behavior where the kubelet sets all containers to not ready after a restart, but this is deprecated and not recommended.",
+    "gold_chunk_ids": [
+      458
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Pod behavior during kubelet restarts > Detection of kubelet restarts"
+  },
+  {
+    "question": "What conditions must be met for a Pod to be classified as BestEffort in Kubernetes?",
+    "answer": "A Pod is classified as BestEffort if it does not meet the criteria for Guaranteed or Burstable, meaning none of the Containers in the Pod have a memory limit or request, and none have a CPU limit or request, and the Pod does not have any Pod-level memory or CPU limits or requests.",
+    "gold_chunk_ids": [
+      466
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Quality of Service classes > BestEffort > Criteria"
+  },
+  {
+    "question": "What happens if the progressDeadlineSeconds is exceeded in a Kubernetes Deployment?",
+    "answer": "If the progressDeadlineSeconds is exceeded, the Deployment will report back that it has failed progressing, with a condition of `type: Progressing`, `status: \"False\"`, and `reason: ProgressDeadlineExceeded` in the status of the resource.",
+    "gold_chunk_ids": [
+      330
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Writing a Deployment Spec > Progress Deadline Seconds"
+  },
+  {
+    "question": "What are some limitations of the Kubernetes Endpoints API that make it less suitable for modern cluster configurations compared to EndpointSlice API?",
+    "answer": "The Endpoints API does not support dual-stack clusters, does not contain information needed for newer features like trafficDistribution, and can truncate the list of endpoints if it is too long to fit in a single object.",
+    "gold_chunk_ids": [
+      271
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Defining a Service > Endpoints (deprecated)"
+  },
+  {
+    "question": "What happens if a Pod's resource request cannot be satisfied by the available resources?",
+    "answer": "If a Pod's resource request cannot be satisfied, the Pod remains in the PENDING state.",
+    "gold_chunk_ids": [
+      123
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Extended resources > Consuming extended resources"
+  },
+  {
+    "question": "What naming rules must be followed for port names in a Kubernetes Service definition when using multiple ports?",
+    "answer": "Port names must only contain lowercase alphanumeric characters and '-', and must start and end with an alphanumeric character. Examples of valid names include '123-abc' and 'web', but '123_abc' and '-web' are not valid.",
+    "gold_chunk_ids": [
+      274
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Defining a Service > Multi-port Services"
+  },
+  {
+    "question": "How do you define multiple ports in a Kubernetes Service and what protocols can be used?",
+    "answer": "Kubernetes supports multiple port definitions for a single Service, each of which can have the same or different protocols such as TCP.",
+    "gold_chunk_ids": [
+      266
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Defining a Service > Port definitions"
+  },
+  {
+    "question": "What does the kubelet do in a Kubernetes node?",
+    "answer": "The kubelet ensures that Pods are running, including their containers.",
+    "gold_chunk_ids": [
+      163
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/components.md",
+    "title_path": "Kubernetes Components > Core Components > Node Components"
+  },
+  {
+    "question": "How do field selectors work in Kubernetes to filter objects based on specific field values?",
+    "answer": "Field selectors let you select Kubernetes objects based on the value of one or more resource fields. For example, you can use `metadata.name=my-service`, `metadata.namespace!=default`, or `status.phase=Pending`. The `kubectl` command `kubectl get pods --field-selector status.phase=Running` selects all Pods where the `status.phase` field is `Running`.",
+    "gold_chunk_ids": [
+      200
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/field-selectors.md",
+    "title_path": "Field Selectors"
+  },
+  {
+    "question": "How often does the kubelet perform garbage collection on unused containers and images?",
+    "answer": "The kubelet performs garbage collection on unused images every five minutes and on unused containers every minute.",
+    "gold_chunk_ids": [
+      60
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/garbage-collection.md",
+    "title_path": "Garbage Collection > Garbage collection of unused containers and images"
+  },
+  {
+    "question": "How do you create an Opaque Secret using kubectl and what will the output look like?",
+    "answer": "To create an Opaque Secret using kubectl, you can use the command 'kubectl create secret generic empty-secret'. The output will show the Secret named 'empty-secret' with a type of 'Opaque' and a DATA value of 0, indicating an empty Secret.",
+    "gold_chunk_ids": [
+      133
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Types of Secret > Opaque Secrets"
+  },
+  {
+    "question": "How do init containers differ from sidecar containers in terms of their lifecycle and resource management?",
+    "answer": "Init containers run and complete their tasks before the main application container starts, unlike sidecar containers which run continuously alongside the main containers. Init containers do not support lifecycle probes, while sidecar containers do. Both init and sidecar containers share the same resources but init containers do not interact directly with the main containers except through shared volumes.",
+    "gold_chunk_ids": [
+      396
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/init-containers.md",
+    "title_path": "Init Containers > Understanding init containers > Differences from sidecar containers"
+  },
+  {
+    "question": "What is the impact of using user namespaces on the capabilities of a pod in Kubernetes?",
+    "answer": "Capabilities granted to a pod are limited to the pod user namespace and are mostly invalid outside of it. For example, `CAP_SYS_MODULE` cannot be used to load kernel modules, and `CAP_SYS_ADMIN` is limited to the pod's user namespace.",
+    "gold_chunk_ids": [
+      508
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/user-namespaces.md",
+    "title_path": "User Namespaces > Understanding user namespaces for pods"
+  },
+  {
+    "question": "What happens to the phase of a Pod if a node dies or becomes disconnected from the cluster?",
+    "answer": "If a node dies or is disconnected from the rest of the cluster, Kubernetes applies a policy for setting the phase of all Pods on the lost node to Failed.",
+    "gold_chunk_ids": [
+      422
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Pod phase"
+  },
+  {
+    "question": "What effect does setting `.spec.paused` to true have on a Kubernetes Deployment's rollouts?",
+    "answer": "Setting `.spec.paused` to true prevents any changes to the PodTemplateSpec from triggering new rollouts.",
+    "gold_chunk_ids": [
+      334
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Writing a Deployment Spec > Paused"
+  },
+  {
+    "question": "What must be done for a Pod to include custom feedback or signals for readiness gates in its status conditions?",
+    "answer": "Your application can inject extra feedback or signals into PodStatus by setting `readinessGates` in the Pod's `spec` to specify a list of additional conditions that the kubelet evaluates for Pod readiness.",
+    "gold_chunk_ids": [
+      440
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Pod conditions > Pod readiness"
+  },
+  {
+    "question": "What fields are supported for selecting a Pod's node in Kubernetes?",
+    "answer": "Supported fields include spec.nodeName, spec.schedulerName, spec.serviceAccountName, spec.hostNetwork, status.phase, status.podIP, status.podIPs, and status.nominatedNodeName.",
+    "gold_chunk_ids": [
+      202
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/field-selectors.md",
+    "title_path": "Field Selectors > Supported fields > List of supported fields"
+  },
+  {
+    "question": "What is the purpose of using a startup probe in Kubernetes Pods?",
+    "answer": "Startup probes are useful for Pods that have containers which take a long time to come into service. They allow probing the container as it starts up, providing a longer timeframe than the liveness interval would allow.",
+    "gold_chunk_ids": [
+      477
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md",
+    "title_path": "Liveness, Readiness, and Startup Probes > When to use each probe > When should you use a startup probe?"
+  },
+  {
+    "question": "How does declarative object configuration handle changes made by multiple writers without merging the entire object configuration file?",
+    "answer": "Declarative object configuration retains changes made by other writers by using the patch API operation to write only observed differences, instead of using the replace API operation to replace the entire object configuration.",
+    "gold_chunk_ids": [
+      248
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/object-management.md",
+    "title_path": "Kubernetes Object Management > Declarative object configuration"
+  },
+  {
+    "question": "What does a controller do in Kubernetes, and how does it achieve its goal?",
+    "answer": "A controller tracks at least one Kubernetes resource type and makes the current state of those objects closer to their desired state by sending messages to the API server.",
+    "gold_chunk_ids": [
+      48
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/controller.md",
+    "title_path": "Controllers > Controller pattern"
+  },
+  {
+    "question": "What additional information is provided by the aggregated discovery endpoints and how can it be accessed?",
+    "answer": "Aggregated discovery provides all resources supported by a cluster through two endpoints (`/api` and `/apis`). This can be accessed by requesting the respective endpoints with an `Accept` header indicating the aggregated discovery resource: `Accept: application/json;v=v2;g=apidiscovery.k8s.io;as=APIGroupDiscoveryList`.",
+    "gold_chunk_ids": [
+      175
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md",
+    "title_path": "The Kubernetes API > Discovery API > Aggregated discovery"
+  },
+  {
+    "question": "What happens if you try to delete a mirror Pod using kubectl?",
+    "answer": "If you try to use kubectl to delete the mirror Pod from the API server, the kubelet does not remove the static Pod; instead, the kubelet will recreate the mirror Pod.",
+    "gold_chunk_ids": [
+      502
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/static-pods.md",
+    "title_path": "Static Pods > Mirror Pods"
+  },
+  {
+    "question": "What type of objects does the declarative object configuration management technique operate on and what is the recommended environment for its use?",
+    "answer": "Declarative object configuration operates on directories of files and is recommended for production projects.",
+    "gold_chunk_ids": [
+      241
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/object-management.md",
+    "title_path": "Kubernetes Object Management > Management techniques"
+  },
+  {
+    "question": "What does a headless Service do differently in terms of DNS configuration compared to a regular Service?",
+    "answer": "For headless Services, DNS is configured to report the endpoint IP addresses of the individual pods via internal DNS records, rather than configuring routes and packet forwarding using virtual IP addresses and proxies.",
+    "gold_chunk_ids": [
+      290
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Headless Services"
+  },
+  {
+    "question": "What fields can be used with the --field-selector flag when using kubectl to retrieve Kubernetes resources?",
+    "answer": "All resource types support the `metadata.name` and `metadata.namespace` fields. Using unsupported field selectors produces an error.",
+    "gold_chunk_ids": [
+      201
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/field-selectors.md",
+    "title_path": "Field Selectors > Supported fields"
+  },
+  {
+    "question": "What types of resources does Kubernetes clean up through garbage collection?",
+    "answer": "Kubernetes cleans up terminated pods, completed Jobs, objects without owner references, unused containers and container images, dynamically provisioned PersistentVolumes with a StorageClass reclaim policy of Delete, stale or expired CertificateSigningRequests (CSRs), and Node Lease objects.",
+    "gold_chunk_ids": [
+      54
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/garbage-collection.md",
+    "title_path": "Garbage Collection"
+  },
+  {
+    "question": "What are some examples of addons that extend the functionality of Kubernetes?",
+    "answer": "Some examples include DNS for cluster-wide DNS resolution, Web UI (Dashboard) for cluster management via a web interface, Container Resource Monitoring for collecting and storing container metrics, and Cluster-level Logging for saving container logs to a central log store.",
+    "gold_chunk_ids": [
+      164
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/components.md",
+    "title_path": "Kubernetes Components > Addons"
+  },
+  {
+    "question": "How is the default hostname of a Pod determined according to the provided metadata?",
+    "answer": "The default hostname of a Pod is derived from the Pod's metadata.name value, and both the hostname and its corresponding fully qualified domain name (FQDN) are set to this value.",
+    "gold_chunk_ids": [
+      414
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-hostname.md",
+    "title_path": "Pod Hostname > Default Pod hostname"
+  },
+  {
+    "question": "How are ephemeral containers created and what restrictions do they have compared to regular containers?",
+    "answer": "Ephemeral containers are created using a special `ephemeralcontainers` handler in the API rather than by adding them directly to `pod.spec`. They cannot have ports, livenessProbe, readinessProbe, or resources set, and they are not supported by static pods.",
+    "gold_chunk_ids": [
+      391
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/ephemeral-containers.md",
+    "title_path": "Ephemeral Containers > Understanding ephemeral containers > What is an ephemeral container?"
+  },
+  {
+    "question": "What is the impact of running a container in privileged mode on its security settings?",
+    "answer": "Running a container in privileged mode overrides many of the other security settings in the securityContext, so it should be avoided unless the equivalent permissions cannot be granted by using other fields in the securityContext.",
+    "gold_chunk_ids": [
+      369
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md",
+    "title_path": "Advanced Pod Configuration > Pod and container level security context configuration > Security context options"
+  },
+  {
+    "question": "What are the two possible values for .status.loadBalancer.ingress.ipMode and what do they mean?",
+    "answer": "The two possible values for .status.loadBalancer.ingress.ipMode are 'VIP' and 'Proxy'. The 'VIP' mode means traffic is delivered to the node with the destination set to the load-balancer's IP and port. The 'Proxy' mode can have two cases: if the traffic is delivered to the node then DNATed to the pod, the destination would be set to the node's IP and node port; if the traffic is delivered directly to the pod, the destination would be set to the pod's IP and port.",
+    "gold_chunk_ids": [
+      287
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Service type > type: LoadBalancer > Load balancer IP address mode"
+  },
+  {
+    "question": "How can you track terminating pods in a Deployment?",
+    "answer": "Terminating pods can be tracked using the .status.terminatingReplicas field of the Deployment.",
+    "gold_chunk_ids": [
+      332
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Writing a Deployment Spec > Terminating Pods"
+  },
+  {
+    "question": "What are the resource requests and limits for each container in the Pod defined in the example?",
+    "answer": "Each container has a request of 0.25 CPU and 64MiB of memory, and a limit of 0.5 CPU and 128MiB of memory.",
+    "gold_chunk_ids": [
+      108
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Container resources example"
+  },
+  {
+    "question": "What actions does the kubelet take during the termination of a Pod, and what signals are sent to the containers?",
+    "answer": "During Pod termination, the kubelet first runs any defined preStop hooks if the terminationGracePeriodSeconds is not set to 0. It then sends a TERM signal to each container, and if the preStop hook is still running after the grace period, it requests a small extension. The kubelet also ensures the Pod is shut down and terminated by sending SIGKILL if any container is still running after the grace period expires, and it cleans up the pause container if necessary.",
+    "gold_chunk_ids": [
+      453
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Termination of Pods > Pod Termination Flow"
+  },
+  {
+    "question": "What are the requirements for using user namespaces with Kubernetes pods?",
+    "answer": "For using user namespaces with Kubernetes pods, the container runtime and its underlying OCI runtime must support user namespaces. Specifically, crun version 1.9 or greater (with a recommendation of version 1.13+), runc version 1.2 or greater, containerd version 2.0 or later, and CRI-O version 1.25 or later are required. Additionally, the Linux kernel version must be at least 6.3, as it is when tmpfs starts supporting idmap mounts, which is necessary for several Kubernetes features.",
+    "gold_chunk_ids": [
+      506
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/user-namespaces.md",
+    "title_path": "User Namespaces > Before you begin"
+  },
+  {
+    "question": "What does Kubernetes use to represent the state of your cluster and how are these objects represented?",
+    "answer": "Kubernetes uses Kubernetes objects to represent the state of your cluster, and these objects are represented in the Kubernetes API and can also be expressed in .yaml format.",
+    "gold_chunk_ids": [
+      185
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/_index.md",
+    "title_path": "Objects In Kubernetes"
+  },
+  {
+    "question": "What considerations should be made when using memory-backed emptyDir volumes in Kubernetes pods?",
+    "answer": "When using memory-backed emptyDir volumes, the volume may consume up to the pod's memory limit if no size limit is specified. The pod may consume all available memory on the node, leading to potential denial of service and out-of-memory handling. Additionally, files stored on these volumes are managed by the user application and cannot rely on automatic deletion by the OS, which can lead to memory pressure issues.",
+    "gold_chunk_ids": [
+      116
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > How Kubernetes applies resource requests and limits > Considerations for memory backed emptyDir volumes"
+  },
+  {
+    "question": "What actions does the node controller perform to manage nodes in a Kubernetes cluster based on cloud provider information?",
+    "answer": "The node controller updates Node objects with unique identifiers, annotates and labels them with cloud-specific information, obtains the node’s hostname and network addresses, and verifies the node’s health by checking with the cloud provider’s API if the node has been deleted.",
+    "gold_chunk_ids": [
+      32
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cloud-controller.md",
+    "title_path": "Cloud Controller Manager > Cloud controller manager functions > Node controller"
+  },
+  {
+    "question": "What does the `.spec.loadBalancerIP` field do in a Kubernetes Service of type LoadBalancer, and what are its limitations?",
+    "answer": "The `.spec.loadBalancerIP` field allows you to specify the IP address for the load balancer. If this field is not specified, the load balancer is set up with an ephemeral IP address. However, this field was deprecated in Kubernetes v1.24 due to varying meanings across implementations and inability to support dual-stack networking. It may be removed in a future API version.",
+    "gold_chunk_ids": [
+      282
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Service type > type: LoadBalancer"
+  },
+  {
+    "question": "What challenges do cluster administrators face when managing multiple storage versions for a single resource?",
+    "answer": "Cluster administrators may struggle to remove old versions due to uncertainty about object usage, and key rotation issues where both old and new keys must remain active until all objects have been written to at least once.",
+    "gold_chunk_ids": [
+      258
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/storage-version.md",
+    "title_path": "Storage Versions > Migrating to a different storage version"
+  },
+  {
+    "question": "What types of Kubernetes resources are not in a namespace according to the given chunk?",
+    "answer": "Nodes and PersistentVolumes are not in any namespace.",
+    "gold_chunk_ids": [
+      238
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/namespaces.md",
+    "title_path": "Namespaces > Not all objects are in a namespace"
+  },
+  {
+    "question": "What happens if an optional Secret does not exist when referenced in a Pod's specification?",
+    "answer": "If an optional Secret does not exist when referenced in a Pod's specification, Kubernetes ignores it.",
+    "gold_chunk_ids": [
+      145
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Working with Secrets > Using a Secret > Optional Secrets"
+  },
+  {
+    "question": "What does the RuntimeClass specify in the given Pod configuration, and what is its purpose?",
+    "answer": "RuntimeClass specifies the class of the runtime that will be used to run the Pod. It represents a container runtime that is available on some or all of your nodes, and the cluster administrator installs and configures the concrete runtimes backing the RuntimeClass.",
+    "gold_chunk_ids": [
+      363
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md",
+    "title_path": "Advanced Pod Configuration > RuntimeClasses > Example Pod"
+  },
+  {
+    "question": "How does the kubelet determine which container images are eligible for garbage collection based on their age?",
+    "answer": "The kubelet determines which container images are eligible for garbage collection based on the maximum time a local image can be unused, specified as a Kubernetes duration in the `imageMaximumGCAge` field of the kubelet configuration file.",
+    "gold_chunk_ids": [
+      62
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/garbage-collection.md",
+    "title_path": "Garbage Collection > Garbage collection of unused containers and images > Container image lifecycle > Garbage collection for unused container images"
+  },
+  {
+    "question": "What kind of shared resources do Pods provide for their constituent containers, according to the Kubernetes documentation?",
+    "answer": "Pods natively provide networking and storage as shared resources for their constituent containers.",
+    "gold_chunk_ids": [
+      338
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > Using Pods > Workload resources for managing pods"
+  },
+  {
+    "question": "How can Pod affinity be used to influence the scheduling of a Pod based on other Pods' labels?",
+    "answer": "Pod affinity allows you to specify rules about where a Pod should be placed relative to other Pods based on their labels.",
+    "gold_chunk_ids": [
+      373
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md",
+    "title_path": "Advanced Pod Configuration > Influencing Pod scheduling decisions > Pod affinity and anti-affinity"
+  },
+  {
+    "question": "What happens if a container fails its liveness probe multiple times according to the configured tolerance?",
+    "answer": "If a container fails its liveness probe more times than the configured tolerance, the kubelet restarts that container.",
+    "gold_chunk_ids": [
+      448
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Container probes > Liveness probe"
+  },
+  {
+    "question": "How can you configure kube-proxy to use a specific IP address for NodePort services?",
+    "answer": "You can set the --nodeport-addresses flag for kube-proxy or the equivalent nodePortAddresses field in the kube-proxy configuration file to particular IP block(s) to specify IP address ranges that kube-proxy should consider as local to this node.",
+    "gold_chunk_ids": [
+      281
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Service type > type: NodePort > Custom IP address configuration for type: NodePort Services"
+  },
+  {
+    "question": "What kind of changes do controllers that use direct control make, and how do they report the current state back to the cluster's API server?",
+    "answer": "Controllers that use direct control make changes to bring about the desired state, and then report the current state back to the cluster's API server.",
+    "gold_chunk_ids": [
+      50
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/controller.md",
+    "title_path": "Controllers > Controller pattern > Direct control"
+  },
+  {
+    "question": "How can you ensure that connections from a specific client are directed to the same Pod consistently?",
+    "answer": "You can configure session affinity based on the client's IP address to ensure that connections from a particular client are passed to the same Pod each time.",
+    "gold_chunk_ids": [
+      298
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Virtual IP addressing mechanism > Session stickiness"
+  },
+  {
+    "question": "What restrictions are there on the names of resources that need to be encoded as path segments in Kubernetes?",
+    "answer": "Resource names cannot be '.' or '..' and cannot contain '/' or '%'.",
+    "gold_chunk_ids": [
+      228
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/names.md",
+    "title_path": "Object Names and IDs > Names > Path Segment Names"
+  },
+  {
+    "question": "What is the role of cluster DNS in a Kubernetes cluster and how do containers use it?",
+    "answer": "Cluster DNS is a DNS server that serves DNS records for Kubernetes services, in addition to other DNS servers in the environment. Containers started by Kubernetes automatically include this DNS server in their DNS searches.",
+    "gold_chunk_ids": [
+      12
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/_index.md",
+    "title_path": "Cluster Architecture > Addons > DNS"
+  },
+  {
+    "question": "What are the responsibilities of a container runtime in Kubernetes and which runtimes are supported by Kubernetes?",
+    "answer": "A container runtime in Kubernetes is responsible for managing the execution and lifecycle of containers within the Kubernetes environment. Kubernetes supports container runtimes such as containerd, CRI-O, and any other implementation of the Kubernetes CRI (Container Runtime Interface).",
+    "gold_chunk_ids": [
+      11
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/_index.md",
+    "title_path": "Cluster Architecture > Node components > Container runtime"
+  },
+  {
+    "question": "How do Kubernetes controllers ensure they only manage specific resources related to their controlling resource?",
+    "answer": "Kubernetes controllers ensure they only manage specific resources related to their controlling resource by using labels to differentiate between them.",
+    "gold_chunk_ids": [
+      52
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/controller.md",
+    "title_path": "Controllers > Design"
+  },
+  {
+    "question": "How can you adjust the CPU and memory requests and limits of containers in a running Pod without recreating it?",
+    "answer": "You can modify the CPU and memory requests and limits of containers in a running Pod by updating the container's resource specifications using the Pod's /resize subresource. This is called in-place Pod vertical scaling or in-place Pod resize.",
+    "gold_chunk_ids": [
+      113
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > How Kubernetes applies resource requests and limits > Resizing container resources > In-place resize"
+  },
+  {
+    "question": "What does the 'ignoredByScheduler' field do for cluster-level extended resources in the scheduler configuration?",
+    "answer": "The 'ignoredByScheduler' field specifies that the scheduler does not check the specified cluster-level extended resource in its 'PodFitsResources' predicate.",
+    "gold_chunk_ids": [
+      121
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Extended resources > Managing extended resources > Cluster-level extended resources"
+  },
+  {
+    "question": "How does Kubernetes help applications discover services in a cloud-native environment?",
+    "answer": "Kubernetes helps applications discover services by updating EndpointSlices whenever the set of Pods in a Service changes, allowing workloads to find the target they want to connect to.",
+    "gold_chunk_ids": [
+      264
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Services in Kubernetes > Cloud-native service discovery"
+  },
+  {
+    "question": "What actions can be performed with Deployments to manage Pods and Replicas?",
+    "answer": "Actions include rolling out a Deployment to create a ReplicaSet, updating the PodTemplateSpec to scale up the Deployment, rolling back to an earlier revision, pausing and resuming rollouts, and cleaning up older ReplicaSets.",
+    "gold_chunk_ids": [
+      302
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Use Case"
+  },
+  {
+    "question": "What does kube-proxy do in a Kubernetes cluster and how does it maintain network communication to Pods?",
+    "answer": "kube-proxy maintains network rules on nodes, allowing network communication to Pods from network sessions inside or outside of the cluster.",
+    "gold_chunk_ids": [
+      10
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/_index.md",
+    "title_path": "Cluster Architecture > Node components > kube-proxy (optional)"
+  },
+  {
+    "question": "What happens if `spec.allocateLoadBalancerNodePorts` is set to false on an existing Service with allocated node ports?",
+    "answer": "If `spec.allocateLoadBalancerNodePorts` is set to false on an existing Service with allocated node ports, those node ports will not be de-allocated automatically. You must explicitly remove the `nodePorts` entry in every Service port to de-allocate those node ports.",
+    "gold_chunk_ids": [
+      285
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Service type > type: LoadBalancer > Disabling load balancer NodePort allocation"
+  },
+  {
+    "question": "What is the definition of a Pod resource request/limit according to the given chunk?",
+    "answer": "A Pod resource request/limit is the sum of the resource requests/limits of that type for each container in the Pod.",
+    "gold_chunk_ids": [
+      104
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > Resource requests and limits of Pod and container"
+  },
+  {
+    "question": "How does the kubelet manage static Pods compared to other Pods?",
+    "answer": "Static Pods are managed directly by the kubelet daemon on a specific node without the API server observing them, whereas most Pods are managed by the control plane.",
+    "gold_chunk_ids": [
+      354
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > Static Pods"
+  },
+  {
+    "question": "What specific restart policy is allowed for the Pod template in a Deployment, and what is the default if not specified?",
+    "answer": "Only a `.spec.template.spec.restartPolicy` equal to `Always` is allowed, which is the default if not specified.",
+    "gold_chunk_ids": [
+      322
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md",
+    "title_path": "Deployments > Writing a Deployment Spec > Pod Template"
+  },
+  {
+    "question": "What does the observedGeneration field in the Pod's status represent and how is it managed?",
+    "answer": "The observedGeneration field in the Pod's status is captured by the Kubelet to track the pod state to the current pod status. This field reflects the metadata.generation of the pod at the point that the pod status is being reported and is managed by the kubelet.",
+    "gold_chunk_ids": [
+      346
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > Pod update and replacement > Pod generation"
+  },
+  {
+    "question": "What is the effect of setting the terminationGracePeriodSeconds at the probe level for a liveness probe in a Kubernetes pod?",
+    "answer": "When setting the terminationGracePeriodSeconds at the probe level for a liveness probe, it overrides the pod-level value if present, allowing a specific grace period for the probe's operation.",
+    "gold_chunk_ids": [
+      483
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md",
+    "title_path": "Liveness, Readiness, and Startup Probes > Configuration fields > Probe-level terminationGracePeriodSeconds"
+  },
+  {
+    "question": "What are the specific requirements for the names of resources that follow the DNS label standard in Kubernetes according to RFC 1035?",
+    "answer": "Resource names must contain at most 63 characters, consist only of lowercase alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.",
+    "gold_chunk_ids": [
+      227
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/names.md",
+    "title_path": "Object Names and IDs > Names > RFC 1035 Label Names"
+  },
+  {
+    "question": "How does Kubernetes typically resize a Pod's resources according to the given chunk?",
+    "answer": "Kubernetes updates the Pod template in the workload object (such as a Deployment or StatefulSet) and lets the workload's controller replace the Pods with new ones that have the updated resources.",
+    "gold_chunk_ids": [
+      114
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md",
+    "title_path": "Resource Management for Pods and Containers > How Kubernetes applies resource requests and limits > Resizing container resources > Resizing by launching replacement Pods"
+  },
+  {
+    "question": "How does the kubelet handle user namespace mappings for pods on the same node to ensure no conflicts occur?",
+    "answer": "The kubelet picks host UIDs/GIDs a pod is mapped to, ensuring that no two pods on the same node use the same mapping.",
+    "gold_chunk_ids": [
+      507
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/user-namespaces.md",
+    "title_path": "User Namespaces > Introduction"
+  },
+  {
+    "question": "What preferences can be expressed using the .spec.trafficDistribution field in a Kubernetes Service for routing decisions?",
+    "answer": "The .spec.trafficDistribution field allows expressing preferences such as routing to endpoints in the same zone as the client, on the same node as the client, or an older deprecated alias 'PreferClose' which is equivalent to 'PreferSameZone'.",
+    "gold_chunk_ids": [
+      297
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Virtual IP addressing mechanism > Traffic distribution control"
+  },
+  {
+    "question": "How do sidecar containers differ from init containers in terms of their lifecycle and interaction with the main container?",
+    "answer": "Sidecar containers run concurrently with the main application container throughout the pod's lifecycle and can be started and stopped independently. They support probes to control their lifecycle and can interact directly with the main application containers through shared network and volumes. In contrast, init containers stop before the main containers start and cannot exchange messages with the app container.",
+    "gold_chunk_ids": [
+      498
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/sidecar-containers.md",
+    "title_path": "Sidecar Containers > Differences from init containers"
+  },
+  {
+    "question": "What do Pod conditions in Kubernetes track independently of the Pod's phase?",
+    "answer": "Pod conditions track multiple aspects of the Pod's state independently, such as whether it has been scheduled, whether its containers are ready, whether a resize is in progress, or whether the Pod is about to be disrupted due to a taint.",
+    "gold_chunk_ids": [
+      404
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-condition.md",
+    "title_path": "Pod Conditions"
+  },
+  {
+    "question": "What does the Kubernetes scheduler do when a container's exit matches a rule with the action 'RestartAllContainers'?",
+    "answer": "When a container's exit matches a rule with the action 'RestartAllContainers', the entire Pod is terminated and restarted in-place.",
+    "gold_chunk_ids": [
+      435
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > How Pods handle problems with containers > Container restarts > Restart All Containers"
+  },
+  {
+    "question": "What types of decisions do the control plane components make regarding the Kubernetes cluster?",
+    "answer": "Control plane components make global decisions about the cluster, such as scheduling, and detect and respond to cluster events like starting up a new pod when a Deployment's replicas field is unsatisfied.",
+    "gold_chunk_ids": [
+      2
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/_index.md",
+    "title_path": "Cluster Architecture > Control plane components"
+  },
+  {
+    "question": "What conditions can cause a Pod to be marked as a DisruptionTarget and what actions are taken during such disruptions?",
+    "answer": "A Pod can be marked as a DisruptionTarget due to preemption by the scheduler, deletion by the Taint Manager, eviction by the Eviction API, deletion by Pod garbage collection, or termination by the kubelet. During such disruptions, the Pod garbage collector may mark the Pod as failed if it is not in a terminal phase.",
+    "gold_chunk_ids": [
+      381
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/disruptions.md",
+    "title_path": "Disruptions > Pod disruption conditions"
+  },
+  {
+    "question": "Under what conditions will a Pod restart, leading to the re-execution of its init containers?",
+    "answer": "A Pod can restart if the Pod infrastructure container is restarted (though this is uncommon) or if all containers are terminated and the init container completion record is lost due to garbage collection, provided the restartPolicy is set to Always.",
+    "gold_chunk_ids": [
+      403
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/init-containers.md",
+    "title_path": "Init Containers > Detailed behavior > Pod restart reasons"
+  },
+  {
+    "question": "What actions does Kubernetes take to ensure the self-healing of workloads?",
+    "answer": "Kubernetes automatically replaces failed containers, reschedules workloads when nodes become unavailable, and ensures that the desired state of the system is maintained.",
+    "gold_chunk_ids": [
+      88
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/self-healing.md",
+    "title_path": "Kubernetes Self-Healing"
+  },
+  {
+    "question": "What subresource allows setting the pod's spec.nodeName via a Binding request?",
+    "answer": "The binding subresource allows setting the pod's spec.nodeName via a Binding request.",
+    "gold_chunk_ids": [
+      345
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md",
+    "title_path": "Pods > Pod update and replacement > Pod subresources"
+  },
+  {
+    "question": "What potential issue should be considered when using the exec mechanism for probes in Kubernetes, especially in high pod density environments?",
+    "answer": "Using the exec mechanism for probes can lead to increased CPU usage on the node due to the creation/forking of multiple processes each time the probe is executed, especially in high pod density environments. Consider using alternative mechanisms to avoid this overhead.",
+    "gold_chunk_ids": [
+      480
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md",
+    "title_path": "Liveness, Readiness, and Startup Probes > Check mechanisms"
+  },
+  {
+    "question": "How does Kubernetes handle the conversion between different API versions for the same resource?",
+    "answer": "The API server handles the conversion between different API versions transparently: all the different versions are actually representations of the same persisted data.",
+    "gold_chunk_ids": [
+      182
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md",
+    "title_path": "The Kubernetes API > API groups and versioning"
+  },
+  {
+    "question": "What should be considered when resizing pods using the workload resource approach?",
+    "answer": "You should design your workload to handle planned disruptions and consider using a PodDisruptionBudget to control availability.",
+    "gold_chunk_ids": [
+      445
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+    "title_path": "Pod Lifecycle > Resizing Pods > Resizing by launching replacement Pods"
+  },
+  {
+    "question": "How does the Kubernetes scheduler ensure that there are enough resources for all the Pods on a Node?",
+    "answer": "The scheduler checks that the sum of the requests of containers on the node is no greater than the node's capacity.",
+    "gold_chunk_ids": [
+      86
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/nodes.md",
+    "title_path": "Nodes > Resource capacity tracking"
+  },
+  {
+    "question": "What does the kube-scheduler consider when deciding which Pods to preempt?",
+    "answer": "The kube-scheduler does not consider QoS class when deciding which Pods to preempt.",
+    "gold_chunk_ids": [
+      471
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Some behavior is independent of QoS class"
+  },
+  {
+    "question": "How can a container access information about its Pod or the cluster without using the Kubernetes client or API server?",
+    "answer": "A container can access information about its Pod or the cluster by using the downward API, which exposes Pod and container fields as environment variables or files in a downwardAPI volume.",
+    "gold_chunk_ids": [
+      384
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/downward-api.md",
+    "title_path": "Downward API"
+  },
+  {
+    "question": "What is the primary purpose of the Protobuf based serialization format implemented by Kubernetes?",
+    "answer": "The primary purpose of the Protobuf based serialization format is for intra-cluster communication.",
+    "gold_chunk_ids": [
+      180
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md",
+    "title_path": "The Kubernetes API > OpenAPI interface definition > Protobuf serialization"
+  },
+  {
+    "question": "What happens if a Pod references a PodGroup that does not yet exist during scheduling?",
+    "answer": "If a Pod references a PodGroup that does not yet exist, the Pod remains pending, and the scheduler automatically reconsiders the Pod once the PodGroup is created.",
+    "gold_chunk_ids": [
+      491
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/scheduling-group.md",
+    "title_path": "Scheduling Group > Missing PodGroup reference"
+  },
+  {
+    "question": "What actions can Kubernetes take based on the results of liveness, readiness, and startup probes?",
+    "answer": "Kubernetes can restart unhealthy containers or stop sending traffic to containers that are not ready based on the probe results.",
+    "gold_chunk_ids": [
+      472
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md",
+    "title_path": "Liveness, Readiness, and Startup Probes"
+  },
+  {
+    "question": "What fields can be used in field selectors for custom resources according to the CustomResourceDefinition's spec.versions[*].selectableFields?",
+    "answer": "The selectableFields in the spec.versions[*].selectableFields field of a CustomResourceDefinition declares which other fields in a custom resource may be used in field selectors.",
+    "gold_chunk_ids": [
+      203
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/field-selectors.md",
+    "title_path": "Field Selectors > Supported fields > Custom resources fields"
+  },
+  {
+    "question": "What does Kubernetes do if a built-in controller fails?",
+    "answer": "If any of the built-in controllers were to fail, another part of the control plane will take over the work.",
+    "gold_chunk_ids": [
+      53
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/controller.md",
+    "title_path": "Controllers > Ways of running controllers"
+  },
+  {
+    "question": "What information must be included when creating a Kubernetes object using the API, and what format is typically used for this information?",
+    "answer": "When creating a Kubernetes object using the API, you must include the object spec that describes its desired state, along with some basic information about the object such as a name. This information is typically provided in a manifest file in YAML format.",
+    "gold_chunk_ids": [
+      188
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/_index.md",
+    "title_path": "Objects In Kubernetes > Understanding Kubernetes objects > Describing a Kubernetes object"
+  },
+  {
+    "question": "What is the process for transitioning from a beta API version to a stable API version in Kubernetes?",
+    "answer": "The best time to transition from a beta API version to a stable API version is during the beta API's deprecation period, since objects are simultaneously accessible via both API versions. Once the beta API completes its deprecation period and is no longer served, the replacement API version must be used.",
+    "gold_chunk_ids": [
+      183
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md",
+    "title_path": "The Kubernetes API > API groups and versioning > API changes"
+  },
+  {
+    "question": "How do Burstable Pods handle resource allocation and eviction compared to BestEffort Pods?",
+    "answer": "Burstable Pods have some lower-bound resource guarantees based on the request, but do not require a specific limit. They can flexibly increase their resources if available, and are evicted only after all BestEffort Pods are evicted. Because Burstable Pods can include Containers with no resource limits or requests, they can try to use any amount of node resources.",
+    "gold_chunk_ids": [
+      463
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md",
+    "title_path": "Pod Quality of Service Classes > Quality of Service classes > Burstable"
+  },
+  {
+    "question": "What information does a bootstrap token Secret store and what is its purpose in the node bootstrap process?",
+    "answer": "A bootstrap token Secret stores tokens used to sign well-known ConfigMaps and is used during the node bootstrap process. It contains keys such as `token-id`, `token-secret`, `expiration`, and `usage-bootstrap-authentication`, among others, which specify the token's identifier, secret, expiration time, and usage for authentication and signing.",
+    "gold_chunk_ids": [
+      139
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/configuration/secret.md",
+    "title_path": "Secrets > Types of Secret > Bootstrap token Secrets"
+  },
+  {
+    "question": "What specific actions are required to ensure third-party monitoring and security agents support cgroup v2 after migrating to cgroup v2?",
+    "answer": "Update these agents to versions that support cgroup v2, such as updating cAdvisor to v0.43.0 or later.",
+    "gold_chunk_ids": [
+      26
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/architecture/cgroups.md",
+    "title_path": "About cgroup v2 > Using cgroup v2 > Migrating to cgroup v2"
+  },
+  {
+    "question": "What are the two built-in PriorityClasses provided by Kubernetes and what do they prioritize?",
+    "answer": "Kubernetes provides two built-in PriorityClasses: `system-cluster-critical` for system components critical to the cluster and `system-node-critical` for system components critical to individual nodes. This is the highest priority that Pods can have in Kubernetes.",
+    "gold_chunk_ids": [
+      361
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md",
+    "title_path": "Advanced Pod Configuration > PriorityClasses > Built-in PriorityClasses"
+  },
+  {
+    "question": "What happens when the `replace` command is used with Services of type `LoadBalancer`?",
+    "answer": "When the `replace` command is used with Services of type `LoadBalancer`, it replaces the existing spec with the newly provided one, dropping all changes to the object that are missing from the configuration file, which can include the `externalIPs` field.",
+    "gold_chunk_ids": [
+      245
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/object-management.md",
+    "title_path": "Kubernetes Object Management > Imperative object configuration"
+  },
+  {
+    "question": "What must be considered when specifying a cluster IP address for a Service in Kubernetes?",
+    "answer": "The IP address must be a valid IPv4 or IPv6 address from within the `service-cluster-ip-range` CIDR range configured for the API server.",
+    "gold_chunk_ids": [
+      277
+    ],
+    "source_file": "data/kubernetes-website/content/en/docs/concepts/services-networking/service.md",
+    "title_path": "Service > Service type > type: ClusterIP > Choosing your own IP address"
   }
 ]
