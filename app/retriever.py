@@ -1,3 +1,5 @@
+from qdrant_client.models import ScoredPoint
+
 from app.embeddings import EmbeddingService
 from app.reranker import Reranker
 from app.sparse_embeddings import SparseEmbeddingService
@@ -20,22 +22,42 @@ class Retriever:
         self.vector_store = vector_store
         self.reranker = reranker
 
+    def retrieve_candidates(
+        self,
+        question: str,
+        limit: int,
+    ) -> list[ScoredPoint]:
+        """Retrieve raw candidate points without reranking."""
+
+        query_vector = self.embedding_service.embed_query(
+            question
+        )
+        query_sparse_vector = (
+            self.sparse_embedding_service.embed_query(
+                question
+            )
+        )
+
+        return self.vector_store.search(
+            query_vector=query_vector,
+            query_sparse_vector=query_sparse_vector,
+            limit=limit,
+        )
+
     def search(
         self,
         question: str,
         limit: int = 5,
     ) -> list[dict]:
-        """Retrieve and rerank the most relevant document chunks."""
-        query_vector = self.embedding_service.embed_query(question)
-        query_sparse_vector = (
-            self.sparse_embedding_service.embed_query(question)
+        """Retrieve and optionally rerank document chunks."""
+
+        candidate_limit = max(
+            limit * 5,
+            20,
         )
 
-        candidate_limit = max(limit * 5, 20)
-
-        points = self.vector_store.search(
-            query_vector=query_vector,
-            query_sparse_vector=query_sparse_vector,
+        points = self.retrieve_candidates(
+            question=question,
             limit=candidate_limit,
         )
 
@@ -49,14 +71,27 @@ class Retriever:
 
         return [
             {
-                "chunk_id": point.payload.get("chunk_id"),
+                "chunk_id": point.payload.get(
+                    "chunk_id"
+                ),
                 "score": point.score,
-                "text": point.payload.get("text", ""),
+                "text": point.payload.get(
+                    "text",
+                    "",
+                ),
                 "metadata": {
-                    "source_file": point.payload.get("source_file"),
-                    "title": point.payload.get("title"),
-                    "title_path": point.payload.get("title_path"),
-                    "url": point.payload.get("url"),
+                    "source_file": point.payload.get(
+                        "source_file"
+                    ),
+                    "title": point.payload.get(
+                        "title"
+                    ),
+                    "title_path": point.payload.get(
+                        "title_path"
+                    ),
+                    "url": point.payload.get(
+                        "url"
+                    ),
                 },
             }
             for point in points
