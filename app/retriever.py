@@ -1,8 +1,9 @@
 from qdrant_client.models import ScoredPoint
 
 from app.embeddings import EmbeddingService
-from app.reranker import Reranker
-from app.sparse_embeddings import SparseEmbeddingService
+from app.sparse_embeddings import (
+    SparseEmbeddingService,
+)
 from app.vector_store import VectorStore
 
 
@@ -14,24 +15,29 @@ class Retriever:
         embedding_service: EmbeddingService,
         sparse_embedding_service: SparseEmbeddingService,
         vector_store: VectorStore,
-        reranker: Reranker | None = None,
     ) -> None:
         """Initialize retrieval components."""
-        self.embedding_service = embedding_service
-        self.sparse_embedding_service = sparse_embedding_service
+        self.embedding_service = (
+            embedding_service
+        )
+        self.sparse_embedding_service = (
+            sparse_embedding_service
+        )
         self.vector_store = vector_store
-        self.reranker = reranker
 
     def retrieve_candidates(
         self,
         question: str,
         limit: int,
     ) -> list[ScoredPoint]:
-        """Retrieve raw candidate points without reranking."""
+        """Retrieve raw candidate points."""
 
-        query_vector = self.embedding_service.embed_query(
-            question
+        query_vector = (
+            self.embedding_service.embed_query(
+                question
+            )
         )
+
         query_sparse_vector = (
             self.sparse_embedding_service.embed_query(
                 question
@@ -49,32 +55,21 @@ class Retriever:
         question: str,
         limit: int = 5,
     ) -> list[dict]:
-        """Retrieve and optionally rerank document chunks."""
-
-        candidate_limit = max(
-            limit * 5,
-            20,
-        )
+        """Retrieve relevant document chunks."""
 
         points = self.retrieve_candidates(
             question=question,
-            limit=candidate_limit,
+            limit=limit,
         )
-
-        if self.reranker is not None:
-            points = self.reranker.rerank(
-                question=question,
-                candidates=points,
-            )
-
-        points = points[:limit]
 
         return [
             {
                 "chunk_id": point.payload.get(
                     "chunk_id"
                 ),
-                "score": point.score,
+                "score": float(
+                    point.score
+                ),
                 "text": point.payload.get(
                     "text",
                     "",
