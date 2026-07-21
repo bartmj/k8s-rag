@@ -75,6 +75,10 @@ curl -X POST http://localhost:8000/search \
   -d '{"question":"What is a Pod?","limit":5}'
 ```
 
+```bash
+curl -X POST "http://localhost:8000/ask" -H "Content-Type: application/json" -d '{"question":"What factors does the Kubernetes scheduler consider when choosing a node for a Pod?","limit":5}'
+```
+
 ## Kubernetes documentation
 
 Serve the local Kubernetes documentation:
@@ -82,4 +86,12 @@ Serve the local Kubernetes documentation:
 ```bash
 cd data/kubernetes-website
 make container-serve segments=en
+```
+
+## Test RAG
+```bash
+python -m eval.run_rag_evaluation \
+  --max-items 1 \
+  --seed 42 \
+  --overwrite
 ```
