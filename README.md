@@ -9,7 +9,7 @@ A Retrieval-Augmented Generation (RAG) application for answering Kubernetes-rela
 
 ## TODO
 
-04_generate_retriever_eval_dataset -> generate 100 questions 
+04_generate_retriever_eval_dataset -> generate max questions and run retriever eval 
 
 ## Setup
 
