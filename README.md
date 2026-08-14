@@ -57,8 +57,7 @@ python -m app.build_chunks
 ### Start the API
 
 ```bash
-docker compose run --service-ports app \
-uvicorn app.api:app --host 0.0.0.0 --port 8000
+docker compose up --build
 ```
 
 API documentation:
