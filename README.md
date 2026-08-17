@@ -57,7 +57,7 @@ python -m app.build_chunks
 ### Start the API
 
 ```bash
-docker compose up --build
+docker compose up
 ```
 
 API documentation:

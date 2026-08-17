@@ -137,15 +137,31 @@ def generate_baseline_results(
     limit: int = 5,
 ) -> list[dict]:
     """
-    Run every evaluation question through the RAG system
-    and save the results.
+    Run evaluation questions through the RAG system.
+
+    Existing results are loaded and preserved.
+    Questions that have already been processed are skipped.
     """
 
     dataset = load_json(
         input_path
     )
 
-    results = []
+    if output_path.exists():
+        results = load_json(
+            output_path
+        )
+
+        print(
+            f"Loaded {len(results)} existing results."
+        )
+    else:
+        results = []
+
+    processed_questions = {
+        result["question"]
+        for result in results
+    }
 
     total = len(dataset)
 
@@ -154,6 +170,14 @@ def generate_baseline_results(
         start=1,
     ):
         question = item["question"]
+
+        if question in processed_questions:
+            print(
+                f"[{index}/{total}] SKIPPED: "
+                f"{question}"
+            )
+            continue
+
         reference_answer = item["answer"]
         gold_chunk_ids = item["gold_chunk_ids"]
 
@@ -193,7 +217,10 @@ def generate_baseline_results(
                 result
             )
 
-            # Save checkpoint after every successful question
+            processed_questions.add(
+                question
+            )
+
             save_json(
                 results,
                 output_path,
