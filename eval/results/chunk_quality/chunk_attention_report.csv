@@ -1,0 +1,773 @@
+original_index,chunk_id,score,decision,requires_attention,suggested_action,issues,reason,title,title_path,source_file,url,word_count,text_preview,model_name,input_tokens,output_tokens,total_tokens
+20,chunk-dd674754c54cac1f,1.0,discard,True,discard,Navigation-only content; Contains no substantive technical explanation; Topic references lack usable context or links,This is a short “What’s next” list that merely names related Kubernetes topics. It provides essentially no standalone technical knowledge for retrieval.,What's next,Cluster Architecture > What's next,data/kubernetes-website/content/en/docs/concepts/architecture/_index.md,http://localhost:1313/docs/concepts/architecture/,55,"## What's next
+
+Learn more about the following:
+
+- Nodes and
+  their communication
+  with the control plane.
+- Kubernetes controllers.
+- Garbage collection of cluster objects.
+- kube-scheduler which is the default scheduler for Kubernetes.
+- Etcd's official documentation.
+- Several container runtimes in Kubernetes.
+- Integrating with cloud providers using cloud-controller-manager.
+- kubectl commands.",gpt-5.6,691.0,143.0,834.0
+31,chunk-5772df5470b4d110,1.0,discard,True,merge_with_next,Introduction-only content; No controller list or substantive technical information; Incomplete section boundary; Excessively short,"This chunk only introduces a list that is absent, so it has no useful standalone retrieval value.",Cloud controller manager functions,Cloud Controller Manager > Cloud controller manager functions,data/kubernetes-website/content/en/docs/concepts/architecture/cloud-controller.md,http://localhost:1313/docs/concepts/architecture/cloud-controller/,13,"## Cloud controller manager functions
+
+The controllers inside the cloud controller manager include:",gpt-5.6,635.0,75.0,710.0
+48,chunk-342df2c1e83b13a1,1.0,discard,True,discard,Navigation-only content; Contains no substantive technical information; List items lack links or explanatory context,This is only a short list of suggested follow-up topics and has no standalone value as a technical retrieval unit.,What's next,Communication between Nodes and the Control Plane > What's next,data/kubernetes-website/content/en/docs/concepts/architecture/control-plane-node-communication.md,http://localhost:1313/docs/concepts/architecture/control-plane-node-communication/,59,"## What's next
+
+- Read about the Kubernetes control plane components
+- Learn more about Hubs and Spoke model
+- Learn how to Secure a Cluster
+- Learn more about the Kubernetes API
+- Set up Konnectivity service
+- Use Port Forwarding to Access Applications in a Cluster
+- Learn how to Fetch logs for Pods, use kubectl port-forward",gpt-5.6,700.0,114.0,814.0
+90,chunk-45bd5f1001b52be7,1.0,discard,True,discard,"Navigation-only ""What's next"" list; Referenced resources are not linked or explained; Contains no substantive standalone technical guidance",This chunk is only a short list of suggested follow-up topics and provides no independent Kubernetes knowledge or actionable detail.,What's next,Nodes > What's next,data/kubernetes-website/content/en/docs/concepts/architecture/nodes.md,http://localhost:1313/docs/concepts/architecture/nodes/,60,"## What's next
+
+Learn more about the following:
+
+- Components that make up a node.
+- API definition for Node.
+- Node
+  section of the architecture design document.
+- Graceful/non-graceful node shutdown.
+- Node autoscaling to
+  manage the number and size of nodes in your cluster.
+- Taints and Tolerations.
+- Node Resource Managers.
+- Resource Management for Windows nodes.",gpt-5.6,698.0,142.0,840.0
+109,chunk-c40d3d5762d27ee8,1.0,discard,True,merge_with_next,Heading-only chunk; Contains no technical information; No standalone retrieval value,The chunk consists only of a section heading and provides no substantive Kubernetes resource-unit information.,Resource units in Kubernetes,Resource Management for Pods and Containers > Resource units in Kubernetes,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,5,## Resource units in Kubernetes,gpt-5.6,633.0,66.0,699.0
+123,chunk-ded5410e0ad09ae5,1.0,discard,True,discard,Heading-only chunk; Contains no technical information; Not useful as a standalone retrieval unit,The chunk consists only of a section heading and provides no retrievable Kubernetes guidance or context.,Managing extended resources,Resource Management for Pods and Containers > Extended resources > Managing extended resources,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,4,### Managing extended resources,gpt-5.6,632.0,68.0,700.0
+125,chunk-8367301e8eb76767,1.0,discard,True,discard,Navigation-only cross-reference; No substantive technical information; Excessively short; The referenced Device Plugin link appears to have been stripped or malformed,This chunk only redirects readers to Device Plugin documentation and provides no standalone guidance on managing or advertising device resources.,Device plugin managed resources,Resource Management for Pods and Containers > Extended resources > Managing extended resources > Node-level extended resources > Device plugin managed resources,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,19,"##### Device plugin managed resources
+
+See Device
+Plugin
+for how to advertise device plugin managed resources on each node.",gpt-5.6,660.0,241.0,901.0
+131,chunk-d97e92538b0d0969,1.0,discard,True,merge_with_next,Heading-only chunk; Contains no troubleshooting information; No standalone retrieval value,The chunk consists only of a section heading and provides no technical content.,Troubleshooting,Resource Management for Pods and Containers > Troubleshooting,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,2,## Troubleshooting,gpt-5.6,626.0,63.0,689.0
+134,chunk-5a7627a2ca7795f7,1.0,discard,True,discard,Navigation-only content; No substantive standalone technical information; Referenced resources are not linked in the chunk,This is a short “What’s next” list that only points readers to other topics. It provides no independent Kubernetes guidance and has little retrieval value without the original links.,What's next,Resource Management for Pods and Containers > What's next,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,74,"## What's next
+
+- Get hands-on experience assigning Memory resources to containers and Pods.
+- Get hands-on experience assigning CPU resources to containers and Pods.
+- Read how the API reference defines a container
+  and its resource requirements
+- Read more about the local ephemeral storage
+- Read more about the kube-scheduler configuration reference (v1)
+- Read more about Quality of Service classes for Pods
+- Read more about Extended Resource allocation by DRA",gpt-5.6,715.0,147.0,862.0
+148,chunk-4b939f59105975a5,1.0,discard,True,discard,Heading-only chunk; Contains no technical information; No standalone retrieval value,The chunk consists only of a section heading and provides no content about working with Kubernetes Secrets.,Working with Secrets,Secrets > Working with Secrets,data/kubernetes-website/content/en/docs/concepts/configuration/secret.md,http://localhost:1313/docs/concepts/configuration/secret/,4,## Working with Secrets,gpt-5.6,621.0,65.0,686.0
+159,chunk-28e52fab8bc3f296,1.0,discard,True,discard,Navigation-only content; Excessively short; Provides no instructions for manually specifying imagePullSecrets; Reference to external documentation lacks a usable link in the chunk,The chunk only redirects readers to other documentation and contains no standalone technical guidance or example.,Manually specifying an imagePullSecret,Secrets > Working with Secrets > Container image pull Secrets > Using imagePullSecrets > Manually specifying an imagePullSecret,data/kubernetes-website/content/en/docs/concepts/configuration/secret.md,http://localhost:1313/docs/concepts/configuration/secret/,17,"##### Manually specifying an imagePullSecret
+
+You can learn how to specify `imagePullSecrets` from the
+container images
+documentation.",gpt-5.6,666.0,164.0,830.0
+166,chunk-897db4695c706bba,1.0,discard,True,discard,Navigation-only content; Contains no substantive technical guidance; Referenced resources are not linked in the chunk,This short “What’s next” list only points to other Secret-related resources and provides no standalone Kubernetes knowledge or actionable detail.,What's next,Secrets > What's next,data/kubernetes-website/content/en/docs/concepts/configuration/secret.md,http://localhost:1313/docs/concepts/configuration/secret/,54,"## What's next
+
+- For guidelines to manage and improve the security of your Secrets, refer to
+  Good practices for Kubernetes Secrets.
+- Learn how to manage Secrets using `kubectl`
+- Learn how to manage Secrets using config file
+- Learn how to manage Secrets using kustomize
+- Read the API reference for `Secret`",gpt-5.6,681.0,175.0,856.0
+184,chunk-2b2d0fb67c937baa,1.0,discard,True,discard,Navigation-only content; Contains no substantive technical guidance; Generic “What's next” heading has weak retrieval value,This chunk is only a short list of suggested follow-up topics and provides no standalone Kubernetes knowledge or actionable details.,What's next,The kubectl command-line tool > What's next,data/kubernetes-website/content/en/docs/concepts/overview/kubectl.md,http://localhost:1313/docs/concepts/overview/kubectl/,54,"## What's next
+
+- Read the kubectl reference for syntax and command details.
+- Install kubectl on your machine.
+- Learn about The Kubernetes API that `kubectl` uses.
+- Review Kubernetes Components that make up a cluster.
+- Explore Object Management and declarative configuration.
+- Check the version skew policy for supported version combinations.",gpt-5.6,688.0,143.0,831.0
+197,chunk-e94c6a1ca2f41ef6,1.0,discard,True,discard,Navigation-only content; Contains no substantive technical explanation; Referenced resources are not provided as usable links,This is a short “What’s next” list that only points readers toward other topics. It provides essentially no standalone Kubernetes API knowledge for retrieval.,What's next,The Kubernetes API > What's next,data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md,http://localhost:1313/docs/concepts/overview/kubernetes-api/,64,"## What's next
+
+- Learn how to extend the Kubernetes API by adding your own
+  CustomResourceDefinition.
+- Controlling Access To The Kubernetes API describes
+  how the cluster manages authentication and authorization for API access.
+- Learn about API endpoints, resource types and samples by reading
+  API Reference.
+- Learn about what constitutes a compatible change, and how to change the API, from
+  API changes.",gpt-5.6,702.0,168.0,870.0
+211,chunk-882eddbe5164f356,1.0,discard,True,merge_with_next,Introduction-only content; No examples or substantive technical information; Excessively short and dependent on following chunks,"This chunk only introduces examples that are not included, so it has no standalone retrieval value.",Examples,Recommended Labels > Examples,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/common-labels.md,http://localhost:1313/docs/concepts/overview/working-with-objects/common-labels/,16,"## Examples
+
+To illustrate different ways to use these labels the following examples have varying complexity.",gpt-5.6,635.0,74.0,709.0
+230,chunk-2b151a18bb2f821f,1.0,discard,True,merge_with_next,Heading-only chunk; No technical or standalone information; Likely split from the API section content,The chunk contains only the heading “API” and has no retrievable Kubernetes knowledge.,API,Labels and Selectors > API,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/labels.md,http://localhost:1313/docs/concepts/overview/working-with-objects/labels/,2,## API,gpt-5.6,624.0,71.0,695.0
+477,chunk-085aa19d5590dda6,1.0,discard,True,discard,Navigation-only content; Contains no substantive technical explanation; Referenced resources are not linked in the chunk,"This short “What’s next” list only points toward other topics and documentation. It provides essentially no standalone Kubernetes knowledge, and the absent links further reduce its utility.",What's next,Pod Lifecycle > What's next,data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md,http://localhost:1313/docs/concepts/workloads/pods/pod-lifecycle/,57,"## What's next
+
+- Get hands-on experience
+  attaching handlers to container lifecycle events.
+- Get hands-on experience
+  configuring Liveness, Readiness and Startup Probes.
+- Learn more about container lifecycle hooks.
+- Learn more about sidecar containers.
+- For detailed information about Pod and container status in the API, see
+  the API reference documentation covering
+  `status` for Pod.",gpt-5.6,699.0,181.0,880.0
+491,chunk-ef59563ac550fe81,1.0,discard,True,discard,Navigation-only content; Contains no substantive technical guidance; List items lack links or explanatory context,"This is a short 'What's next' list of related topics rather than standalone Kubernetes knowledge, and the referenced resources are not linked in the chunk.",What's next,Pod Quality of Service Classes > What's next,data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md,http://localhost:1313/docs/concepts/workloads/pods/pod-qos/,61,"## What's next
+
+- Learn about resource management for Pods and Containers.
+- Learn about Node-pressure eviction.
+- Learn about Pod priority and preemption.
+- Learn about Pod disruptions.
+- Learn how to assign memory resources to containers and pods.
+- Learn how to assign CPU resources to containers and pods.
+- Learn how to configure Quality of Service for Pods.",gpt-5.6,691.0,124.0,815.0
+497,chunk-41e5c69a447278d3,1.0,discard,True,discard,Heading-only chunk; Contains no technical information; Not useful as a standalone retrieval unit,The chunk consists only of a section heading and provides no retrievable Kubernetes guidance. It should not remain independently.,When to use each probe,"Liveness, Readiness, and Startup Probes > When to use each probe",data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md,http://localhost:1313/docs/concepts/workloads/pods/probes/,6,## When to use each probe,gpt-5.6,639.0,72.0,711.0
+505,chunk-a7192a0ee85dfb5c,1.0,discard,True,discard,Heading-only chunk; Contains no technical information; Not useful as a standalone retrieval unit,The chunk consists only of a section heading and provides no retrievable Kubernetes knowledge.,Probe mechanism details,"Liveness, Readiness, and Startup Probes > Probe mechanism details",data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md,http://localhost:1313/docs/concepts/workloads/pods/probes/,4,## Probe mechanism details,gpt-5.6,633.0,66.0,699.0
+7,chunk-ad7dce383f98d212,2.0,review,True,merge_with_next,Excessively short; Introductory statement only; Lacks details about specific node components; Likely depends on subsequent content,"This is a section introduction rather than a substantive standalone retrieval unit. It should be merged with the following descriptions of node components such as kubelet, kube-proxy, and the container runtime.",Node components,Cluster Architecture > Node components,data/kubernetes-website/content/en/docs/concepts/architecture/_index.md,http://localhost:1313/docs/concepts/architecture/,18,"## Node components
+
+Node components run on every node, maintaining running pods and providing the Kubernetes runtime environment.",gpt-5.6,635.0,99.0,734.0
+18,chunk-02f7640ca25c67ba,2.0,review,True,rewrite_or_rechunk,Excessively short; Low technical information density; Provides no details about how the listed tools differ,"The chunk is coherent but only makes a generic statement about cluster management tools, offering too little detail to be useful as an independent retrieval unit.",Cluster management tools,Cluster Architecture > Architecture variations > Cluster management tools,data/kubernetes-website/content/en/docs/concepts/architecture/_index.md,http://localhost:1313/docs/concepts/architecture/,28,"### Cluster management tools
+
+Tools like kubeadm, kops, and Kubespray offer different approaches to deploying and managing clusters,
+each with its own method of component layout and management.",gpt-5.6,657.0,193.0,850.0
+35,chunk-f85c9d57a7106837,2.0,review,True,merge_with_next,Introduction-only content; Excessively short; Does not specify any required permissions or API objects; Depends on subsequent content,This is only a section introduction and provides no actionable authorization details. It has little standalone retrieval value and should be merged with the following permission breakdown.,Authorization,Cloud Controller Manager > Authorization,data/kubernetes-website/content/en/docs/concepts/architecture/cloud-controller.md,http://localhost:1313/docs/concepts/architecture/cloud-controller/,24,"## Authorization
+
+This section breaks down the access that the cloud controller manager requires
+on various API objects, in order to perform its operations.",gpt-5.6,642.0,88.0,730.0
+41,chunk-4221ab6a18013839,2.0,review,True,merge_with_next,Introduction-only content; Excessively short; Does not describe any actual communication paths or hardening guidance,This chunk only states the document's scope and intent. It has little standalone technical value and depends on subsequent sections for actionable Kubernetes information.,Communication between Nodes and the Control Plane,Communication between Nodes and the Control Plane,data/kubernetes-website/content/en/docs/concepts/architecture/control-plane-node-communication.md,http://localhost:1313/docs/concepts/architecture/control-plane-node-communication/,57,"# Communication between Nodes and the Control Plane
+
+This document catalogs the communication paths between the API server
+and the Kubernetes cluster.
+The intent is to allow users to customize their installation to harden the network configuration
+such that the cluster can be run on an untrusted network (or on fully public IPs on a cloud
+provider).",gpt-5.6,691.0,148.0,839.0
+116,chunk-976dd08b79754292,2.0,review,True,merge_with_next,Introduction-only content; Ends before listing or explaining the two resizing approaches; Excessively short and dependent on the following chunk,"The chunk provides minimal context but no actionable technical detail; the promised resizing approaches are missing, so it is not useful as an independent retrieval unit.",Resizing container resources,Resource Management for Pods and Containers > How Kubernetes applies resource requests and limits > Resizing container resources,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,31,"### Resizing container resources
+
+After creating a Pod, you may need to adjust its CPU or memory resources based on
+actual usage patterns. Kubernetes provides two approaches for resizing Pod resources:",gpt-5.6,669.0,89.0,758.0
+124,chunk-6f3b9df62323b1a5,2.0,review,True,merge_with_next,Excessively short; Provides only a definition with little technical detail; Likely depends on adjacent content for explanation or examples,The chunk is coherent but has minimal standalone retrieval value; it only states that node-level extended resources are tied to nodes.,Node-level extended resources,Resource Management for Pods and Containers > Extended resources > Managing extended resources > Node-level extended resources,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,11,"#### Node-level extended resources
+
+Node-level extended resources are tied to nodes.",gpt-5.6,651.0,84.0,735.0
+130,chunk-021e53f0a2612152,2.0,review,True,merge_with_previous,Excessively short and low in technical detail; The concluding “See PID Limiting” reference has no usable link or explanation; Provides only a high-level definition without configuration guidance,"The chunk identifies the purpose of PID limits, but has little standalone retrieval value and depends on an unresolved external reference for substantive information.",PID limiting,Resource Management for Pods and Containers > PID limiting,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,31,"## PID limiting
+
+Process ID (PID) limits allow for the configuration of a kubelet
+to limit the number of PIDs that a given Pod can consume. See
+PID Limiting for information.",gpt-5.6,663.0,250.0,913.0
+149,chunk-f41d52e8e01d15f7,2.0,review,True,merge_with_next,Excessively short; Introductory list without procedures or examples; Depends on adjacent sections for actionable details,"The chunk names three Secret creation methods but provides no commands, configuration, or guidance. It has limited standalone retrieval value and should be merged with the following procedural content.",Creating a Secret,Secrets > Working with Secrets > Creating a Secret,data/kubernetes-website/content/en/docs/concepts/configuration/secret.md,http://localhost:1313/docs/concepts/configuration/secret/,25,"### Creating a Secret
+
+There are several options to create a Secret:
+
+- Use `kubectl`
+- Use a configuration file
+- Use the Kustomize tool",gpt-5.6,656.0,90.0,746.0
+171,chunk-938e54eb862d5300,2.0,review,True,merge_with_next,Excessively short; Mostly introductory content; Ends with an incomplete transition to the component list; Limited standalone technical value,This chunk only introduces the topic and ends at a broken section boundary before providing any component details. It is not useful as an independent retrieval unit.,Kubernetes Components,Kubernetes Components,data/kubernetes-website/content/en/docs/concepts/overview/components.md,http://localhost:1313/docs/concepts/overview/components/,37,"# Kubernetes Components
+
+An overview of the key components that make up a Kubernetes cluster.
+
+This page provides a high-level overview of the essential components that make up a Kubernetes cluster.
+
+The components of a Kubernetes cluster",gpt-5.6,652.0,127.0,779.0
+172,chunk-f08e2c8ddf4da7ae,2.0,review,True,merge_with_next,Excessively short; Introductory/transition-only content; Does not actually describe the referenced main components,The chunk provides only a basic cluster composition statement and introduces a component overview that is missing. It has limited standalone retrieval value and should be merged with the following component descriptions.,Core Components,Kubernetes Components > Core Components,data/kubernetes-website/content/en/docs/concepts/overview/components.md,http://localhost:1313/docs/concepts/overview/components/,25,"## Core Components
+
+A Kubernetes cluster consists of a control plane and one or more worker nodes.
+Here's a brief overview of the main components:",gpt-5.6,644.0,91.0,735.0
+176,chunk-7b94f3ba0daecfc5,2.0,review,True,merge_with_previous,Excessively short and generic; Depends on prior context for “these components”; Primarily redirects readers to another page; Contains little standalone technical detail,"The chunk states only that Kubernetes architecture is flexible and then points elsewhere. It lacks concrete architectural guidance and depends on surrounding component context, so it is weak as an independent retrieval unit.",Flexibility in Architecture,Kubernetes Components > Flexibility in Architecture,data/kubernetes-website/content/en/docs/concepts/overview/components.md,http://localhost:1313/docs/concepts/overview/components/,52,"## Flexibility in Architecture
+
+Kubernetes allows for flexibility in how these components are deployed and managed.
+The architecture can be adapted to various needs, from small development environments
+to large-scale production deployments.
+
+For more detailed information about each component and various ways to configure your
+cluster architecture, see the Cluster Architecture page.",gpt-5.6,683.0,201.0,884.0
+198,chunk-e260bc64062a6dc2,2.0,review,True,merge_with_next,Introductory overview with little standalone technical detail; Excessively short for an independent retrieval unit; Likely depends on following content about the Kubernetes object model and YAML representation,"The chunk provides a basic definition and page summary, but lacks enough detail to answer substantive questions independently. It should be combined with the next section on Kubernetes objects or their API/YAML representation.",Objects In Kubernetes,Objects In Kubernetes,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/_index.md,http://localhost:1313/docs/concepts/overview/working-with-objects/,58,"# Objects In Kubernetes
+
+Kubernetes objects are persistent entities in the Kubernetes system. Kubernetes uses these entities to represent the state of your cluster. Learn about the Kubernetes object model and how to work with these objects.
+
+This page explains how Kubernetes objects are represented in the Kubernetes API, and how you can
+express them in `.yaml` format.",gpt-5.6,686.0,196.0,882.0
+204,chunk-4ca1f694b2e40a9f,2.0,discard,True,discard,Primarily a navigation and further-reading list; Contains little substantive technical information; Referenced resources are presented without usable link targets or explanatory context,This “What’s next” chunk mainly lists related Kubernetes topics and provides only a brief statement about using kubectl to manage objects. It has little value as an independent retrieval unit.,What's next,Objects In Kubernetes > What's next,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/_index.md,http://localhost:1313/docs/concepts/overview/working-with-objects/,119,"## What's next
+
+If you're new to Kubernetes, read more about the following:
+
+- Pods which are the most important basic Kubernetes objects.
+- Deployment objects.
+- Controllers in Kubernetes.
+- kubectl and kubectl commands.
+
+Kubernetes Object Management
+explains how to use `kubectl` to manage objects.
+You might need to install kubectl if you don't already have it available.
+
+To learn about the Kubernetes API in general, visit:
+
+- Kubernetes API overview
+
+To learn about objects in Kubernetes in mor",gpt-5.6,782.0,201.0,983.0
+235,chunk-01a6c8e82cb677b3,2.0,review,True,merge_with_previous,Excessively short; Provides only a high-level use case without explaining node selection mechanisms; Depends on external documentation for actionable detail,"The chunk states that labels can constrain pod scheduling to nodes, but it is too brief and referential to be a strong standalone retrieval unit.",Selecting sets of nodes,Labels and Selectors > API > Set references in API objects > Selecting sets of nodes,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/labels.md,http://localhost:1313/docs/concepts/overview/working-with-objects/labels/,34,"#### Selecting sets of nodes
+
+One use case for selecting over labels is to constrain the set of nodes onto which
+a pod can schedule. See the documentation on
+node selection for more information.",gpt-5.6,675.0,303.0,978.0
+255,chunk-13baf29df0259c40,2.0,review,True,merge_with_next,Introduction-only content; Does not describe or enumerate the object management approaches; Too short for a useful standalone retrieval unit; References the Kubectl book without a link or further context,This chunk only introduces the topic and provides little actionable Kubernetes information. It depends on subsequent content to explain the management approaches.,Kubernetes Object Management,Kubernetes Object Management,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/object-management.md,http://localhost:1313/docs/concepts/overview/working-with-objects/object-management/,38,"# Kubernetes Object Management
+
+The `kubectl` command-line tool supports several different ways to create and manage
+Kubernetes objects. This document provides an overview of the different
+approaches. Read the Kubectl book for
+details of managing objects by Kubectl.",gpt-5.6,672.0,163.0,835.0
+311,chunk-ff66da1c0b628fd5,2.0,discard,True,discard,"Excessively short; Primarily a cross-reference rather than substantive documentation; The phrase “Read Virtual IPs and Service Proxies explains” is grammatically incomplete, likely due to a missing link","The chunk only points readers to another resource and does not explain the virtual IP addressing mechanism, so it has little standalone retrieval value.",Virtual IP addressing mechanism,Service > Virtual IP addressing mechanism,data/kubernetes-website/content/en/docs/concepts/services-networking/service.md,http://localhost:1313/docs/concepts/services-networking/service/,25,"## Virtual IP addressing mechanism
+
+Read Virtual IPs and Service Proxies explains the
+mechanism Kubernetes provides to expose a Service with a virtual IP address.",gpt-5.6,650.0,231.0,881.0
+312,chunk-6d62c034549fc239,2.0,review,True,merge_with_previous,Excessively short and introductory; Provides field names but no explanation of their behavior or valid values; The reference to “Traffic Policies” is not a usable link or self-contained detail,"The chunk identifies two relevant Service fields and their general purpose, but lacks enough detail to function well as an independent retrieval unit.",Traffic policies,Service > Virtual IP addressing mechanism > Traffic policies,data/kubernetes-website/content/en/docs/concepts/services-networking/service.md,http://localhost:1313/docs/concepts/services-networking/service/,27,"### Traffic policies
+
+You can set the `.spec.internalTrafficPolicy` and `.spec.externalTrafficPolicy` fields
+to control how Kubernetes routes traffic to healthy (“ready”) backends.
+
+See Traffic Policies for more details.",gpt-5.6,662.0,348.0,1010.0
+316,chunk-4e287b9b73ace844,2.0,discard,True,merge_with_next,Excessively short; Contains only a basic statement that Service is a top-level REST API resource; Refers to more details without providing a link or substantive information,The chunk has minimal standalone retrieval value and ends with an incomplete pointer to unspecified details. It should be combined with adjacent Service API documentation.,API Object,Service > API Object,data/kubernetes-website/content/en/docs/concepts/services-networking/service.md,http://localhost:1313/docs/concepts/services-networking/service/,23,"## API Object
+
+Service is a top-level resource in the Kubernetes REST API. You can find more details
+about the Service API object.",gpt-5.6,642.0,161.0,803.0
+317,chunk-fb2b64c9b19a0b57,2.0,discard,True,merge_with_previous,Primarily a navigation/“What's next” list; Very little standalone technical content; Several references appear as plain titles without usable link targets,This chunk mainly directs readers to other resources and provides only brief descriptions of Ingress and Gateway. It has insufficient technical substance to serve as an independent retrieval unit.,What's next,Service > What's next,data/kubernetes-website/content/en/docs/concepts/services-networking/service.md,http://localhost:1313/docs/concepts/services-networking/service/,81,"## What's next
+
+Learn more about Services and how they fit into Kubernetes:
+
+- Follow the Connecting Applications with Services
+  tutorial.
+- Read about Ingress, which
+  exposes HTTP and HTTPS routes from outside the cluster to Services within
+  your cluster.
+- Read about Gateway, an extension to
+  Kubernetes that provides more flexibility than Ingress.
+
+For more context, read the following:
+
+- Virtual IPs and Service Proxies
+- EndpointSlices
+- Service API reference
+- EndpointSlice API reference",gpt-5.6,727.0,231.0,958.0
+331,chunk-1ff9681c3e6363b7,2.0,review,True,merge_with_next,Excessively short; Introductory summary only; Lacks details about status conditions or how to identify each state,The chunk names the possible Deployment lifecycle states but provides too little detail to be useful as an independent retrieval unit. It likely introduces the following status subsections.,Deployment status,Deployments > Deployment status,data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md,http://localhost:1313/docs/concepts/workloads/controllers/deployment/,31,"## Deployment status
+
+A Deployment enters various states during its lifecycle. It can be progressing while
+rolling out a new ReplicaSet, it can be complete, or it can fail to progress.",gpt-5.6,656.0,155.0,811.0
+366,chunk-851400fb7be9e9e3,2.0,review,True,merge_with_next,Excessively short; Introductory statement with little technical detail; Likely depends on adjacent content for explanation,The chunk states only a high-level property of Pods and does not explain how containers share data or communicate. It has limited standalone retrieval value and should be combined with the following explanatory section.,Resource sharing and communication,Pods > Resource sharing and communication,data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md,http://localhost:1313/docs/concepts/workloads/pods/,15,"## Resource sharing and communication
+
+Pods enable data sharing and communication among their constituent
+containers.",gpt-5.6,639.0,95.0,734.0
+374,chunk-6d2bb36ae627d16c,2.0,discard,True,discard,Mostly a navigation-style list of further reading; Low standalone technical information density; References other pages and systems without explanations or usable links,This “What’s next” section primarily directs readers to other topics and provides little substantive Kubernetes guidance on its own. It is not a strong independent retrieval unit.,What's next,Pods > What's next,data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md,http://localhost:1313/docs/concepts/workloads/pods/,155,"## What's next
+
+- Learn about the lifecycle of a Pod.
+- Read about PodDisruptionBudget
+  and how you can use it to manage application availability during disruptions.
+- Pod is a top-level resource in the Kubernetes REST API.
+  The
+  Pod
+  object definition describes the object in detail.
+- The Distributed System Toolkit: Patterns for Composite Containers explains common layouts for Pods with more than one container.
+- Read about Pod topology spread constraints
+- Read Advanced Pod Configuration t",gpt-5.6,821.0,208.0,1029.0
+375,chunk-5592d19e1df3d010,2.0,review,True,merge_with_next,Excessively short; Introductory summary only; Contains no substantive configuration guidance,This chunk only lists topics covered by the page and provides little standalone technical value. It should be combined with the following substantive section.,Advanced Pod Configuration,Advanced Pod Configuration,data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md,http://localhost:1313/docs/concepts/workloads/pods/advanced-pod-config/,23,"# Advanced Pod Configuration
+
+This page covers advanced Pod configuration topics including PriorityClasses, RuntimeClasses,
+security context within Pods, and introduces aspects of scheduling.",gpt-5.6,650.0,121.0,771.0
+382,chunk-4248502fa01f0b95,2.0,review,True,merge_with_next,"Excessively short; Introduction-only content; Provides no concrete configuration fields, examples, or operational guidance",The chunk only states that security contexts control Pod and container security settings. It does not explain how to configure them and is too sparse to serve as an independent retrieval unit.,Pod and container level security context configuration,Advanced Pod Configuration > Pod and container level security context configuration,data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md,http://localhost:1313/docs/concepts/workloads/pods/advanced-pod-config/,26,"## Pod and container level security context configuration
+
+The `Security context` field in the Pod specification provides granular control over security settings for Pods and containers.",gpt-5.6,661.0,144.0,805.0
+383,chunk-18c81f3a859c86b8,2.0,review,True,merge_with_next,Introduction-only content; The promised Pod-level securityContext example is missing; Ends with a dangling lead-in and has little standalone technical value,This chunk only introduces Pod-wide securityContext and depends on the following example for useful Kubernetes guidance.,Pod-wide securityContext,Advanced Pod Configuration > Pod and container level security context configuration > Pod-wide securityContext,data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md,http://localhost:1313/docs/concepts/workloads/pods/advanced-pod-config/,36,"### Pod-wide securityContext
+
+Some aspects of security apply to the whole Pod; for other aspects,
+you might want to set a default, without any container-level overrides.
+
+Here's an example of using `securityContext` at the Pod level:",gpt-5.6,683.0,118.0,801.0
+385,chunk-2d446f6be22f5f9a,2.0,review,True,merge_with_next,Excessively short; Ends with a reference to an example that is not included; Limited standalone technical value,This is only an introduction to container-level security contexts and depends on the following chunk for the promised example.,Container-level security context,Advanced Pod Configuration > Pod and container level security context configuration > Container-level security context,data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md,http://localhost:1313/docs/concepts/workloads/pods/advanced-pod-config/,18,"### Container-level security context
+
+You can specify the security context just for a specific container.
+Here's an example:",gpt-5.6,658.0,138.0,796.0
+388,chunk-fefeb8f92a1f15c3,2.0,discard,True,merge_with_next,Excessively short; Introductory statement only; Provides no details about the scheduling mechanisms; Likely should be merged with the following section,"This chunk is only a section heading and a generic introductory sentence, so it has little standalone retrieval value without the subsequent content describing scheduling controls.",Influencing Pod scheduling decisions,Advanced Pod Configuration > Influencing Pod scheduling decisions,data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md,http://localhost:1313/docs/concepts/workloads/pods/advanced-pod-config/,18,"## Influencing Pod scheduling decisions
+
+Kubernetes provides several mechanisms to control which nodes your Pods are scheduled on.",gpt-5.6,651.0,92.0,743.0
+394,chunk-9c753768329f2a73,2.0,review,True,merge_with_next,Introduction-only content; Excessive shortness; Contains little standalone technical information,"The chunk only identifies the intended audiences and motivation for learning about Pod disruptions. It lacks definitions, examples, or actionable Kubernetes details and should be combined with the following substantive section.",Disruptions,Disruptions,data/kubernetes-website/content/en/docs/concepts/workloads/pods/disruptions.md,http://localhost:1313/docs/concepts/workloads/pods/disruptions/,46,"# Disruptions
+
+This guide is for application owners who want to build
+highly available applications, and thus need to understand
+what types of disruptions can happen to Pods.
+
+It is also for cluster administrators who want to perform automated
+cluster actions, like upgrading and autoscaling clusters.",gpt-5.6,675.0,143.0,818.0
+403,chunk-1656ded15991bdca,2.0,review,True,merge_with_next,"The chunk is introductory and does not include the promised list of available fields.; It provides only a brief distinction between `fieldRef` and `resourceFieldRef`, limiting standalone usefulness.; The section boundary likely separates this introduction from essential following content.",Mostly transitional content; it should be combined with the subsequent field listings to form a useful retrieval unit.,Available fields,Downward API > Available fields,data/kubernetes-website/content/en/docs/concepts/workloads/pods/downward-api.md,http://localhost:1313/docs/concepts/workloads/pods/downward-api/,58,"## Available fields
+
+Only some Kubernetes API fields are available through the downward API. This
+section lists which fields you can make available.
+
+You can pass information from available Pod-level fields using `fieldRef`.
+At the API level, the `spec` for a Pod always defines at least one
+Container.
+You can pass information from available Container-level fields using
+`resourceFieldRef`.",gpt-5.6,694.0,185.0,879.0
+427,chunk-5d6b5d60a01d775d,2.0,review,True,merge_with_next,Introduction-only content; Excessively short; Depends on subsequent content to identify or explain the conditions,"This chunk only introduces a list of special Pod conditions but does not name or explain any of them, so it has little standalone retrieval value.",Other Pod conditions,Pod Conditions > Other Pod conditions,data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-condition.md,http://localhost:1313/docs/concepts/workloads/pods/pod-condition/,26,"## Other Pod conditions
+
+The following conditions are not part of the normal Pod lifecycle progression.
+They are set in response to specific operations or events.",gpt-5.6,652.0,83.0,735.0
+461,chunk-e54cd5fc0da5d25f,2.0,review,True,merge_with_next,The chunk ends with an incomplete lead-in to two resizing approaches that are not included.; It is very short and provides only introductory information.; The two feature-state declarations are potentially confusing without context.,"The chunk states that Pod CPU and memory can be changed after creation, but it stops immediately before the substantive resizing approaches, so it has limited standalone retrieval value.",Resizing Pods,Pod Lifecycle > Resizing Pods,data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md,http://localhost:1313/docs/concepts/workloads/pods/pod-lifecycle/,57,"## Resizing Pods
+
+FEATURE STATE:
+`Kubernetes v1.35 [stable]`(enabled by default)
+
+FEATURE STATE:
+`Kubernetes v1.36 [beta]`(enabled by default)
+
+Kubernetes supports changing the CPU and memory resources allocated to Pods
+after they are created. (For other infrastructure resources, you would need to
+use different techniques specific to those resources.) There are two main
+approaches to resizing CPU and memory:",gpt-5.6,715.0,186.0,901.0
+493,chunk-b19deeb6a12b794b,2.0,review,True,merge_with_next,Excessively short; Lists probe types without explaining their purposes; Introductory content that depends on adjacent sections for substantive detail,"The chunk provides a correct taxonomy but little standalone technical value. It should be merged with the following definitions of startup, liveness, and readiness probes.",Types of probe,"Liveness, Readiness, and Startup Probes > Types of probe",data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md,http://localhost:1313/docs/concepts/workloads/pods/probes/,33,"## Types of probe
+
+The kubelet can optionally perform and react to three kinds of probes on running
+containers, each serving a different purpose:
+
+- Startup probe
+- Liveness probe
+- Readiness probe",gpt-5.6,670.0,204.0,874.0
+1,chunk-36d6ca165805fa02,3.0,review,True,rewrite_or_rechunk,Introductory section does not identify or describe the individual control plane components; Relatively short and depends on subsequent component-specific sections for completeness; The kubeadm high-availability reference is plain text rather than a usable link,"Provides useful standalone context about control plane responsibilities and typical placement, but the title implies component details that are absent. It functions mainly as an introduction to following subsections.",Control plane components,Cluster Architecture > Control plane components,data/kubernetes-website/content/en/docs/concepts/architecture/_index.md,http://localhost:1313/docs/concepts/architecture/,94,"## Control plane components
+
+The control plane's components make global decisions about the cluster (for example, scheduling),
+as well as detecting and responding to cluster events (for example, starting up a new
+pod when a Deployment's
+`replicas` field is unsatisfied).
+
+Control plane components can be run on any machine in the cluster. However, for simplicity, setup scripts
+typically start all control plane components on the same machine, and do not run user containers on this machine.
+See Crea",gpt-5.6,734.0,284.0,1018.0
+13,chunk-0d4c422f93da8976,3.0,review,True,merge_with_next,Excessively short; Limited technical detail for independent retrieval,"The chunk is coherent and self-contained, but provides only a high-level one-sentence definition with little standalone retrieval value.",Container resource monitoring,Cluster Architecture > Addons > Container resource monitoring,data/kubernetes-website/content/en/docs/concepts/architecture/_index.md,http://localhost:1313/docs/concepts/architecture/,25,"### Container resource monitoring
+
+Container Resource Monitoring
+records generic time-series metrics about containers in a central database, and provides a UI for browsing that data.",gpt-5.6,651.0,238.0,889.0
+14,chunk-5b881e7a9b7cfbbd,3.0,review,True,merge_with_next,Excessively short; Provides only a high-level definition without implementation details or examples,"The chunk is coherent and self-contained, but its standalone retrieval value is limited to a brief definition of cluster-level logging. It would be more useful merged with adjacent addon or logging content.",Cluster-level Logging,Cluster Architecture > Addons > Cluster-level Logging,data/kubernetes-website/content/en/docs/concepts/architecture/_index.md,http://localhost:1313/docs/concepts/architecture/,22,"### Cluster-level Logging
+
+A cluster-level logging mechanism is responsible
+for saving container logs to a central log store with a search/browsing interface.",gpt-5.6,653.0,89.0,742.0
+23,chunk-299842ba3479c077,3.0,review,True,merge_with_next,"Excessively short; Depends on a referenced section for the actual verification procedure; The reference to ""Identify cgroup version on Linux nodes"" is not linked",The chunk provides a valid recommendation but little standalone technical detail; its verification guidance depends on another section. It would be more useful merged with the referenced identification procedure.,Using cgroup v2,About cgroup v2 > Using cgroup v2,data/kubernetes-website/content/en/docs/concepts/architecture/cgroups.md,http://localhost:1313/docs/concepts/architecture/cgroups/,41,"## Using cgroup v2
+
+The recommended way to use cgroup v2 is to use a Linux distribution that
+enables and uses cgroup v2 by default.
+
+To check if your distribution uses cgroup v2, refer to Identify cgroup version on Linux nodes.",gpt-5.6,678.0,158.0,836.0
+40,chunk-7212706550351f12,3.0,review,True,merge_with_previous,Primarily a next-steps/navigation section; References “this document” and named resources without links or sufficient local context; Some implementation detail is useful but depends on the preceding Cloud Controller Manager discussion,"The chunk contains useful facts about the CloudProvider Go interface and the separation of shared versus provider-specific controllers, but much of it is navigational and context-dependent. It would be stronger merged with the preceding conceptual content or rewritten with explicit links and context.",What's next,Cloud Controller Manager > What's next,data/kubernetes-website/content/en/docs/concepts/architecture/cloud-controller.md,http://localhost:1313/docs/concepts/architecture/cloud-controller/,142,"## What's next
+
+- Cloud Controller Manager Administration
+  has instructions on running and managing the cloud controller manager.
+- To upgrade a HA control plane to use the cloud controller manager, see
+  Migrate Replicated Control Plane To Use Cloud Controller Manager.
+- Want to know how to implement your own cloud controller manager, or extend an existing project?
+
+  - The cloud controller manager uses Go interfaces, specifically, `CloudProvider` interface defined in
+    `cloud.go`
+    from k",gpt-5.6,810.0,243.0,1053.0
+43,chunk-2355b661288faaf5,3.0,review,True,merge_with_next,Brief introductory summary with limited technical detail; The two communication paths are named but not explained,"The chunk is coherent and answers what the two control-plane-to-node communication paths are, but it is too brief and introductory to be a strong standalone retrieval unit. It would benefit from adjacent details about kubelet and API server proxy communication.",Control plane to node,Communication between Nodes and the Control Plane > Control plane to node,data/kubernetes-website/content/en/docs/concepts/architecture/control-plane-node-communication.md,http://localhost:1313/docs/concepts/architecture/control-plane-node-communication/,59,"## Control plane to node
+
+There are two primary communication paths from the control plane (the API server) to the nodes.
+The first is from the API server to the kubelet process which runs on each node in the cluster.
+The second is from the API server to any node, pod, or service through the API server's *proxy*
+functionality.",gpt-5.6,698.0,213.0,911.0
+49,chunk-ceaeedca64b406a3,3.0,review,True,merge_with_next,Introductory analogy only; No Kubernetes-specific controller information; Too short to provide substantial standalone retrieval value,"The thermostat analogy clearly explains desired versus current state, but the chunk does not connect the control-loop concept to Kubernetes controllers. It is better used as context for the following controller explanation.",Controllers,Controllers,data/kubernetes-website/content/en/docs/concepts/architecture/controller.md,http://localhost:1313/docs/concepts/architecture/controller/,73,"# Controllers
+
+In robotics and automation, a *control loop* is
+a non-terminating loop that regulates the state of a system.
+
+Here is one example of a control loop: a thermostat in a room.
+
+When you set the temperature, that's telling the thermostat
+about your *desired state*. The actual room temperature is the
+*current state*. The thermostat acts to bring the current state
+closer to the desired state, by turning equipment on or off.",gpt-5.6,703.0,165.0,868.0
+53,chunk-a63085d8f6a92416,3.0,review,True,merge_with_previous,"The heading promises a comparison of desired and current state, but the body does not explicitly define either concept or explain how controllers reconcile them.; The chunk is short and depends on preceding controller-pattern context for its full meaning.","It provides a useful point about Kubernetes tolerating continuous change, but it is not fully self-contained and would be stronger alongside the preceding explanation of controller reconciliation.",Desired versus current state,Controllers > Desired versus current state,data/kubernetes-website/content/en/docs/concepts/architecture/controller.md,http://localhost:1313/docs/concepts/architecture/controller/,74,"## Desired versus current state
+
+Kubernetes takes a cloud-native view of systems, and is able to handle
+constant change.
+
+Your cluster could be changing at any point as work happens and
+control loops automatically fix failures. This means that,
+potentially, your cluster never reaches a stable state.
+
+As long as the controllers for your cluster are running and able to make
+useful changes, it doesn't matter if the overall state is stable or not.",gpt-5.6,707.0,372.0,1079.0
+61,chunk-a7296f908993df9e,3.0,review,True,merge_with_next,Excessively short with limited standalone technical detail; Ends with an unresolved cross-reference rather than explaining how to configure orphan deletion,"The chunk provides a clear, useful definition of orphaned dependents and states the default behavior, but it lacks the procedure or configuration needed to override that behavior.",Orphaned dependents,Garbage Collection > Cascading deletion > Orphaned dependents,data/kubernetes-website/content/en/docs/concepts/architecture/garbage-collection.md,http://localhost:1313/docs/concepts/architecture/garbage-collection/,37,"### Orphaned dependents
+
+When Kubernetes deletes an owner object, the dependents left behind are called
+*orphan* objects. By default, Kubernetes deletes dependent objects. To learn how
+to override this behaviour, see Delete owner objects and orphan dependents.",gpt-5.6,681.0,361.0,1042.0
+73,chunk-9b46c13516b9f4ff,3.0,review,True,rewrite_or_rechunk,"The shell command is not directly executable: comments interrupt line continuations, several argument lines lack trailing backslashes, and multiple flags have trailing commas.; No Kubernetes version or feature-gate maturity context is provided.","The chunk provides useful, focused configuration for enabling mixed-version proxying, but the malformed command example could mislead users and should be corrected before use as a standalone retrieval unit.",Enabling Peer-aggregated Discovery and Mixed Version Proxy,Mixed Version Proxy > Enabling Peer-aggregated Discovery and Mixed Version Proxy,data/kubernetes-website/content/en/docs/concepts/architecture/mixed-version-proxy.md,http://localhost:1313/docs/concepts/architecture/mixed-version-proxy/,114,"## Enabling Peer-aggregated Discovery and Mixed Version Proxy
+
+Ensure that `UnknownVersionInteroperabilityProxy` feature gate
+is enabled when you start the API Server:
+
+```
+kube-apiserver \
+--feature-gates=UnknownVersionInteroperabilityProxy=true \
+# required command line arguments for this feature
+--peer-ca-file=<path to kube-apiserver CA cert>
+--proxy-client-cert-file=<path to aggregator proxy cert>,
+--proxy-client-key-file=<path to aggregator proxy key>,
+--requestheader-client-ca-file=<path t",gpt-5.6,857.0,306.0,1163.0
+89,chunk-260c727d7a508ba5,3.0,review,True,merge_with_next,Very short and only briefly describes the feature; Depends on a referenced topology-management document for practical details; The “See Control Topology Management Policies on a Node” reference is not presented as a usable link,"The chunk provides a correct, self-contained summary that kubelet can use topology hints for resource assignment, but it has limited standalone depth and primarily redirects readers elsewhere.",Node topology,Nodes > Node topology,data/kubernetes-website/content/en/docs/concepts/architecture/nodes.md,http://localhost:1313/docs/concepts/architecture/nodes/,41,"## Node topology
+
+FEATURE STATE:
+`Kubernetes v1.27 [stable]`(enabled by default)
+
+If you have enabled the `TopologyManager`
+feature gate, then
+the kubelet can use topology hints when making resource assignment decisions.
+See Control Topology Management Policies on a Node
+for more information.",gpt-5.6,678.0,280.0,958.0
+91,chunk-ca5f4e382d6290d3,3.0,review,True,merge_with_next,Excessively short; Provides only a high-level overview without explaining self-healing mechanisms,"The chunk is coherent and self-contained, but its limited detail makes it weak as an independent retrieval unit. It would be more useful when combined with the following section describing specific self-healing behaviors.",Kubernetes Self-Healing,Kubernetes Self-Healing,data/kubernetes-website/content/en/docs/concepts/architecture/self-healing.md,http://localhost:1313/docs/concepts/architecture/self-healing/,40,"# Kubernetes Self-Healing
+
+Kubernetes is designed with self-healing capabilities that help maintain the health and availability of workloads.
+It automatically replaces failed containers, reschedules workloads when nodes become unavailable, and ensures that the desired state of the system is maintained.",gpt-5.6,669.0,159.0,828.0
+93,chunk-6e7936a28d025e1a,3.0,review,True,merge_with_previous,Excessively short; Provides only high-level caveats with limited technical detail,"The chunk is coherent and useful as a brief summary of Kubernetes self-healing limitations, but it has limited standalone retrieval value and would be stronger merged with the preceding self-healing content.",Considerations,Kubernetes Self-Healing > Considerations,data/kubernetes-website/content/en/docs/concepts/architecture/self-healing.md,http://localhost:1313/docs/concepts/architecture/self-healing/,31,"## Considerations
+
+- **Storage Failures:** If a persistent volume becomes unavailable, recovery steps may be required.
+- **Application Errors:** Kubernetes can restart containers, but underlying application issues must be addressed separately.",gpt-5.6,662.0,187.0,849.0
+98,chunk-bc47abc40e999120,3.0,review,True,merge_with_next,"Mostly introductory and low in technical detail; The statement that a ConfigMap can be used ""separately"" is vague; Would benefit from concrete usage details or examples","The chunk is coherent and identifies several ConfigMap usage patterns, but it is brief, general, and provides limited standalone guidance. It would be more useful when merged with the following detailed usage section.",Using ConfigMaps,ConfigMaps > Using ConfigMaps,data/kubernetes-website/content/en/docs/concepts/configuration/configmap.md,http://localhost:1313/docs/concepts/configuration/configmap/,88,"## Using ConfigMaps
+
+ConfigMaps can be mounted as data volumes. ConfigMaps can also be used by other
+parts of the system, without being directly exposed to the Pod. For example,
+ConfigMaps can hold data that other parts of the system should use for configuration.
+
+The most common way to use ConfigMaps is to configure settings for
+containers running in a Pod in the same namespace. You can also use a
+ConfigMap separately.
+
+For example, you
+might encounter addons
+or operators that
+adjust their beha",gpt-5.6,726.0,191.0,917.0
+106,chunk-fa0bf88c74a573f6,3.0,review,True,rewrite_or_rechunk,The final paragraph about compute resources and API resources is unrelated to huge pages and appears to belong to a neighboring section.; The chunk boundary reduces topical coherence despite the useful huge-page explanation.,"The huge-pages content is concise, technically useful, and mostly self-contained, including an allocation example and the no-overcommit constraint. However, the appended generic definition of compute and API resources is off-topic and should be separated.",Huge pages,Resource Management for Pods and Containers > Resource types > Huge pages,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,138,"### Huge pages
+
+For Linux workloads, you can specify *huge page* resources.
+Huge pages are a Linux-specific feature where the node kernel allocates blocks of memory
+that are much larger than the default page size.
+
+For example, on a system where the default page size is 4KiB, you could specify a limit,
+`hugepages-2Mi: 80Mi`. If the container tries allocating over 40 2MiB huge pages (a
+total of 80 MiB), that allocation fails.
+
+#### Note:
+
+You cannot overcommit `hugepages-*` resources.
+This is dif",gpt-5.6,828.0,217.0,1045.0
+108,chunk-6d9c122ab0ed7480,3.0,review,True,rewrite_or_rechunk,"Version inconsistency: the feature state says Kubernetes v1.34 beta, while the body states “Kubernetes 1.36 only supports” the listed resource types.; Awkward formatting in “cpu and / or memory and / or hugepages” reduces readability.","The chunk is otherwise self-contained and technically useful, explaining Pod-level resource budgets, supported resource types, benefits, and relevant fields. The conflicting Kubernetes versions should be verified before retrieval use.",Pod-level resource specification,Resource Management for Pods and Containers > Pod-level resource specification,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,141,"## Pod-level resource specification
+
+FEATURE STATE:
+`Kubernetes v1.34 [beta]`(enabled by default)
+
+Provided your cluster has the `PodLevelResources`
+feature gate enabled,
+you can specify resource requests and limits at
+the Pod level. At the Pod level, Kubernetes 1.36
+only supports resource requests or limits for specific resource types: `cpu` and /
+or `memory` and / or `hugepages`. With this feature, Kubernetes allows you to declare an overall resource
+budget for the Pod, which is especially hel",gpt-5.6,858.0,252.0,1110.0
+112,chunk-05ccc1b26ce23756,3.0,review,True,rewrite_or_rechunk,"The phrase ""64MiB (226 bytes)"" is technically incorrect and likely reflects lost superscript formatting; 64 MiB equals 2^26 bytes.; The rest of the explanation and Pod manifest are coherent and useful.","This is a strong standalone example of aggregating container resource requests and limits at Pod level, but the corrupted byte conversion introduces a factual error that should be fixed.",Container resources example,Resource Management for Pods and Containers > Container resources example,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,108,"## Container resources example
+
+The following Pod has two containers. Both containers are defined with a request for
+0.25 CPU
+and 64MiB (226 bytes) of memory. Each container has a limit of 0.5
+CPU and 128MiB of memory. You can say the Pod has a request of 0.5 CPU and 128
+MiB of memory, and a limit of 1 CPU and 256MiB of memory.
+
+```
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend
+spec:
+  containers:
+  - name: app
+    image: images.my-company.example/app:v4
+    resources:
+      requests:
+",gpt-5.6,860.0,263.0,1123.0
+127,chunk-0c3dd62b6d1f9d57,3.0,review,True,rewrite_or_rechunk,"The example uses the legacy scheduler Policy API (`kind: Policy`, `apiVersion: v1`) and the obsolete `PodFitsResources` predicate terminology, so it may mislead users of current Kubernetes versions.; The Kubernetes version or applicability of this configuration is not stated.","The chunk is coherent and self-contained, but its scheduler configuration example appears outdated and needs version context or modernization before being retained.",Cluster-level extended resources,Resource Management for Pods and Containers > Extended resources > Managing extended resources > Cluster-level extended resources,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,122,"#### Cluster-level extended resources
+
+Cluster-level extended resources are not tied to nodes. They are usually managed
+by scheduler extenders, which handle the resource consumption and resource quota.
+
+You can specify the extended resources that are handled by scheduler extenders
+in scheduler configuration
+
+**Example:**
+
+The following configuration for a scheduler policy indicates that the
+cluster-level extended resource ""example.com/foo"" is handled by the scheduler
+extender.
+
+- The scheduler s",gpt-5.6,861.0,394.0,1255.0
+128,chunk-53235d7683876bd4,3.0,review,True,merge_with_next,Excessively short and introductory; The closing “Read more” reference has no link or target; Limited standalone detail about configuration or usage,"The chunk conveys the basic purpose of DRA-based extended resource allocation, but provides too little detail for a strong independent retrieval unit and ends with an incomplete reference.",Extended resources allocation by DRA,Resource Management for Pods and Containers > Extended resources > Managing extended resources > Extended resources allocation by DRA,data/kubernetes-website/content/en/docs/concepts/configuration/manage-resources-containers.md,http://localhost:1313/docs/concepts/configuration/manage-resources-containers/,43,"#### Extended resources allocation by DRA
+
+Extended resources allocation by DRA allows cluster administrators to specify an `extendedResourceName`
+in DeviceClass, then the devices matching the DeviceClass can be requested from a pod's extended
+resource requests. Read more about
+Extended Resource allocation by DRA.",gpt-5.6,695.0,182.0,877.0
+157,chunk-1ea2812383a33aed,3.0,review,True,merge_with_next,Very short and primarily introductory; Explains purpose and Pod-level scope but provides no configuration details,"The chunk is coherent and self-contained, with useful facts about authenticating private image pulls and configuring Secrets at the Pod level. However, it is too brief to serve as a strong independent retrieval unit and would benefit from adjacent implementation guidance.",Container image pull Secrets,Secrets > Working with Secrets > Container image pull Secrets,data/kubernetes-website/content/en/docs/concepts/configuration/secret.md,http://localhost:1313/docs/concepts/configuration/secret/,49,"### Container image pull Secrets
+
+If you want to fetch container images from a private repository, you need a way for
+the kubelet on each node to authenticate to that repository. You can configure
+*image pull Secrets* to make this possible. These Secrets are configured at the Pod
+level.",gpt-5.6,681.0,187.0,868.0
+160,chunk-e7022246d7d09714,3.0,review,True,merge_with_previous,Very short and provides no concrete configuration steps; The phrase about Pods being created with the ServiceAccount is repetitive and unclear; The referenced detailed explanation is not linked within the chunk,"The chunk conveys the useful rule that a ServiceAccount can supply imagePullSecrets to Pods, but it is too brief and awkwardly phrased to serve as a strong standalone procedural unit.",Arranging for imagePullSecrets to be automatically attached,Secrets > Working with Secrets > Container image pull Secrets > Using imagePullSecrets > Arranging for imagePullSecrets to be automatically attached,data/kubernetes-website/content/en/docs/concepts/configuration/secret.md,http://localhost:1313/docs/concepts/configuration/secret/,58,"##### Arranging for imagePullSecrets to be automatically attached
+
+You can manually create `imagePullSecrets`, and reference these from a ServiceAccount. Any Pods
+created with that ServiceAccount or created with that ServiceAccount by default, will get their
+`imagePullSecrets` field set to that of the service account.
+See Add ImagePullSecrets to a service account
+for a detailed explanation of that process.",gpt-5.6,725.0,241.0,966.0
+190,chunk-52783b7f59771d8a,3.0,review,True,rewrite_or_rechunk,"The request-header table is malformed: `application/json` and `*` appear in the Header column rather than as values of the `Accept` header, making the guidance ambiguous.","The chunk provides useful, self-contained information about the `/openapi/v2` endpoint and server-side validation, but the incorrectly structured table should be fixed before reliable retrieval.",OpenAPI V2,The Kubernetes API > OpenAPI interface definition > OpenAPI V2,data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md,http://localhost:1313/docs/concepts/overview/kubernetes-api/,131,"### OpenAPI V2
+
+The Kubernetes API server serves an aggregated OpenAPI v2 spec via the
+`/openapi/v2` endpoint. You can request the response format using
+request headers as follows:
+
+Valid request header values for OpenAPI v2 queries
+
+| Header | Possible values | Notes |
+| --- | --- | --- |
+| `Accept-Encoding` | `gzip` | *not supplying this header is also acceptable* |
+| `Accept` | `application/com.github.proto-openapi.spec.v2@v1.0+protobuf` | *mainly for intra-cluster use* |
+| `application/json`",gpt-5.6,837.0,322.0,1159.0
+192,chunk-14cdc1a195338607,3.0,review,True,merge_with_previous,Excessively short for an independent retrieval unit; References the design proposal and IDL files without providing usable links or locations; Provides only a high-level description with little implementation detail,"The chunk clearly states that Kubernetes supports Protobuf serialization primarily for intra-cluster communication, but it is too brief and reference-dependent to be a strong standalone retrieval unit.",Protobuf serialization,The Kubernetes API > OpenAPI interface definition > Protobuf serialization,data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md,http://localhost:1313/docs/concepts/overview/kubernetes-api/,51,"### Protobuf serialization
+
+Kubernetes implements an alternative Protobuf based serialization format that
+is primarily intended for intra-cluster communication. For more information
+about this format, see the Kubernetes Protobuf serialization
+design proposal and the
+Interface Definition Language (IDL) files for each schema located in the Go
+packages that define the API objects.",gpt-5.6,690.0,333.0,1023.0
+193,chunk-e8cbcfc9babac50b,3.0,review,True,merge_with_previous,Excessively short; Provides only a basic fact without explaining etcd or persistence behavior,"The chunk is coherent and technically correct, but at only one sentence it has limited standalone retrieval value and would be more useful merged with adjacent Kubernetes API persistence content.",Persistence,The Kubernetes API > Persistence,data/kubernetes-website/content/en/docs/concepts/overview/kubernetes-api.md,http://localhost:1313/docs/concepts/overview/kubernetes-api/,14,"## Persistence
+
+Kubernetes stores the serialized state of objects by writing them into
+etcd.",gpt-5.6,633.0,85.0,718.0
+205,chunk-8ddf75099c33078b,3.0,review,True,merge_with_next,Excessively short; Provides only a basic definition with limited technical detail,"The chunk is coherent and self-contained, but its minimal definition has limited standalone retrieval value and would be stronger combined with the following explanatory content.",Annotations,Annotations,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/annotations.md,http://localhost:1313/docs/concepts/overview/working-with-objects/annotations/,24,"# Annotations
+
+You can use Kubernetes annotations to attach arbitrary non-identifying metadata
+to objects.
+Clients such as tools and libraries can retrieve this metadata.",gpt-5.6,648.0,147.0,795.0
+232,chunk-f68c0a7acc59a029,3.0,review,True,merge_with_next,Excessively short; Provides only a general introductory statement without examples or selector syntax; Likely depends on subsequent content for practical detail,"The chunk is coherent and accurate, but has limited standalone retrieval value because it only introduces how some API objects use label selectors. It would be more useful combined with the following selector examples or details.",Set references in API objects,Labels and Selectors > API > Set references in API objects,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/labels.md,http://localhost:1313/docs/concepts/overview/working-with-objects/labels/,27,"### Set references in API objects
+
+Some Kubernetes objects, such as `services`
+and `replicationcontrollers`,
+also use label selectors to specify sets of other resources, such as
+pods.",gpt-5.6,668.0,187.0,855.0
+248,chunk-be23259535530e06,3.0,review,True,merge_with_next,Excessively short for an independent retrieval unit; References Admin Guide documentation without providing a link or actionable namespace creation/deletion guidance,"The reserved `kube-` prefix warning is useful and self-contained, but the chunk provides little operational information and relies on an unspecified external section.",Working with Namespaces,Namespaces > Working with Namespaces,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/namespaces.md,http://localhost:1313/docs/concepts/overview/working-with-objects/namespaces/,35,"## Working with Namespaces
+
+Creation and deletion of namespaces are described in the
+Admin Guide documentation for namespaces.
+
+#### Note:
+
+Avoid creating namespaces with the prefix `kube-`, since it is reserved for Kubernetes system namespaces.",gpt-5.6,667.0,269.0,936.0
+273,chunk-18d952743a4df0c3,3.0,review,True,rewrite_or_rechunk,"The closing sentence is malformed and appears to be missing a link target or document name.; The phrase ""as defined in the section above"" creates a dependency on preceding content.; Despite the title, the chunk explains migration risks but provides no migration procedure.","The chunk usefully explains why storage-version migration matters, including API removal and encryption-key rotation risks, but its broken closing reference and reliance on prior context reduce standalone quality.",Migrating to a different storage version,Storage Versions > Migrating to a different storage version,data/kubernetes-website/content/en/docs/concepts/overview/working-with-objects/storage-version.md,http://localhost:1313/docs/concepts/overview/working-with-objects/storage-version/,215,"## Migrating to a different storage version
+
+Multiple storage versions for a single resource can pose problems for cluster
+administrators. A cluster administrator may not remove old versions of an API
+for CRDs which may be unsupported until they are sure that all objects are no
+longer using the storage version associated with it. With a large number of
+objects and an opaque view into which ones are new and which ones still are
+backed by old storage versions, it makes it difficult to tell when a ",gpt-5.6,879.0,230.0,1109.0
+298,chunk-19ad500d20578b92,3.0,review,True,merge_with_next,Mostly introductory; it does not explain the actual impact of node liveness on load balancer traffic.; Likely depends on the following section for concrete behavior related to externalTrafficPolicy.,"The chunk is coherent and provides useful context about provider-defined load balancer health checks, but it does not fully address its heading and has limited standalone technical value.",Node liveness impact on load balancer traffic,Service > Service type > type: LoadBalancer > Node liveness impact on load balancer traffic,data/kubernetes-website/content/en/docs/concepts/services-networking/service.md,http://localhost:1313/docs/concepts/services-networking/service/,87,"#### Node liveness impact on load balancer traffic
+
+Load balancer health checks are critical to modern applications. They are used to
+determine which server (virtual machine, or IP address) the load balancer should
+dispatch traffic to. The Kubernetes APIs do not define how health checks have to be
+implemented for Kubernetes managed load balancers, instead it's the cloud providers
+(and the people implementing integration code) who decide on the behavior. Load
+balancer health checks are extensivel",gpt-5.6,749.0,168.0,917.0
+303,chunk-e4cf4184f4bb06a1,3.0,review,True,rewrite_or_rechunk,"The provider tab UI was flattened into a deeply nested list, making provider-to-snippet mappings unclear.; The instruction “Select one of the tabs” is unusable because no actual tabs or labels remain attached to the code blocks.; Individual YAML examples are technically useful but need explicit provider headings.","The chunk contains valuable annotations for configuring internal load balancers across multiple cloud providers, but conversion of the tabbed content has obscured which YAML snippet belongs to which provider. It should be reformatted with each provider explicitly labeling its example.",Internal load balancer,Service > Service type > type: LoadBalancer > Internal load balancer,data/kubernetes-website/content/en/docs/concepts/services-networking/service.md,http://localhost:1313/docs/concepts/services-networking/service/,167,"#### Internal load balancer
+
+In a mixed environment it is sometimes necessary to route traffic from Services inside the same
+(virtual) network address block.
+
+In a split-horizon DNS environment you would need two Services to be able to route both external
+and internal traffic to your endpoints.
+
+To set an internal load balancer, add one of the following annotations to your Service
+depending on the cloud service provider you're using:
+
+- Default
+  - GCP
+    - AWS
+      - Azure
+        - IBM Cloud",gpt-5.6,1043.0,203.0,1246.0
+308,chunk-70e600e4db88ec91,3.0,review,True,rewrite_or_rechunk,Excessively short; Functions mainly as an introduction to subsequent details; Limited technical depth as an independent retrieval unit,"The chunk clearly and correctly identifies environment variables and DNS as the two Service discovery modes, but it is too brief and introductory to provide strong standalone value.",Discovering services,Service > Discovering services,data/kubernetes-website/content/en/docs/concepts/services-networking/service.md,http://localhost:1313/docs/concepts/services-networking/service/,22,"## Discovering services
+
+For clients running inside your cluster, Kubernetes supports two primary modes of
+finding a Service: environment variables and DNS.",gpt-5.6,644.0,252.0,896.0
+314,chunk-f41d024d60e43a41,3.0,review,True,merge_with_next,Very short and low in technical detail; Ends with a dangling “Read session affinity” reference that provides no link or additional context,"The chunk clearly explains that client-IP-based session affinity can route a client to the same Pod, but it is too brief and the incomplete cross-reference reduces standalone usefulness.",Session stickiness,Service > Virtual IP addressing mechanism > Session stickiness,data/kubernetes-website/content/en/docs/concepts/services-networking/service.md,http://localhost:1313/docs/concepts/services-networking/service/,40,"### Session stickiness
+
+If you want to make sure that connections from a particular client are passed to
+the same Pod each time, you can configure session affinity based on the client's
+IP address. Read session affinity
+to learn more.",gpt-5.6,669.0,275.0,944.0
+325,chunk-af943a0a5eedb9ce,3.0,review,True,merge_with_next,"The chunk explains revision semantics and diagnoses a failed rollout but does not include the commands for viewing revision history or performing the rollback.; It ends with a transition stating that a rollback is needed, indicating the procedure is in the next chunk.; The title suggests a complete rollback guide, while the body mainly covers the failure scenario leading up to rollback.","Technically useful and coherent, but incomplete as a standalone unit about rolling back a Deployment; it should include the subsequent rollback procedure.",Rolling Back a Deployment,Deployments > Rolling Back a Deployment,data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md,http://localhost:1313/docs/concepts/workloads/controllers/deployment/,649,"## Rolling Back a Deployment
+
+Sometimes, you may want to rollback a Deployment; for example, when the Deployment is not stable, such as crash looping.
+By default, all of the Deployment's rollout history is kept in the system so that you can rollback anytime you want
+(you can change that by modifying revision history limit).
+
+#### Note:
+
+A Deployment's revision is created when a Deployment's rollout is triggered. This means that the
+new revision is created if and only if the Deployment's Pod temp",gpt-5.6,2047.0,220.0,2267.0
+328,chunk-d0363463e36d709b,3.0,review,True,rewrite_or_rechunk,"The shown output for `kubectl autoscale` appears incorrect; it should typically identify a HorizontalPodAutoscaler and end with `autoscaled`, rather than repeat the Deployment scaling output.","The chunk is concise, self-contained, and useful for manual and autoscaling examples, but the likely incorrect autoscaler command output should be verified and corrected.",Scaling a Deployment,Deployments > Scaling a Deployment,data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md,http://localhost:1313/docs/concepts/workloads/controllers/deployment/,88,"## Scaling a Deployment
+
+You can scale a Deployment by using the following command:
+
+```
+kubectl scale deployment/nginx-deployment --replicas=10
+```
+
+The output is similar to this:
+
+```
+deployment.apps/nginx-deployment scaled
+```
+
+Assuming horizontal Pod autoscaling is enabled
+in your cluster, you can set up an autoscaler for your Deployment and choose the minimum and maximum number of
+Pods you want to run based on the CPU utilization of your existing Pods.
+
+```
+kubectl autoscale deployment/ngin",gpt-5.6,763.0,364.0,1127.0
+337,chunk-93f3c2404a4d87bb,3.0,review,True,merge_with_previous,"Excessively short; Provides only a high-level description without implementation details; The reference to ""managing resources"" lacks a usable link or context",The chunk conveys the basic Kubernetes canary pattern—using multiple Deployments for different releases—but has limited standalone retrieval value and an incomplete contextual reference.,Canary Deployment,Deployments > Canary Deployment,data/kubernetes-website/content/en/docs/concepts/workloads/controllers/deployment.md,http://localhost:1313/docs/concepts/workloads/controllers/deployment/,37,"## Canary Deployment
+
+If you want to roll out releases to a subset of users or servers using the Deployment, you
+can create multiple Deployments, one for each release, following the canary pattern described in
+managing resources.",gpt-5.6,665.0,180.0,845.0
+373,chunk-1b334e06a8c13fda,3.0,review,True,rewrite_or_rechunk,The probe mechanism list appears incomplete because it omits gRPC probes.; The closing reference to Pod Lifecycle documentation is not linked or otherwise actionable.; The chunk is brief and provides only introductory information.,"The chunk gives a useful standalone definition and identifies several probe mechanisms, but its apparently exhaustive list is incomplete for current Kubernetes documentation and the follow-up reference lacks a link.",Container probes,Pods > Container probes,data/kubernetes-website/content/en/docs/concepts/workloads/pods/_index.md,http://localhost:1313/docs/concepts/workloads/pods/,61,"## Container probes
+
+A *probe* is a diagnostic performed periodically by the kubelet on a container.
+To perform a diagnostic, the kubelet can invoke different actions:
+
+- `ExecAction` (performed with the help of the container runtime)
+- `TCPSocketAction` (checked directly by the kubelet)
+- `HTTPGetAction` (checked directly by the kubelet)
+
+You can read more about probes
+in the Pod Lifecycle documentation.",gpt-5.6,709.0,317.0,1026.0
+387,chunk-a963419db28fffe3,3.0,review,True,rewrite_or_rechunk,"Potentially misleading scope: Linux privileged mode is configured through a container's `securityContext.privileged`, not the Pod-level `securityContext`.; The closing cross-references are plain titles without usable links or embedded instructions.","The chunk provides a concise overview of security context options and a useful warning, but the Pod-level wording around Linux privileged mode may lead to incorrect Kubernetes configuration.",Security context options,Advanced Pod Configuration > Pod and container level security context configuration > Security context options,data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md,http://localhost:1313/docs/concepts/workloads/pods/advanced-pod-config/,141,"### Security context options
+
+- **User and Group IDs**: Control which user/group the container runs as
+- **Capabilities**: Add or drop Linux capabilities
+- **Seccomp Profiles**: Set security computing profiles
+- **SELinux Options**: Configure SELinux context
+- **AppArmor**: Configure AppArmor profiles for additional access control
+- **Windows Options**: Configure Windows-specific security settings
+
+#### Caution:
+
+You can also use the Pod `securityContext` to allow
+*privileged mode*
+in Linux cont",gpt-5.6,836.0,309.0,1145.0
+389,chunk-a1305c2bc47559bf,3.0,review,True,rewrite_or_rechunk,Excessively short and provides almost no explanation of how nodeSelector works.; The introductory sentence is a fragment and does not explain that the target node must have a matching label such as disktype=ssd.,"The valid Pod manifest demonstrates basic nodeSelector syntax, but the chunk has limited standalone instructional value without explaining label matching or scheduling behavior.",Node selectors,Advanced Pod Configuration > Influencing Pod scheduling decisions > Node selectors,data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md,http://localhost:1313/docs/concepts/workloads/pods/advanced-pod-config/,29,"### Node selectors
+
+The simplest form of node selection constraint:
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+  nodeSelector:
+    disktype: ssd
+```",gpt-5.6,687.0,210.0,897.0
+390,chunk-f11ba3051113cd93,3.0,review,True,rewrite_or_rechunk,"The prose says the Pod “prefers” the labeled nodes, but the example uses requiredDuringSchedulingIgnoredDuringExecution, which makes the rule mandatory.; The description refers to a continent, while the selected label is topology.kubernetes.io/zone and contains zone values.","The chunk is concise, self-contained, and includes a useful node-affinity manifest, but its explanation inaccurately characterizes the required scheduling constraint as a preference and imprecisely describes the topology label.",Node affinity,Advanced Pod Configuration > Influencing Pod scheduling decisions > Node affinity,data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md,http://localhost:1313/docs/concepts/workloads/pods/advanced-pod-config/,78,"### Node affinity
+
+Node affinity allows you to specify rules that constrain which nodes your Pod can be scheduled on. Here's an example of a Pod that prefers running on nodes labelled as being on a particular continent, selecting based on the value of `topology.kubernetes.io/zone` label.
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: with-node-affinity
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:",gpt-5.6,794.0,205.0,999.0
+391,chunk-eefe393d02d7aa71,3.0,review,True,rewrite_or_rechunk,"The title includes anti-affinity, but the text and example cover only pod affinity.; The YAML example is not explicitly interpreted, leaving its zone-level placement behavior implicit.","The chunk provides a valid, useful pod affinity example and enough context to understand its purpose, but it incompletely covers the titled topic and would benefit from a brief explanation of the example or adjacent anti-affinity content.",Pod affinity and anti-affinity,Advanced Pod Configuration > Influencing Pod scheduling decisions > Pod affinity and anti-affinity,data/kubernetes-website/content/en/docs/concepts/workloads/pods/advanced-pod-config.md,http://localhost:1313/docs/concepts/workloads/pods/advanced-pod-config/,85,"### Pod affinity and anti-affinity
+
+In addition to node affinity, you can also constrain which nodes a Pod can be scheduled on based on the labels of *other Pods* that are already running on nodes. Pod affinity allows you to specify rules about where a Pod should be placed relative to other Pods.
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: with-pod-affinity
+spec:
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressio",gpt-5.6,803.0,223.0,1026.0
+407,chunk-79e1246be649197b,3.0,review,True,merge_with_next,Very short and primarily introductory; Limited technical detail for an independent retrieval unit,"Provides a clear standalone definition and feature status, but lacks enough operational or conceptual detail to be a strong independent chunk.",Ephemeral Containers,Ephemeral Containers,data/kubernetes-website/content/en/docs/concepts/workloads/pods/ephemeral-containers.md,http://localhost:1313/docs/concepts/workloads/pods/ephemeral-containers/,47,"# Ephemeral Containers
+
+FEATURE STATE:
+`Kubernetes v1.25 [stable]`
+
+This page provides an overview of ephemeral containers: a special type of container
+that runs temporarily in an existing Pod to
+accomplish user-initiated actions such as troubleshooting. You use ephemeral
+containers to inspect services rather than to build applications.",gpt-5.6,687.0,128.0,815.0
+420,chunk-e6e69805af79067e,3.0,review,True,merge_with_previous,Excessively short; References the effective Pod request and limit without explaining how those values are calculated,"The chunk states a correct, relevant relationship between Linux Pod cgroups and scheduler resource calculations, but provides too little context to serve as a strong independent retrieval unit.",Init containers and Linux cgroups,Init Containers > Detailed behavior > Init containers and Linux cgroups,data/kubernetes-website/content/en/docs/concepts/workloads/pods/init-containers.md,http://localhost:1313/docs/concepts/workloads/pods/init-containers/,30,"### Init containers and Linux cgroups
+
+On Linux, resource allocations for Pod level control groups (cgroups) are based on the effective Pod
+request and limit, the same as the scheduler.",gpt-5.6,667.0,145.0,812.0
+441,chunk-c7da8a44166e542c,3.0,review,True,merge_with_next,"Ends with a lead-in to state definitions that are not included; Partially dependent on the following chunk for the meanings of Waiting, Running, and Terminated","The chunk provides useful context, lists the three container states, and gives a kubectl command, but its boundary is incomplete because it introduces definitions that appear in the next section.",Container states,Pod Lifecycle > Container states,data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md,http://localhost:1313/docs/concepts/workloads/pods/pod-lifecycle/,103,"## Container states
+
+As well as the phase of the Pod overall, Kubernetes tracks the state of
+each container inside a Pod. You can use
+container lifecycle hooks to
+trigger events to run at certain points in a container's lifecycle.
+
+Once the scheduler
+assigns a Pod to a Node, the kubelet starts creating containers for that Pod
+using a container runtime.
+There are three possible container states: `Waiting`, `Running`, and `Terminated`.
+
+To check the state of a Pod's containers, you can use
+`kubect",gpt-5.6,758.0,163.0,921.0
+446,chunk-773667ca3e91eb00,3.0,review,True,merge_with_next,"Very short and mostly introductory; it does not explain restart policy values or behavior.; The phrase ""a policy that applies to all Pods"" is likely inaccurate or missing context; Pod restart policy normally applies to containers within a Pod.; The final sentence is grammatically awkward and unclear about container-level overrides.","The chunk introduces container restart configuration and the init-container exception, but lacks enough detail for a strong standalone retrieval unit and contains potentially misleading wording.",Container restarts,Pod Lifecycle > How Pods handle problems with containers > Container restarts,data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md,http://localhost:1313/docs/concepts/workloads/pods/pod-lifecycle/,62,"### Container restarts
+
+When a container in your Pod stops, or experiences failure, Kubernetes can restart it.
+A restart isn't always appropriate; for example,
+init containers run only once (if successful),
+during Pod startup.
+You can configure restarts as a policy that applies to all Pods, or using container-level configuration (for example: when you define a
+sidecar container) or define container-level override.",gpt-5.6,709.0,297.0,1006.0
+451,chunk-b40fb8f718e82d73,3.0,review,True,rewrite_or_rechunk,"The final sentence is grammatically broken and appears to be a malformed cross-reference without a link.; The general kubelet restart-backoff discussion is only loosely connected to the sidecar-specific topic and may belong in an adjacent container-restarts chunk.; The `#### Note` heading is at a higher level than the chunk's `#####` title, creating inconsistent Markdown hierarchy.","The sidecar explanation and valid Pod example provide useful standalone technical information, but the chunk has a poor ending, inconsistent heading structure, and mixes sidecar behavior with general restart-backoff details.",Sidecar containers and restart policies,Pod Lifecycle > How Pods handle problems with containers > Container restarts > Pod-level container restart policy > Sidecar containers and restart policies,data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-lifecycle.md,http://localhost:1313/docs/concepts/workloads/pods/pod-lifecycle/,271,"##### Sidecar containers and restart policies
+
+Sidecar containers have special restart behavior that differs from regular app containers:
+
+- **Sidecar containers ignore Pod-level `restartPolicy`**: They use their own container-level `restartPolicy` field, which is always set to `Always`
+- **Independent lifecycle**: Sidecar containers can restart independently of the main application container
+- **Persistent operation**: Sidecar containers remain running throughout the Pod's lifetime to provide s",gpt-5.6,1081.0,392.0,1473.0
+478,chunk-88467d8b95998a5a,3.0,review,True,merge_with_next,Introductory content only; Does not identify the QoS classes or explain their assignment criteria; Too short for a strong standalone retrieval unit,"Provides a useful high-level explanation of Kubernetes Pod QoS and its role in eviction decisions, but lacks the concrete classes and resource-constraint rules needed for standalone technical value.",Pod Quality of Service Classes,Pod Quality of Service Classes,data/kubernetes-website/content/en/docs/concepts/workloads/pods/pod-qos.md,http://localhost:1313/docs/concepts/workloads/pods/pod-qos/,66,"# Pod Quality of Service Classes
+
+This page introduces *Quality of Service (QoS) classes* in Kubernetes, and explains
+how Kubernetes assigns a QoS class to each Pod as a consequence of the resource
+constraints that you specify for the containers in that Pod. Kubernetes relies on this
+classification to make decisions about which Pods to evict when there are not enough
+available resources on a Node.",gpt-5.6,704.0,139.0,843.0
+507,chunk-3afdc1cfb3e0798b,3.0,review,True,rewrite_or_rechunk,"The chunk combines redirect-handling behavior with a separate 10KiB response-body caution.; The metadata title covers only redirect handling, making the health-endpoint and response-body guidance less discoverable.; The second section would work better as an independent retrieval unit about HTTP probe response-body limits.","Both topics are technically useful and self-contained, but the chunk boundary joins two distinct HTTP probe concerns under a title that describes only the first.",Redirect handling,"Liveness, Readiness, and Startup Probes > Probe mechanism details > HTTP probes > Redirect handling",data/kubernetes-website/content/en/docs/concepts/workloads/pods/probes.md,http://localhost:1313/docs/concepts/workloads/pods/probes/,305,"#### Redirect handling
+
+When the kubelet probes a container using HTTP, it follows redirects only if
+the redirect is to the same host. This includes redirects that change the
+protocol from HTTP to HTTPS, even if the probe is configured with
+`scheme: HTTP`.
+
+If the redirect is to a different hostname, the kubelet does not follow it.
+Instead, the kubelet treats the probe as successful and records a
+`ProbeWarning` event.
+
+If the kubelet follows a redirect and receives 11 or more redirects in total,",gpt-5.6,1138.0,255.0,1393.0
+522,chunk-77437e6a2679c970,3.0,review,True,merge_with_previous,Excessively short; Provides limited explanation of effective Pod requests and limits; Would benefit from surrounding resource-sharing context,"The chunk contains a correct, useful fact about Linux cgroup allocation for sidecar Pods, but it is too brief to be a strong standalone retrieval unit and depends on concepts explained elsewhere.",Sidecar containers and Linux cgroups,Sidecar Containers > Resource sharing within containers > Sidecar containers and Linux cgroups,data/kubernetes-website/content/en/docs/concepts/workloads/pods/sidecar-containers.md,http://localhost:1313/docs/concepts/workloads/pods/sidecar-containers/,30,"### Sidecar containers and Linux cgroups
+
+On Linux, resource allocations for Pod level control groups (cgroups) are based on the effective Pod
+request and limit, the same as the scheduler.",gpt-5.6,676.0,216.0,892.0
