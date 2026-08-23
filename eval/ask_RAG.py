@@ -2,7 +2,10 @@ import json
 from pathlib import Path
 
 import requests
+import random
 
+SAMPLE_SIZE = 30
+SEED = 42
 
 # ============================================================
 # Configuration
@@ -114,7 +117,7 @@ def validate_and_format_sources(
         if "text" not in source:
             raise ValueError(
                 "Source does not contain 'text'. "
-                "Chunk text is required for groundedness."
+                "Chunk text is required for evaluation."
             )
 
         normalized.append(
@@ -145,6 +148,19 @@ def generate_baseline_results(
 
     dataset = load_json(
         input_path
+    )
+
+    if len(dataset) < SAMPLE_SIZE:
+        raise ValueError(
+            f"Dataset contains only {len(dataset)} questions, "
+            f"but SAMPLE_SIZE={SAMPLE_SIZE}."
+        )
+
+    rng = random.Random(SEED)
+
+    dataset = rng.sample(
+        dataset,
+        SAMPLE_SIZE,
     )
 
     if output_path.exists():
