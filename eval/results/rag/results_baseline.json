@@ -31,6 +31,12 @@
           "text": "# Disruptions\n\nThis guide is for application owners who want to build\nhighly available applications, and thus need to understand\nwhat types of disruptions can happen to Pods.\n\nIt is also for cluster administrators who want to perform automated\ncluster actions, like upgrading and autoscaling clusters."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -65,6 +71,12 @@
           "text": "## Node heartbeats\n\nKubernetes uses the Lease API to communicate kubelet node heartbeats to the Kubernetes API server.\nFor every `Node` , there is a `Lease` object with a matching name in the `kube-node-lease`\nnamespace. Under the hood, every kubelet heartbeat is an **update** request to this `Lease` object, updating\nthe `spec.renewTime` field for the Lease. The Kubernetes control plane uses the time stamp of this field\nto determine the availability of this `Node`.\n\nSee Node Lease objects for more details."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -99,6 +111,12 @@
           "text": "## Architecture variations\n\nWhile the core components of Kubernetes remain consistent, the way they are deployed and\nmanaged can vary. Understanding these variations is crucial for designing and maintaining\nKubernetes clusters that meet specific operational needs.\n\n### Control plane deployment options\n\nThe control plane components can be deployed in several ways:\n\nTraditional deployment\n:   Control plane components run directly on dedicated machines or VMs, often managed as systemd services.\n\nStatic Pods\n:   Control plane components are deployed as static Pods, managed by the kubelet on specific nodes.\n    This is a common approach used by tools like kubeadm.\n\nSelf-hosted\n:   The control plane runs as Pods within the Kubernetes cluster itself, managed by Deployments\n    and StatefulSets or other Kubernetes primitives.\n\nManaged Kubernetes services\n:   Cloud providers often abstract away the control plane, managing its components as part of their service offering."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -133,6 +151,12 @@
           "text": "## Detailed behavior\n\nDuring Pod startup, the kubelet delays running init containers until the networking\nand storage are ready. Then the kubelet runs the Pod's init containers in the order\nthey appear in the Pod's spec.\n\nEach init container must exit successfully before\nthe next container starts. If a container fails to start due to the runtime or\nexits with failure, it is retried according to the Pod `restartPolicy`. However,\nif the Pod `restartPolicy` is set to Always, the init containers use\n`restartPolicy` OnFailure.\n\nA Pod cannot be `Ready` until all init containers have succeeded. The ports on an\ninit container are not aggregated under a Service. A Pod that is initializing\nis in the `Pending` state but should have a condition `Initialized` set to false.\n\nIf the Pod restarts, or is restarted, all init containers\nmust execute again.\n\nChanges to the init container spec are limited to the container image field.\nDirectly altering the `image` field of an init container does *not* restart the\nPod or trigger its recreation. If the Pod has yet to start, that change may\nhave an effect on how the Pod boots up.\n\nFor a pod template\nyou can typically change any field for an init container; the impact of making\nthat change depends on where the pod template is used.\n\nBecause init containers can be restarted, retried, or re-executed, init container\ncode should be idempotent. In particular, code that writes into any `emptyDir` volume\nshould be prepared for the possibility that an output file already exists.\n\nInit containers have all of the fields of an app container. However, Kubernetes\nprohibits `readinessProbe` from being used because init containers cannot\ndefine readiness distinct from completion. This is enforced during validation.\n\nUse `activeDeadlineSeconds` on the Pod to prevent init containers from failing forever.\nThe active deadline includes init containers.\nHowever it is recommended to use `activeDeadlineSeconds` only if teams deploy their application\nas a Job, because `activeDeadlineSeconds` has an effect even after initContainer finished.\nThe Pod which is already running correctly would be killed by `activeDeadlineSeconds` if you set.\n\nThe name of each app and init container in a Pod must be unique; a\nvalidation error is thrown for any container sharing a name with another."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -167,6 +191,12 @@
           "text": "## Services in Kubernetes\n\nThe Service API, part of Kubernetes, is an abstraction to help you expose groups of\nPods over a network. Each Service object defines a logical set of endpoints (usually\nthese endpoints are Pods) along with a policy about how to make those pods accessible.\n\nFor example, consider a stateless image-processing backend which is running with\n3 replicas. Those replicas are fungible—frontends do not care which backend\nthey use. While the actual Pods that compose the backend set may change, the\nfrontend clients should not need to be aware of that, nor should they need to keep\ntrack of the set of backends themselves.\n\nThe Service abstraction enables this decoupling.\n\nThe set of Pods targeted by a Service is usually determined\nby a selector that you\ndefine.\nTo learn about other ways to define Service endpoints,\nsee Services *without* selectors.\n\nIf your workload speaks HTTP, you might choose to use an\nIngress to control how web traffic\nreaches that workload.\nIngress is not a Service type, but it acts as the entry point for your\ncluster. An Ingress lets you consolidate your routing rules into a single resource, so\nthat you can expose multiple components of your workload, running separately in your\ncluster, behind a single listener.\n\nThe Gateway API for Kubernetes\nprovides extra capabilities beyond Ingress and Service. You can add Gateway to your cluster -\nit is a family of extension APIs, implemented using\nCustomResourceDefinitions -\nand then use these to configure access to network services that are running in your cluster."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -201,6 +231,12 @@
           "text": "### Configure least-privilege access to Secrets\n\nTo enhance the security measures around Secrets, use separate namespaces to isolate access to mounted secrets.\n\n#### Warning:\n\nAny containers that run with `privileged: true` on a node can access all\nSecrets used on that node."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -235,6 +271,12 @@
           "text": "## Uses for Secrets\n\nYou can use Secrets for purposes such as the following:\n\n- Set environment variables for a container.\n- Provide credentials such as SSH keys or passwords to Pods.\n- Allow the kubelet to pull container images from private registries.\n\nThe Kubernetes control plane also uses Secrets; for example,\nbootstrap token Secrets are a mechanism to\nhelp automate node registration."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -269,6 +311,12 @@
           "text": "## Initial namespaces\n\nKubernetes starts with four initial namespaces:\n\n`default`\n:   Kubernetes includes this namespace so that you can start using your new cluster without first creating a namespace.\n\n`kube-node-lease`\n:   This namespace holds Lease objects associated with each node. Node leases allow the kubelet to send heartbeats so that the control plane can detect node failure.\n\n`kube-public`\n:   This namespace is readable by *all* clients (including those not authenticated). This namespace is mostly reserved for cluster usage, in case that some resources should be visible and readable publicly throughout the whole cluster. The public aspect of this namespace is only a convention, not a requirement.\n\n`kube-system`\n:   The namespace for objects created by the Kubernetes system."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -303,6 +351,12 @@
           "text": "#### Pod-level container restart policy\n\nThe `spec` of a Pod has a `restartPolicy` field with possible values Always, OnFailure,\nand Never. The default value is Always.\n\nThe `restartPolicy` for a Pod applies to app containers\nin the Pod and to regular init containers.\nSidecar containers\nignore the Pod-level `restartPolicy` field: in Kubernetes, a sidecar is defined as an\nentry inside `initContainers` that has its container-level `restartPolicy` set to `Always`.\nFor init containers that exit with an error, the kubelet restarts the init container if\nthe Pod level `restartPolicy` is either `OnFailure` or `Always`:\n\n- `Always`: Automatically restarts the container after any termination.\n- `OnFailure`: Only restarts the container if it exits with an error (non-zero exit status).\n- `Never`: Does not automatically restart the terminated container."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -337,6 +391,12 @@
           "text": "## Initial namespaces\n\nKubernetes starts with four initial namespaces:\n\n`default`\n:   Kubernetes includes this namespace so that you can start using your new cluster without first creating a namespace.\n\n`kube-node-lease`\n:   This namespace holds Lease objects associated with each node. Node leases allow the kubelet to send heartbeats so that the control plane can detect node failure.\n\n`kube-public`\n:   This namespace is readable by *all* clients (including those not authenticated). This namespace is mostly reserved for cluster usage, in case that some resources should be visible and readable publicly throughout the whole cluster. The public aspect of this namespace is only a convention, not a requirement.\n\n`kube-system`\n:   The namespace for objects created by the Kubernetes system."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -371,6 +431,12 @@
           "text": "##### How in-place Pod restarts work\n\nWhen a `RestartAllContainers` action is triggered, the kubelet performs the following steps:\n\n1. **Fast Termination**: All running containers in the Pod are terminated.\n   The configured `terminationGracePeriodSeconds` is not respected, and any configured `preStop` hooks\n   are not executed. This ensures a swift shutdown.\n2. **Preservation of Pod Resources**: The Pod's essential resources are preserved:\n\n   - Pod UID, IP address, and network namespace\n   - Pod sandbox and any attached devices\n   - All volumes, including `emptyDir` and mounted volumes\n3. **Pod Status Update**: The Pod's status is updated with a `PodRestartInPlace` condition set to `True`.\n   This makes the restart process observable.\n4. **Full Restart Sequence**: Once all containers are terminated, the `PodRestartInPlace` condition\n   is set to `False`, and the Pod begins the standard startup process:\n\n   - **Init containers are re-run** in order.\n   - Sidecar and regular containers are started.\n\nA key aspect of this feature is that **all** containers are restarted, including those that\npreviously completed successfully or failed. The `RestartAllContainers` action overrides\nany configured container-level or Pod-level `restartPolicy`.\n\nThis mechanism is useful in scenarios where a clean slate for all containers is necessary, such as:\n\n- When an `init` container sets up an environment that can become corrupted, this feature ensures\n  the setup process is re-executed.\n- A sidecar container can monitor the health of a main application and trigger a full Pod restart\n  if the application enters an unrecoverable state.\n\nConsider a workload where a watcher sidecar is responsible for restarting the main application\nfrom a known-good state if it encounters an error. The watcher can exit with a specific code\nto trigger a full, in-place restart of the worker Pod.\n\n```\napiVersion: v1\nkind: Pod\nmetadata:\n  name: ml-worker\nspec:\n  restartPolicy: Never # The pod itself should not restart unless explicitly told to.\n  initContainers:\n  - name: setup-environment\n    image: registry.k8s.io/busybox:1.27.2\n    command: ['sh', '-c', 'echo \"Setting up environment\"']\n    # This init container runs once to prepare the environment.\n    # It will run again after a RestartAllContainers action.\n  - name: watcher-sidecar\n    image: registry.k8s.io/busybox:1.27.2\n    # In a real-world scenario, this would be a dedicated watcher image.\n    # This command simulates the watcher exiting with a special code.\n    command: ['sh', '-c', 'sleep 60; exit 88']\n    restartPolicy: Always\n    restartPolicyRules:\n    - action: RestartAllContainers\n      exitCodes:\n        # Exit code 88 triggers a full pod restart.\n        operator: In\n        values: [88]\n  containers:\n  - name: main-application\n    image: registry.k8s.io/busybox:1.27.2\n    command: ['sh', '-c', 'echo \"Application is running\"; sleep 3600']\n```\n\nIn this example:\n\n- The Pod's overall `restartPolicy` is `Never`.\n- The `watcher-sidecar` runs a command and then exits with code `88`.\n- The exit code matches the rule, triggering the `RestartAllContainers` action.\n- The entire Pod, including the `setup-environment` init container and the `main-application` container,\n  is then restarted in-place. The pod keeps its UID, sandbox, IP, and volumes."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -405,6 +471,12 @@
           "text": "## Limitations\n\nWhen using a user namespace for the pod, it is disallowed to use other host\nnamespaces. In particular, if you set `hostUsers: false` then you are not\nallowed to set any of:\n\n- `hostNetwork: true`\n- `hostIPC: true`\n- `hostPID: true`\n\nNo container can use `volumeDevices` (raw block volumes, like /dev/sda) either.\nThis includes all the container arrays in the pod spec:\n\n- `containers`\n- `initContainers`\n- `ephemeralContainers`"
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -439,6 +511,12 @@
           "text": "### Progressing Deployment\n\nKubernetes marks a Deployment as *progressing* when one of the following tasks is performed:\n\n- The Deployment creates a new ReplicaSet.\n- The Deployment is scaling up its newest ReplicaSet.\n- The Deployment is scaling down its older ReplicaSet(s).\n- New Pods become ready or available (ready for at least MinReadySeconds).\n\nWhen the rollout becomes “progressing”, the Deployment controller adds a condition with the following\nattributes to the Deployment's `.status.conditions`:\n\n- `type: Progressing`\n- `status: \"True\"`\n- `reason: NewReplicaSetCreated` | `reason: FoundNewReplicaSet` | `reason: ReplicaSetUpdated`\n\nYou can monitor the progress for a Deployment by using `kubectl rollout status`."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -473,6 +551,12 @@
           "text": "## Ownership and finalizers\n\nWhen you tell Kubernetes to delete a resource, the API server allows the\nmanaging controller to process any finalizer rules\nfor the resource. Finalizers\nprevent accidental deletion of resources your cluster may still need to function\ncorrectly. For example, if you try to delete a PersistentVolume that is still\nin use by a Pod, the deletion does not happen immediately because the\n`PersistentVolume` has the `kubernetes.io/pv-protection` finalizer on it.\nInstead, the volume remains in the `Terminating` status until Kubernetes clears\nthe finalizer, which only happens after the `PersistentVolume` is no longer\nbound to a Pod.\n\nKubernetes also adds finalizers to an owner resource when you use either\nforeground or orphan cascading deletion.\nIn foreground deletion, it adds the `foreground` finalizer so that the\ncontroller must delete dependent resources that also have\n`ownerReferences.blockOwnerDeletion=true` before it deletes the owner. If you\nspecify an orphan deletion policy, Kubernetes adds the `orphan` finalizer so\nthat the controller ignores dependent resources after it deletes the owner\nobject."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -507,6 +591,12 @@
           "text": "## Specifying a scheduling group\n\nWhen the `GenericWorkload`\nfeature gate is enabled,\nyou can set the `spec.schedulingGroup` field in your `Pod` manifest. This field establishes a link to a specific `PodGroup` object in the same namespace by name.\n\n```\napiVersion: v1\nkind: Pod\nmetadata:\n  name: worker-0\n  namespace: some-ns\nspec:\n  schedulingGroup:\n    podGroupName: training-worker-0\n  containers:\n  - name: ml-worker\n    image: training:v1\n```\n\nThe `schedulingGroup` field is immutable. Once set, a `Pod` cannot be moved to a\ndifferent `PodGroup`."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -541,6 +631,12 @@
           "text": "## Imperative object configuration\n\nIn imperative object configuration, the kubectl command specifies the\noperation (create, replace, etc.), optional flags and at least one file\nname. The file specified must contain a full definition of the object\nin YAML or JSON format.\n\nSee the API reference\nfor more details on object definitions.\n\n#### Warning:\n\nThe imperative `replace` command replaces the existing\nspec with the newly provided one, dropping all changes to the object missing from\nthe configuration file. This approach should not be used with resource\ntypes whose specs are updated independently of the configuration file.\nServices of type `LoadBalancer`, for example, have their `externalIPs` field updated\nindependently from the configuration by the cluster."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -575,6 +671,12 @@
           "text": "### Linux Distribution cgroup v2 support\n\nFor a list of Linux distributions that use cgroup v2, refer to the cgroup v2 documentation\n\n- Container Optimized OS (since M97)\n- Ubuntu (since 21.10, 22.04+ recommended)\n- Debian GNU/Linux (since Debian 11 bullseye)\n- Fedora (since 31)\n- Arch Linux (since April 2021)\n- RHEL and RHEL-like distributions (since 9)\n\nTo check if your distribution is using cgroup v2, refer to your distribution's\ndocumentation or follow the instructions in Identify the cgroup version on Linux nodes.\n\nYou can also enable cgroup v2 manually on your Linux distribution by modifying\nthe kernel cmdline boot arguments. If your distribution uses GRUB,\n`systemd.unified_cgroup_hierarchy=1` should be added in `GRUB_CMDLINE_LINUX`\nunder `/etc/default/grub`, followed by `sudo update-grub`. However, the\nrecommended approach is to use a distribution that already enables cgroup v2 by\ndefault."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -609,6 +711,12 @@
           "text": "## Using cgroup v2\n\nThe recommended way to use cgroup v2 is to use a Linux distribution that\nenables and uses cgroup v2 by default.\n\nTo check if your distribution uses cgroup v2, refer to Identify cgroup version on Linux nodes."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -643,6 +751,12 @@
           "text": "## Ownership and finalizers\n\nWhen you tell Kubernetes to delete a resource, the API server allows the\nmanaging controller to process any finalizer rules\nfor the resource. Finalizers\nprevent accidental deletion of resources your cluster may still need to function\ncorrectly. For example, if you try to delete a PersistentVolume that is still\nin use by a Pod, the deletion does not happen immediately because the\n`PersistentVolume` has the `kubernetes.io/pv-protection` finalizer on it.\nInstead, the volume remains in the `Terminating` status until Kubernetes clears\nthe finalizer, which only happens after the `PersistentVolume` is no longer\nbound to a Pod.\n\nKubernetes also adds finalizers to an owner resource when you use either\nforeground or orphan cascading deletion.\nIn foreground deletion, it adds the `foreground` finalizer so that the\ncontroller must delete dependent resources that also have\n`ownerReferences.blockOwnerDeletion=true` before it deletes the owner. If you\nspecify an orphan deletion policy, Kubernetes adds the `orphan` finalizer so\nthat the controller ignores dependent resources after it deletes the owner\nobject."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -677,6 +791,12 @@
           "text": "### ServiceAccount token Secrets\n\nA `kubernetes.io/service-account-token` type of Secret is used to store a\ntoken credential that identifies a\nServiceAccount. This\nis a legacy mechanism that provides long-lived ServiceAccount credentials to\nPods.\n\nIn Kubernetes v1.22 and later, the recommended approach is to obtain a\nshort-lived, automatically rotating ServiceAccount token by using the\n`TokenRequest`\nAPI instead. You can get these short-lived tokens using the following methods:\n\n- Call the `TokenRequest` API either directly or by using an API client like\n  `kubectl`. For example, you can use the\n  `kubectl create token`\n  command.\n- Request a mounted token in a\n  projected volume\n  in your Pod manifest. Kubernetes creates the token and mounts it in the Pod.\n  The token is automatically invalidated when the Pod that it's mounted in is\n  deleted. For details, see\n  Launch a Pod using service account token projection.\n\n#### Note:\n\nYou should only create a ServiceAccount token Secret\nif you can't use the `TokenRequest` API to obtain a token,\nand the security exposure of persisting a non-expiring token credential\nin a readable API object is acceptable to you. For instructions, see\nManually create a long-lived API token for a ServiceAccount.\n\nWhen using this Secret type, you need to ensure that the\n`kubernetes.io/service-account.name` annotation is set to an existing\nServiceAccount name. If you are creating both the ServiceAccount and\nthe Secret objects, you should create the ServiceAccount object first.\n\nAfter the Secret is created, a Kubernetes controller\nfills in some other fields such as the `kubernetes.io/service-account.uid` annotation, and the\n`token` key in the `data` field, which is populated with an authentication token.\n\nThe following example configuration declares a ServiceAccount token Secret:\n\n```\napiVersion: v1\nkind: Secret\nmetadata:\n  name: secret-sa-sample\n  annotations:\n    kubernetes.io/service-account.name: \"sa-name\"\ntype: kubernetes.io/service-account-token\ndata:\n  extra: YmFyCg==\n```\n\nAfter creating the Secret, wait for Kubernetes to populate the `token` key in the `data` field.\n\nSee the ServiceAccount\ndocumentation for more information on how ServiceAccounts work.\nYou can also check the `automountServiceAccountToken` field and the\n`serviceAccountName` field of the\n`Pod`\nfor information on referencing ServiceAccount credentials from within Pods."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -711,6 +831,12 @@
           "text": "### Basic authentication Secret\n\nThe `kubernetes.io/basic-auth` type is provided for storing credentials needed\nfor basic authentication. When using this Secret type, the `data` field of the\nSecret must contain one of the following two keys:\n\n- `username`: the user name for authentication\n- `password`: the password or token for authentication\n\nBoth values for the above two keys are base64 encoded strings. You can\nalternatively provide the clear text content using the `stringData` field in the\nSecret manifest.\n\nThe following manifest is an example of a basic authentication Secret:\n\n```\napiVersion: v1\nkind: Secret\nmetadata:\n  name: secret-basic-auth\ntype: kubernetes.io/basic-auth\nstringData:\n  username: admin # required field for kubernetes.io/basic-auth\n  password: t0p-Secret # required field for kubernetes.io/basic-auth\n```\n\n#### Note:\n\nThe `stringData` field for a Secret does not work well with server-side apply.\n\nThe basic authentication Secret type is provided only for convenience.\nYou can create an `Opaque` type for credentials used for basic authentication.\nHowever, using the defined and public Secret type (`kubernetes.io/basic-auth`) helps other\npeople to understand the purpose of your Secret, and sets a convention for what key names\nto expect."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -745,6 +871,12 @@
           "text": "## Headless Services\n\nSometimes you don't need load-balancing and a single Service IP. In\nthis case, you can create what are termed *headless Services*, by explicitly\nspecifying `\"None\"` for the cluster IP address (`.spec.clusterIP`).\n\nYou can use a headless Service to interface with other service discovery mechanisms,\nwithout being tied to Kubernetes' implementation.\n\nFor headless Services, a cluster IP is not allocated, kube-proxy does not handle\nthese Services, and there is no load balancing or proxying done by the platform for them.\n\nA headless Service allows a client to connect to whichever Pod it prefers, directly. Services that are headless don't\nconfigure routes and packet forwarding using\nvirtual IP addresses and proxies; instead, headless Services report the\nendpoint IP addresses of the individual pods via internal DNS records, served through the cluster's\nDNS service.\nTo define a headless Service, you make a Service with `.spec.type` set to ClusterIP (which is also the default for `type`),\nand you additionally set `.spec.clusterIP` to None.\n\nThe string value None is a special case and is not the same as leaving the `.spec.clusterIP` field unset.\n\nHow DNS is automatically configured depends on whether the Service has selectors defined:"
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -779,6 +911,12 @@
           "text": "### Progressing Deployment\n\nKubernetes marks a Deployment as *progressing* when one of the following tasks is performed:\n\n- The Deployment creates a new ReplicaSet.\n- The Deployment is scaling up its newest ReplicaSet.\n- The Deployment is scaling down its older ReplicaSet(s).\n- New Pods become ready or available (ready for at least MinReadySeconds).\n\nWhen the rollout becomes “progressing”, the Deployment controller adds a condition with the following\nattributes to the Deployment's `.status.conditions`:\n\n- `type: Progressing`\n- `status: \"True\"`\n- `reason: NewReplicaSetCreated` | `reason: FoundNewReplicaSet` | `reason: ReplicaSetUpdated`\n\nYou can monitor the progress for a Deployment by using `kubectl rollout status`."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -813,6 +951,12 @@
           "text": "### Specifying a scheduling group\n\nFEATURE STATE:\n`Kubernetes v1.35 [alpha]`(disabled by default)\n\nBy default, Kubernetes schedules every Pod individually. However, some tightly-coupled applications\nneed a group of Pods to be scheduled simultaneously to function correctly.\n\nYou can link a Pod to a PodGroup using the\nscheduling group field\n(`spec.schedulingGroup`). This tells the `kube-scheduler` that the `Pod` belongs to a specific\ngroup, enabling it to apply group-level coordinated placement decisions for the entire group at once."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -847,6 +991,12 @@
           "text": "#### Rolling Update Deployment\n\nThe Deployment updates Pods in a rolling update\nfashion (gradually scale down the old ReplicaSets and scale up the new one) when `.spec.strategy.type==RollingUpdate`. You can specify `maxUnavailable` and `maxSurge` to control\nthe rolling update process."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -881,6 +1031,12 @@
           "text": "## Resource capacity tracking\n\nNode objects track information about the Node's resource capacity: for example, the amount\nof memory available and the number of CPUs.\nNodes that self register report their capacity during\nregistration. If you manually add a Node, then\nyou need to set the node's capacity information when you add it.\n\nThe Kubernetes scheduler ensures that\nthere are enough resources for all the Pods on a Node. The scheduler checks that the sum\nof the requests of containers on the node is no greater than the node's capacity.\nThat sum of requests includes all containers managed by the kubelet, but excludes any\ncontainers started directly by the container runtime, and also excludes any\nprocesses running outside of the kubelet's control.\n\n#### Note:\n\nIf you want to explicitly reserve resources for non-Pod processes, see\nreserve resources for system daemons."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -915,6 +1071,12 @@
           "text": "## Container states\n\nAs well as the phase of the Pod overall, Kubernetes tracks the state of\neach container inside a Pod. You can use\ncontainer lifecycle hooks to\ntrigger events to run at certain points in a container's lifecycle.\n\nOnce the scheduler\nassigns a Pod to a Node, the kubelet starts creating containers for that Pod\nusing a container runtime.\nThere are three possible container states: `Waiting`, `Running`, and `Terminated`.\n\nTo check the state of a Pod's containers, you can use\n`kubectl describe pod <name-of-pod>`. The output shows the state for each container\nwithin that Pod.\n\nEach state has a specific meaning:"
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -949,6 +1111,12 @@
           "text": "## Why you need Kubernetes and what it can do\n\nContainers are a good way to bundle and run your applications. In a production\nenvironment, you need to manage the containers that run the applications and\nensure that there is no downtime. For example, if a container goes down, another\ncontainer needs to start. Wouldn't it be easier if this behavior was handled by a system?\n\nThat's how Kubernetes comes to the rescue! Kubernetes provides you with a framework\nto run distributed systems resiliently. It takes care of scaling and failover for\nyour application, provides deployment patterns, and more. For example: Kubernetes\ncan easily manage a canary deployment for your system.\n\nKubernetes provides you with:\n\n- **Service discovery and load balancing**\n  Kubernetes can expose a container using a DNS name or its own IP address.\n  If traffic to a container is high, Kubernetes is able to load balance and distribute\n  the network traffic so that the deployment is stable.\n- **Storage orchestration**\n  Kubernetes allows you to automatically mount a storage system of your choice, such as\n  local storage, public cloud providers, and more.\n- **Automated rollouts and rollbacks**\n  You can describe the desired state for your deployed containers using Kubernetes,\n  and it can change the actual state to the desired state at a controlled rate.\n  For example, you can automate Kubernetes to create new containers for your\n  deployment, remove existing containers and adopt all their resources to the new container.\n- **Automatic bin packing**\n  You provide Kubernetes with a cluster of nodes that it can use to run containerized tasks.\n  You tell Kubernetes how much CPU and memory (RAM) each container needs. Kubernetes can fit\n  containers onto your nodes to make the best use of your resources.\n- **Self-healing**\n  Kubernetes restarts containers that fail, replaces containers, kills containers that don't\n  respond to your user-defined health check, and doesn't advertise them to clients until they\n  are ready to serve.\n- **Secret and configuration management**\n  Kubernetes lets you store and manage sensitive information, such as passwords, OAuth tokens,\n  and SSH keys. You can deploy and update secrets and application configuration without\n  rebuilding your container images, and without exposing secrets in your stack configuration.\n- **Batch execution**\n  In addition to services, Kubernetes can manage your batch and CI workloads, replacing containers that fail, if desired.\n- **Horizontal scaling**\n  Scale your application up and down with a simple command, with a UI, or automatically based on CPU usage.\n- **IPv4/IPv6 dual-stack**\n  Allocation of IPv4 and IPv6 addresses to Pods and Services.\n- **Designed for extensibility**\n  Add features to your Kubernetes cluster without changing upstream source code."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -983,6 +1151,12 @@
           "text": "## Lifecycle Pod conditions\n\nAs a Pod progresses through its lifecycle, the kubelet sets the following conditions roughly in this order:\n\n1. `PodScheduled`: the Pod has been scheduled to a node.\n2. `PodReadyToStartContainers`: the Pod sandbox has been successfully created and networking configured. The sandbox and network are set up by the container runtime and CNI plugin.\n3. `Initialized`: all init containers have completed successfully. For a Pod without init containers, this is set to `True` before sandbox creation.\n4. `ContainersReady`: all containers in the Pod are ready. A container's readiness is determined by its readiness probe, if configured.\n5. `Ready`: the Pod is able to serve requests and should be added to the load balancing pools of all matching Services. Pods that are not `Ready` are removed from Service endpoints.\n\n#### Note:\n\nThe `Ready` condition depends on more than just `ContainersReady`. If the Pod specifies `readinessGates`, all of those custom conditions must also be `True` for the Pod to be `Ready`. See Pod readiness for details.\n\nYou can inspect a Pod's conditions using kubectl:\n\n```\nkubectl get pod <pod-name> -o yaml\n```\n\nThe following shows what `status.conditions` looks like for a running Pod:\n\n```\nstatus:\n  conditions:\n    - type: PodScheduled\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-03-29T08:52:21Z\"\n      observedGeneration: 1\n    - type: PodReadyToStartContainers\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-04-11T06:02:16Z\"\n      observedGeneration: 1\n    - type: Initialized\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-03-29T08:52:21Z\"\n      observedGeneration: 1\n    - type: ContainersReady\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-04-11T06:02:45Z\"\n      observedGeneration: 1\n    - type: Ready\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-04-11T06:02:45Z\"\n      observedGeneration: 1\n```"
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1017,6 +1191,12 @@
           "text": "## Mirror Pods\n\nThe kubelet automatically tries to create a\nmirror Pod\non the Kubernetes API server for each static Pod.\nThis means that the Pods running on a node are visible on the API server,\nbut cannot be controlled from there.\nThe Pod names will be suffixed with the node hostname with a leading hyphen.\n\nThe kubelet propagates labels\nfrom the static Pod to the mirror Pod. You can use those labels as normal via\nselectors.\n\nIf you try to use `kubectl` to delete the mirror Pod from the API server,\nthe kubelet *does not* remove the static Pod. The kubelet will recreate\nthe mirror Pod."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1051,6 +1231,12 @@
           "text": "## Management techniques\n\n#### Warning:\n\nA Kubernetes object should be managed using only one technique. Mixing\nand matching techniques for the same object results in undefined behavior.\n\n| Management technique | Operates on | Recommended environment | Supported writers | Learning curve |\n| --- | --- | --- | --- | --- |\n| Imperative commands | Live objects | Development projects | 1+ | Lowest |\n| Imperative object configuration | Individual files | Production projects | 1 | Moderate |\n| Declarative object configuration | Directories of files | Production projects | 1+ | Highest |"
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1085,6 +1271,12 @@
           "text": "### Basic authentication Secret\n\nThe `kubernetes.io/basic-auth` type is provided for storing credentials needed\nfor basic authentication. When using this Secret type, the `data` field of the\nSecret must contain one of the following two keys:\n\n- `username`: the user name for authentication\n- `password`: the password or token for authentication\n\nBoth values for the above two keys are base64 encoded strings. You can\nalternatively provide the clear text content using the `stringData` field in the\nSecret manifest.\n\nThe following manifest is an example of a basic authentication Secret:\n\n```\napiVersion: v1\nkind: Secret\nmetadata:\n  name: secret-basic-auth\ntype: kubernetes.io/basic-auth\nstringData:\n  username: admin # required field for kubernetes.io/basic-auth\n  password: t0p-Secret # required field for kubernetes.io/basic-auth\n```\n\n#### Note:\n\nThe `stringData` field for a Secret does not work well with server-side apply.\n\nThe basic authentication Secret type is provided only for convenience.\nYou can create an `Opaque` type for credentials used for basic authentication.\nHowever, using the defined and public Secret type (`kubernetes.io/basic-auth`) helps other\npeople to understand the purpose of your Secret, and sets a convention for what key names\nto expect."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1119,6 +1311,12 @@
           "text": "## Pod disruption budgets\n\nFEATURE STATE:\n`Kubernetes v1.21 [stable]`\n\nKubernetes offers features to help you run highly available applications even when you\nintroduce frequent voluntary disruptions.\n\nAs an application owner, you can create a PodDisruptionBudget (PDB) for each application.\nA PDB limits the number of Pods of a replicated application that are down simultaneously from\nvoluntary disruptions. For example, a quorum-based application would\nlike to ensure that the number of replicas running is never brought below the\nnumber needed for a quorum. A web front end might want to\nensure that the number of replicas serving load never falls below a certain\npercentage of the total.\n\nCluster managers and hosting providers should use tools which\nrespect PodDisruptionBudgets by calling the Eviction API\ninstead of directly deleting pods or deployments.\n\nFor example, the `kubectl drain` subcommand lets you mark a node as going out of\nservice. When you run `kubectl drain`, the tool tries to evict all of the Pods on\nthe Node you're taking out of service. The eviction request that `kubectl` submits on\nyour behalf may be temporarily rejected, so the tool periodically retries all failed\nrequests until all Pods on the target node are terminated, or until a configurable timeout\nis reached.\n\nA PDB specifies the number of replicas that an application can tolerate having, relative to how\nmany it is intended to have. For example, a Deployment which has a `.spec.replicas: 5` is\nsupposed to have 5 pods at any given time. If its PDB allows for there to be 4 at a time,\nthen the Eviction API will allow voluntary disruption of one (but not two) pods at a time.\n\nThe group of pods that comprise the application is specified using a label selector, the same\nas the one used by the application's controller (deployment, stateful-set, etc).\n\nThe \"intended\" number of pods is computed from the `.spec.replicas` of the workload resource\nthat is managing those pods. The control plane discovers the owning workload resource by\nexamining the `.metadata.ownerReferences` of the Pod.\n\nInvoluntary disruptions cannot be prevented by PDBs; however they\ndo count against the budget.\n\nPods which are deleted or unavailable due to a rolling upgrade to an application do count\nagainst the disruption budget, but workload resources (such as Deployment and StatefulSet)\nare not limited by PDBs when doing rolling upgrades. Instead, the handling of failures\nduring application updates is configured in the spec for the specific workload resource.\n\nIt is recommended to set `AlwaysAllow` Unhealthy Pod Eviction Policy\nto your PodDisruptionBudgets to support eviction of misbehaving applications during a node drain.\nThe default behavior is to wait for the application pods to become healthy\nbefore the drain can proceed.\n\nWhen a pod is evicted using the eviction API, it is gracefully\nterminated, honoring the\n`terminationGracePeriodSeconds` setting in its PodSpec."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1153,6 +1351,12 @@
           "text": "## Pod lifetime\n\nWhile a Pod is running, the kubelet is able to restart containers to handle\nsome kind of faults. Within a Pod, Kubernetes tracks different container\nstates and determines what action to take to make the Pod\nhealthy again. This is done in a polling\nloop that periodically reconciles the\ndesired state (a Pod spec) with the actual state of the running containers.\n\nIn the Kubernetes API, Pods have both a specification and an actual status. The\nstatus for a Pod object consists of a set of Pod conditions.\nYou can also inject custom readiness information into the\ncondition data for a Pod, if that is useful to your application.\n\nPods are only scheduled once in their lifetime;\nassigning a Pod to a specific node is called *binding*, and the process of selecting\nwhich node to use is called *scheduling*.\nOnce a Pod has been scheduled and is bound to a node, Kubernetes tries\nto run that Pod on the node. The Pod runs on that node until it stops, or until the Pod\nis terminated; if Kubernetes isn't able to start the Pod on the selected\nnode (for example, if the node crashes before the Pod starts), then that particular Pod\nnever starts.\n\nYou can use Pod Scheduling Readiness\nto delay scheduling for a Pod until all its *scheduling gates* are removed. For example,\nyou might want to define a set of Pods but only trigger scheduling once all the Pods\nhave been created."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1187,6 +1391,12 @@
           "text": "# Static Pods\n\n*Static Pods* are managed directly by the kubelet daemon on a specific node,\nwithout the API server\nobserving them.\nUnlike Pods that are managed by the control plane (for example, a\nDeployment),\nthe kubelet watches each static Pod and restarts it if it fails.\n\nStatic Pods are always bound to one kubelet on a specific node.\n\nThe main use for static Pods is to run a self-hosted control plane: in other words,\nusing the kubelet to supervise the individual\ncontrol plane components.\nFor example, kubeadm uses static Pods to run\n`kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, and `etcd` on control plane nodes.\n\n#### Note:\n\nIf your cluster runs control plane components as Pods, they are likely\nstatic Pods. You can recognize their mirror Pods in the `kube-system` namespace\nby the `kubernetes.io/config.mirror` annotation."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1221,6 +1431,12 @@
           "text": "### Configuring memory reservation\n\nMemory reservation is controlled via the kubelet configuration field\n`memoryReservationPolicy`:\n\n- `None` (default): the kubelet does not set `memory.min` or `memory.low` for\n  containers and pods. No memory is hard-locked by the kernel.\n- `TieredReservation`: the kubelet sets tiered memory protection based on the\n  Pod's QoS class:\n  - **Guaranteed** pods: `memory.min` is set to memory requests. The kernel\n    will not reclaim this memory under any circumstances.\n  - **Burstable** pods: `memory.low` is set to memory requests. The kernel\n    preferentially retains this memory but may reclaim it under extreme pressure.\n  - **BestEffort** pods: no memory protection is set."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1255,6 +1471,12 @@
           "text": "### Control Plane Components\n\nManage the overall state of the cluster:\n\nkube-apiserver\n:   The core component server that exposes the Kubernetes HTTP API.\n\netcd\n:   Consistent and highly-available key value store for all API server data.\n\nkube-scheduler\n:   Looks for Pods not yet bound to a node, and assigns each Pod to a suitable node.\n\nkube-controller-manager\n:   Runs controllers to implement Kubernetes API behavior.\n\ncloud-controller-manager (optional)\n:   Integrates with underlying cloud provider(s)."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1289,6 +1511,12 @@
           "text": "## Enhanced Pod readiness\n\nYour application can inject extra feedback or signals into the Pod's `.status`;\nthis is known as *enhanced Pod readiness*.\nTo use this, set `readinessGates` in the Pod's `spec` to specify a list of additional\nconditions that the kubelet evaluates for Pod readiness.\nYou then implement, or install, a controller that manages these custom conditions,\nand the kubelet uses that as an extra input to decide if the Pod is ready.\n\nReadiness gates are determined by the current state of `status.condition` fields for the Pod.\nIf Kubernetes cannot find such a condition in the `status.conditions` field of a Pod, the status of the condition is defaulted to \"`False`\".\n\n```\nkind: Pod\n...\nspec:\n  readinessGates:\n    - conditionType: \"www.example.com/feature-1\"\nstatus:\n  conditions:\n    - type: Ready                              # a built-in PodCondition\n      status: \"False\"\n      lastProbeTime: null\n      lastTransitionTime: 2018-01-01T00:00:00Z\n    - type: \"www.example.com/feature-1\"        # an extra PodCondition\n      status: \"False\"\n      lastProbeTime: null\n      lastTransitionTime: 2018-01-01T00:00:00Z\n  containerStatuses:\n    - containerID: docker://abcd...\n      ready: true\n...\n```\n\nThe Pod conditions you add must have names that meet the Kubernetes label key format."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1323,6 +1551,12 @@
           "text": "### PodResizePending and PodResizeInProgress\n\nThe kubelet updates the Pod's status conditions to indicate the state of a resize request:\n\n- `type: PodResizePending`: The kubelet cannot immediately grant the request. The `message` field provides an explanation of why.\n  - `reason: Infeasible`: The requested resize is impossible on the current node (for example, requesting more resources than the node has).\n  - `reason: Deferred`: The requested resize is currently not possible, but might become feasible later (for example if another pod is removed). The kubelet will retry the resize.\n- `type: PodResizeInProgress`: The kubelet has accepted the resize and allocated resources, but the changes are still being applied. This is usually brief but might take longer depending on the resource type and runtime behavior. Any errors during actuation are reported in the `message` field (along with `reason: Error`).\n\nIf the requested resize is *Deferred*, the kubelet will periodically re-attempt the resize, for example when another pod is removed or scaled down.\n\nFor more details on Pod resize, see Resize CPU and Memory Resources assigned to Containers."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1357,6 +1591,12 @@
           "text": "## Motivation\n\nUse a ConfigMap for setting configuration data separately from application code.\n\nFor example, imagine that you are developing an application that you can run on your\nown computer (for development) and in the cloud (to handle real traffic).\nYou write the code to look in an environment variable named `DATABASE_HOST`.\nLocally, you set that variable to `localhost`. In the cloud, you set it to\nrefer to a Kubernetes Service\nthat exposes the database component to your cluster.\nThis lets you fetch a container image running in the cloud and\ndebug the exact same code locally if needed.\n\n#### Note:\n\nA ConfigMap is not designed to hold large chunks of data. The data stored in a\nConfigMap cannot exceed 1 MiB. If you need to store settings that are\nlarger than this limit, you may want to consider mounting a volume or use a\nseparate database or file service."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1391,6 +1631,12 @@
           "text": "## Other Pod conditions\n\nThe following conditions are not part of the normal Pod lifecycle progression.\nThey are set in response to specific operations or events."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1425,6 +1671,12 @@
           "text": "#### Pod-level container restart policy\n\nThe `spec` of a Pod has a `restartPolicy` field with possible values Always, OnFailure,\nand Never. The default value is Always.\n\nThe `restartPolicy` for a Pod applies to app containers\nin the Pod and to regular init containers.\nSidecar containers\nignore the Pod-level `restartPolicy` field: in Kubernetes, a sidecar is defined as an\nentry inside `initContainers` that has its container-level `restartPolicy` set to `Always`.\nFor init containers that exit with an error, the kubelet restarts the init container if\nthe Pod level `restartPolicy` is either `OnFailure` or `Always`:\n\n- `Always`: Automatically restarts the container after any termination.\n- `OnFailure`: Only restarts the container if it exits with an error (non-zero exit status).\n- `Never`: Does not automatically restart the terminated container."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1459,6 +1711,12 @@
           "text": "### Web Application With A Database\n\nConsider a slightly more complicated application: a web application (WordPress)\nusing a database (MySQL), installed using Helm. The following snippets illustrate\nthe start of objects used to deploy this application.\n\nThe start to the following `Deployment` is used for WordPress:\n\n```\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  labels:\n    app.kubernetes.io/name: wordpress\n    app.kubernetes.io/instance: wordpress-abcxyz\n    app.kubernetes.io/version: \"4.9.4\"\n    app.kubernetes.io/managed-by: Helm\n    app.kubernetes.io/component: server\n    app.kubernetes.io/part-of: wordpress\n...\n```\n\nThe `Service` is used to expose WordPress:\n\n```\napiVersion: v1\nkind: Service\nmetadata:\n  labels:\n    app.kubernetes.io/name: wordpress\n    app.kubernetes.io/instance: wordpress-abcxyz\n    app.kubernetes.io/version: \"4.9.4\"\n    app.kubernetes.io/managed-by: Helm\n    app.kubernetes.io/component: server\n    app.kubernetes.io/part-of: wordpress\n...\n```\n\nMySQL is exposed as a `StatefulSet` with metadata for both it and the larger application it belongs to:\n\n```\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  labels:\n    app.kubernetes.io/name: mysql\n    app.kubernetes.io/instance: mysql-abcxyz\n    app.kubernetes.io/version: \"5.7.21\"\n    app.kubernetes.io/managed-by: Helm\n    app.kubernetes.io/component: database\n    app.kubernetes.io/part-of: wordpress\n...\n```\n\nThe `Service` is used to expose MySQL as part of WordPress:\n\n```\napiVersion: v1\nkind: Service\nmetadata:\n  labels:\n    app.kubernetes.io/name: mysql\n    app.kubernetes.io/instance: mysql-abcxyz\n    app.kubernetes.io/version: \"5.7.21\"\n    app.kubernetes.io/managed-by: Helm\n    app.kubernetes.io/component: database\n    app.kubernetes.io/part-of: wordpress\n...\n```\n\nWith the MySQL `StatefulSet` and `Service` you'll notice information about both MySQL and WordPress, the broader application, are included."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1493,6 +1751,12 @@
           "text": "## Configuration fields\n\nProbes\nhave a number of fields that you can use to more precisely control the behavior of startup,\nliveness and readiness checks. For example:\n\n```\napiVersion: v1\nkind: Pod\nmetadata:\n  name: probe-example\nspec:\n  containers:\n  - name: app\n    image: registry.k8s.io/e2e-test-images/agnhost:2.40\n    ports:\n    - containerPort: 8080\n    startupProbe:\n      httpGet:\n        path: /healthz\n        port: 8080\n      failureThreshold: 30\n      periodSeconds: 10\n    livenessProbe:\n      httpGet:\n        path: /healthz\n        port: 8080\n      initialDelaySeconds: 10\n      periodSeconds: 5\n      timeoutSeconds: 3\n      failureThreshold: 3\n    readinessProbe:\n      httpGet:\n        path: /ready\n        port: 8080\n      periodSeconds: 5\n```\n\n`initialDelaySeconds`\n:   Number of seconds after the container has started before startup, liveness or readiness probes are initiated. If a startup probe is defined, liveness and readiness probe delays do not begin until the startup probe has succeeded. In some older Kubernetes versions, the initialDelaySeconds might be ignored if periodSeconds was set to a value higher than initialDelaySeconds. However, in current versions, initialDelaySeconds is always honored and the probe will not start until after this initial delay. Defaults to 0 seconds. Minimum value is 0.\n\n`periodSeconds`\n:   How often (in seconds) to perform the probe. Default to 10 seconds. The minimum value is 1. While a container is not Ready, the readiness probe may be executed at times other than the configured `periodSeconds` interval. This is to make the Pod ready faster.\n\n`timeoutSeconds`\n:   Number of seconds after which the probe times out. Defaults to 1 second. Minimum value is 1.\n\n`successThreshold`\n:   Minimum consecutive successes for the probe to be considered successful after having failed. Defaults to 1. Must be 1 for liveness and startup Probes. Minimum value is 1.\n\n`failureThreshold`\n:   After a probe fails `failureThreshold` times in a row, Kubernetes considers that the overall check has failed: the container is *not* ready/healthy/live. Defaults to 3. Minimum value is 1. For the case of a startup or liveness probe, if at least `failureThreshold` probes have failed, Kubernetes treats the container as unhealthy and triggers a restart for that specific container. The kubelet honors the setting of `terminationGracePeriodSeconds` for that container. For a failed readiness probe, the kubelet continues running the container that failed checks, and also continues to run more probes; because the check failed, the kubelet sets the `Ready` condition on the Pod to `false`.\n\n`terminationGracePeriodSeconds`\n:   configure a grace period for the kubelet to wait between triggering a shut down of the failed container, and then forcing the container runtime to stop that container. The default is to inherit the Pod-level value for `terminationGracePeriodSeconds` (30 seconds if not specified), and the minimum value is 1. See probe-level `terminationGracePeriodSeconds` for more detail.\n\n#### Caution:\n\nIncorrect implementation of readiness probes may result in an ever growing\nnumber of processes in the container, and resource starvation if this is left\nunchecked."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1527,6 +1791,12 @@
           "text": "## Pod resources example\n\nFEATURE STATE:\n`Kubernetes v1.34 [beta]`(enabled by default)\n\nThis feature can be enabled by setting the `PodLevelResources`\nfeature gate.\nThe following Pod has an explicit request of 1 CPU and 100 MiB of memory, and an\nexplicit limit of 1 CPU and 200 MiB of memory. The `pod-resources-demo-ctr-1`\ncontainer has explicit requests and limits set. However, the\n`pod-resources-demo-ctr-2` container will simply share the resources available\nwithin the Pod resource boundaries, as it does not have explicit requests and limits\nset.\n\n```\napiVersion: v1\nkind: Pod\nmetadata:\n  name: pod-resources-demo\n  namespace: pod-resources-example\nspec:\n  resources:\n    limits:\n      cpu: \"1\"\n      memory: \"200Mi\"\n    requests:\n      cpu: \"1\"\n      memory: \"100Mi\"\n  containers:\n  - name: pod-resources-demo-ctr-1\n    image: nginx\n    resources:\n      limits:\n        cpu: \"0.5\"\n        memory: \"100Mi\"\n      requests:\n        cpu: \"0.5\"\n        memory: \"50Mi\"\n  - name: pod-resources-demo-ctr-2\n    image: fedora\n    command:\n    - sleep\n    - inf\n```"
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1561,6 +1831,12 @@
           "text": "## Pod conditions\n\nA Pod has a PodStatus, which has an array of\nPodConditions\nthrough which the Pod has or has not passed. The kubelet manages the following\nPodConditions:\n\n- `PodScheduled`: the Pod has been scheduled to a node.\n- `PodReadyToStartContainers`: (beta feature; enabled by default) the\n  Pod sandbox has been successfully created, networking configured, storage volumes mounted,\n  and any dynamic resources (if requested) allocated.\n- `ContainersReady`: all containers in the Pod are ready.\n- `Initialized`: all init containers\n  have completed successfully.\n- `Ready`: the Pod is able to serve requests and should be added to the load\n  balancing pools of all matching Services.\n- `DisruptionTarget`: the pod is about to be terminated due to a disruption (such as preemption, eviction or garbage-collection).\n- `PodResizePending`: a pod resize was requested but cannot be applied. See Pod resize status.\n- `PodResizeInProgress`: the pod is in the process of resizing. See\n  Pod resize status.\n\n| Field name | Description |\n| --- | --- |\n| `type` | Name of this Pod condition. |\n| `status` | Indicates whether that condition is applicable, with possible values \"`True`\", \"`False`\", or \"`Unknown`\". |\n| `lastProbeTime` | Timestamp of when the Pod condition was last probed. |\n| `lastTransitionTime` | Timestamp for when the Pod last transitioned from one status to another. |\n| `reason` | Machine-readable, UpperCamelCase text indicating the reason for the condition's last transition. |\n| `message` | Human-readable message indicating details about the last status transition. |"
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1595,6 +1871,12 @@
           "text": "#### In-place resize\n\nFEATURE STATE:\n`Kubernetes v1.35 [stable]`(enabled by default)\n\nYou can modify the CPU and memory `requests` and `limits` of containers\nin a running Pod without recreating it. This is called *in-place Pod vertical scaling*\nor *in-place Pod resize*. To perform an in-place resize, update the container's resource\nspecifications using the Pod's `/resize` subresource. You can control whether a container\nrestart is required by setting the `resizePolicy` field in the container specification.\n\n#### Note:\n\nIn-place resize currently applies to container-level resources. For resizing Pod-level\nresources, see Resize Pod CPU and Memory Resources."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1629,6 +1911,12 @@
           "text": "## Set up a node to support user namespaces\n\nBy default, the kubelet assigns pods UIDs/GIDs above the range 0-65535, based on\nthe assumption that the host's files and processes use UIDs/GIDs within this\nrange, which is standard for most Linux distributions. This approach prevents\nany overlap between the UIDs/GIDs of the host and those of the pods.\n\nAvoiding the overlap is important to mitigate the impact of vulnerabilities such\nas CVE-2021-25741, where a pod can potentially read arbitrary\nfiles in the host. If the UIDs/GIDs of the pod and the host don't overlap, it is\nlimited what a pod would be able to do: the pod UID/GID won't match the host's\nfile owner/group.\n\nThe kubelet can use a custom range for user IDs and group IDs for pods. To\nconfigure a custom range, the node needs to have:\n\n- A user `kubelet` in the system (you cannot use any other username here)\n- The binary `getsubids` installed (part of shadow-utils) and\n  in the `PATH` for the kubelet binary.\n- A configuration of subordinate UIDs/GIDs for the `kubelet` user (see\n  `man 5 subuid` and\n  `man 5 subgid`).\n\nThis setting only gathers the UID/GID range configuration and does not change\nthe user executing the `kubelet`.\n\nYou must follow some constraints for the subordinate ID range that you assign\nto the `kubelet` user:\n\n- The subordinate user ID, that starts the UID range for Pods, **must** be a\n  multiple of 65536 and must also be greater than or equal to 65536. In other\n  words, you cannot use any ID from the range 0-65535 for Pods; the kubelet\n  imposes this restriction to make it difficult to create an accidentally insecure\n  configuration.\n- The subordinate ID count must be a multiple of 65536\n- The subordinate ID count must be at least `65536 x <maxPods>` where `<maxPods>`\n  is the maximum number of pods that can run on the node.\n- You must assign the same range for both user IDs and for group IDs, It doesn't\n  matter if other users have user ID ranges that don't align with the group ID\n  ranges.\n- None of the assigned ranges should overlap with any other assignment.\n- The subordinate configuration must be only one line. In other words, you can't\n  have multiple ranges.\n\nFor example, you could define `/etc/subuid` and `/etc/subgid` to both have\nthese entries for the `kubelet` user:\n\n```\n# The format is\n#   name:firstID:count of IDs\n# where\n# - firstID is 65536 (the minimum value possible)\n# - count of IDs is 110 * 65536\n#   (110 is the default limit for number of pods on the node)\n\nkubelet:65536:7208960\n```"
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1663,6 +1951,12 @@
           "text": "### Jobs with sidecar containers\n\nIf you define a Job that uses sidecar using Kubernetes-style init containers,\nthe sidecar container in each Pod does not prevent the Job from completing after the\nmain container has finished.\n\nHere's an example of a Job with two containers, one of which is a sidecar:\n\n```\napiVersion: batch/v1\nkind: Job\nmetadata:\n  name: myjob\nspec:\n  template:\n    spec:\n      containers:\n        - name: myjob\n          image: alpine:latest\n          command: ['sh', '-c', 'echo \"logging\" > /opt/logs.txt']\n          volumeMounts:\n            - name: data\n              mountPath: /opt\n      initContainers:\n        - name: logshipper\n          image: alpine:latest\n          # Setting restartPolicy: Always makes this a sidecar container.\n          restartPolicy: Always\n          command: ['sh', '-c', 'tail -F /opt/logs.txt']\n          volumeMounts:\n            - name: data\n              mountPath: /opt\n      restartPolicy: Never\n      volumes:\n        - name: data\n          emptyDir: {}\n```"
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1697,6 +1991,12 @@
           "text": "#### Resources that support set-based requirements\n\nNewer resources, such as `Job`,\n`Deployment`,\n`ReplicaSet`, and\n`DaemonSet`,\nsupport *set-based* requirements as well.\n\n```\nselector:\n  matchLabels:\n    component: redis\n  matchExpressions:\n    - { key: tier, operator: In, values: [cache] }\n    - { key: environment, operator: NotIn, values: [dev] }\n```\n\n`matchLabels` is a map of `{key,value}` pairs. A single `{key,value}` in the\n`matchLabels` map is equivalent to an element of `matchExpressions`, whose `key`\nfield is \"key\", the `operator` is \"In\", and the `values` array contains only \"value\".\n`matchExpressions` is a list of pod selector requirements. Valid operators include\nIn, NotIn, Exists, and DoesNotExist. The values set must be non-empty in the case of\nIn and NotIn. All of the requirements, from both `matchLabels` and `matchExpressions`\nare ANDed together -- they must all be satisfied in order to match."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1731,6 +2031,12 @@
           "text": "#### Garbage collection for unused container images\n\nYou can specify the maximum time a local image can be unused for,\nregardless of disk usage. This is a kubelet setting that you configure for each node.\n\nTo configure the setting, you need to set a value for the `imageMaximumGCAge`\nfield in the kubelet configuration file.\n\nThe value is specified as a Kubernetes duration.\nSee duration in the glossary\nfor more details.\n\nFor example, you can set the configuration field to `12h45m`,\nwhich means 12 hours and 45 minutes.\n\n#### Note:\n\nThis feature does not track image usage across kubelet restarts. If the kubelet\nis restarted, the tracked image age is reset, causing the kubelet to wait the full\n`imageMaximumGCAge` duration before qualifying images for garbage collection\nbased on image age."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1765,6 +2071,12 @@
           "text": "# Labels and Selectors\n\n*Labels* are key/value pairs that are attached to\nobjects such as Pods.\nLabels are intended to be used to specify identifying attributes of objects\nthat are meaningful and relevant to users, but do not directly imply semantics\nto the core system. Labels can be used to organize and to select subsets of\nobjects. Labels can be attached to objects at creation time and subsequently\nadded and modified at any time. Each object can have a set of key/value labels\ndefined. Each Key must be unique for a given object.\n\n```\n\"metadata\": {\n  \"labels\": {\n    \"key1\" : \"value1\",\n    \"key2\" : \"value2\"\n  }\n}\n```\n\nLabels allow for efficient queries and watches and are ideal for use in UIs\nand CLIs. Non-identifying information should be recorded using\nannotations."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1799,6 +2111,12 @@
           "text": "### Background cascading deletion\n\nIn background cascading deletion, the Kubernetes API server deletes the owner\nobject immediately and the garbage collector controller (custom or default)\ncleans up the dependent objects in the background.\nIf a finalizer exists, it ensures that objects are not deleted until all necessary clean-up tasks are completed.\nBy default, Kubernetes uses background cascading deletion unless\nyou manually use foreground deletion or choose to orphan the dependent objects.\n\nSee Use background cascading deletion\nto learn more."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1833,6 +2151,12 @@
           "text": "### Workload resources for managing pods\n\nUsually you don't need to create Pods directly, even singleton Pods. Instead, create them using workload resources such as Deployment or Job.\nIf your Pods need to track state, consider the\nStatefulSet resource.\n\nEach Pod is meant to run a single instance of a given application. If you want to\nscale your application horizontally (to provide more overall resources by running\nmore instances), you should use multiple Pods, one for each instance. In\nKubernetes, this is typically referred to as *replication*.\nReplicated Pods are usually created and managed as a group by a workload resource\nand its controller.\n\nSee Pods and controllers for more information on how\nKubernetes uses workload resources, and their controllers, to implement application\nscaling and auto-healing.\n\nPods natively provide two kinds of shared resources for their constituent containers:\nnetworking and storage."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1867,6 +2191,12 @@
           "text": "### Pod readiness to start containers\n\nFEATURE STATE:\n`Kubernetes v1.29 [beta]`\n\n#### Note:\n\nDuring its early development, this condition was named `PodHasNetwork`.\n\nAfter a Pod gets scheduled on a node, it needs to be admitted by the kubelet and\nto have any required storage volumes mounted. Once these phases are complete,\nthe kubelet works with\na container runtime (using Container Runtime Interface (CRI)) to set up a\nruntime sandbox and configure networking for the Pod. If the Pod uses\nDynamic Resource Allocation,\nthose resources are also allocated during this phase.\nIf the `PodReadyToStartContainersCondition`\nfeature gate is enabled\n(it is enabled by default for Kubernetes 1.36), the\n`PodReadyToStartContainers` condition will be added to the `status.conditions` field of a Pod.\n\nThe `PodReadyToStartContainers` condition is set to `False` by the kubelet when it detects a\nPod does not have a runtime sandbox with networking configured. This occurs in\nthe following scenarios:\n\n- Early in the lifecycle of the Pod, when the kubelet has not yet begun to set up a sandbox for\n  the Pod using the container runtime.\n- Later in the lifecycle of the Pod, when the Pod sandbox has been destroyed due to either:\n  - the node rebooting, without the Pod getting evicted\n  - for container runtimes that use virtual machines for isolation, the Pod\n    sandbox virtual machine rebooting, which then requires creating a new sandbox and\n    fresh container network configuration.\n\nAfter sandbox creation, network configuration, volume mounting, and (if requested) dynamic resource\nallocation are complete, the kubelet sets the `PodReadyToStartContainers` condition to `True`.\nImage pulling and container creation occur after this point.\n\nFor a Pod with init containers, the kubelet sets the `Initialized` condition to\n`True` after the init containers have successfully completed (which happens\nafter successful sandbox creation and network configuration by the runtime\nplugin). For a Pod without init containers, the kubelet sets the `Initialized`\ncondition to `True` before sandbox creation and network configuration starts."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1901,6 +2231,12 @@
           "text": "### Using a Secret\n\nSecrets can be mounted as data volumes or exposed as\nenvironment variables\nto be used by a container in a Pod. Secrets can also be used by other parts of the\nsystem, without being directly exposed to the Pod. For example, Secrets can hold\ncredentials that other parts of the system should use to interact with external\nsystems on your behalf.\n\nSecret volume sources are validated to ensure that the specified object\nreference actually points to an object of type Secret. Therefore, a Secret\nneeds to be created before any Pods that depend on it.\n\nIf the Secret cannot be fetched (perhaps because it does not exist, or\ndue to a temporary lack of connection to the API server) the kubelet\nperiodically retries running that Pod. The kubelet also reports an Event\nfor that Pod, including details of the problem fetching the Secret."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1935,6 +2271,12 @@
           "text": "## Clean up Policy\n\nYou can set `.spec.revisionHistoryLimit` field in a Deployment to specify how many old ReplicaSets for\nthis Deployment you want to retain. The rest will be garbage-collected in the background. By default,\nit is 10.\n\n#### Note:\n\nExplicitly setting this field to 0, will result in cleaning up all the history of your Deployment\nthus that Deployment will not be able to roll back.\n\nThe cleanup only starts **after** a Deployment reaches a\ncomplete state.\nIf you set `.spec.revisionHistoryLimit` to 0, any rollout nonetheless triggers creation of a new\nReplicaSet before Kubernetes removes the old one.\n\nEven with a non-zero revision history limit, you can have more ReplicaSets than the limit\nyou configure. For example, if pods are crash looping, and there are multiple rolling updates\nevents triggered over time, you might end up with more ReplicaSets than the\n`.spec.revisionHistoryLimit` because the Deployment never reaches a complete state."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   },
   {
@@ -1969,6 +2311,12 @@
           "text": "### API changes\n\nAny system that is successful needs to grow and change as new use cases emerge or existing ones change.\nTherefore, Kubernetes has designed the Kubernetes API to continuously change and grow.\nThe Kubernetes project aims to *not* break compatibility with existing clients, and to maintain that\ncompatibility for a length of time so that other projects have an opportunity to adapt.\n\nIn general, new API resources and new resource fields can be added often and frequently.\nElimination of resources or fields requires following the\nAPI deprecation policy.\n\nKubernetes makes a strong commitment to maintain compatibility for official Kubernetes APIs\nonce they reach general availability (GA), typically at API version `v1`. Additionally,\nKubernetes maintains compatibility with data persisted via *beta* API versions of official Kubernetes APIs,\nand ensures that data can be converted and accessed via GA API versions when the feature goes stable.\n\nIf you adopt a beta API version, you will need to transition to a subsequent beta or stable API version\nonce the API graduates. The best time to do this is while the beta API is in its deprecation period,\nsince objects are simultaneously accessible via both API versions. Once the beta API completes its\ndeprecation period and is no longer served, the replacement API version must be used.\n\n#### Note:\n\nAlthough Kubernetes also aims to maintain compatibility for *alpha* APIs versions, in some\ncircumstances this is not possible. If you use any alpha API versions, check the release notes\nfor Kubernetes when upgrading your cluster, in case the API did change in incompatible\nways that require deleting all existing alpha objects prior to upgrade.\n\nRefer to API versions reference\nfor more details on the API version level definitions."
         }
       ]
+    },
+    "manual_evaluation": {
+      "correctness": null,
+      "groundedness": null,
+      "answer_relevance": null,
+      "notes": ""
     }
   }
 ]

@@ -227,6 +227,12 @@ def generate_baseline_results(
                     "answer": rag_answer,
                     "sources": sources,
                 },
+                "manual_evaluation": {
+                    "correctness": None,
+                    "groundedness": None,
+                    "answer_relevance": None,
+                    "notes": "",
+                },
             }
 
             results.append(
