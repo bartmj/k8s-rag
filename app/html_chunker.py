@@ -256,37 +256,6 @@ def build_chunks_from_page(
     return chunks
 
 
-def print_chunks(
-    chunks: list[dict],
-) -> None:
-    """Print generated chunks for inspection."""
-    for index, chunk in enumerate(
-        chunks,
-        start=1,
-    ):
-        print(
-            "\n" + "=" * 80
-        )
-        print(f"Chunk {index}")
-        print(
-            "Source file: "
-            f"{chunk['source_file']}"
-        )
-        print(
-            "Title path: "
-            f"{chunk['title_path']}"
-        )
-        print(
-            f"URL: {chunk['url']}"
-        )
-        print(
-            "Words: "
-            f"{chunk['word_count']}"
-        )
-        print("-" * 80)
-        print(chunk["text"])
-
-
 if __name__ == "__main__":
     page_url = (
         "http://localhost:1313/docs/tasks/"
@@ -303,6 +272,4 @@ if __name__ == "__main__":
         url=page_url,
         source_file=source_file,
     )
-
-    print_chunks(chunks)
 

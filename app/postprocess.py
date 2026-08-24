@@ -38,57 +38,6 @@ REFERENCE_ONLY_PHRASES = (
 SECTION_WRAPPER_MAX_BODY_WORDS = 30
 
 
-# def discard_section_wrapper_chunks(
-#     chunks: list[dict],
-# ) -> list[dict]:
-#     """Discard short parent chunks that only introduce child sections."""
-#     filtered_chunks: list[dict] = []
-
-#     for index, chunk in enumerate(chunks):
-#         next_chunk = (
-#             chunks[index + 1]
-#             if index + 1 < len(chunks)
-#             else None
-#         )
-
-#         if is_section_wrapper(chunk, next_chunk):
-#             continue
-
-#         filtered_chunks.append(chunk)
-
-#     return filtered_chunks
-
-
-# def is_section_wrapper(
-#     chunk: dict,
-#     next_chunk: dict | None,
-# ) -> bool:
-#     """Return whether a chunk only introduces its child sections."""
-#     if next_chunk is None:
-#         return False
-
-#     if not belong_to_same_page(chunk, next_chunk):
-#         return False
-
-#     if next_chunk["heading_level"] <= chunk["heading_level"]:
-#         return False
-
-#     current_path = chunk["title_path"].strip()
-#     next_path = next_chunk["title_path"].strip()
-
-#     if not next_path.startswith(f"{current_path} >"):
-#         return False
-
-#     body = get_chunk_body(chunk).strip()
-
-#     if not body:
-#         return False  # heading-only obsługujesz osobno
-
-#     body_word_count = len(body.split())
-
-#     return body_word_count <= SECTION_WRAPPER_MAX_BODY_WORDS
-
-
 def discard_heading_only_chunks(
     chunks: list[dict],
 ) -> list[dict]:
@@ -281,6 +230,5 @@ def postprocess_chunks(
     chunks = merge_transition_chunks(chunks)
     chunks = discard_heading_only_chunks(chunks)
     chunks = discard_uninformative_chunks(chunks)
-    # chunks = discard_section_wrapper_chunks(chunks)
 
     return chunks
