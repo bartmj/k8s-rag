@@ -16,7 +16,7 @@ INPUT_PATH = Path(
 )
 
 OUTPUT_PATH = Path(
-    "eval/results/results_baseline.json"
+    "eval/results/rag/results_baseline.json"
 )
 
 API_URL = "http://localhost:8000/ask"
