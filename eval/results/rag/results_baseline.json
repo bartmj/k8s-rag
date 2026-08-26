@@ -273,9 +273,9 @@
       ]
     },
     "manual_evaluation": {
-      "correctness": null,
-      "groundedness": null,
-      "answer_relevance": null,
+      "correctness": 1,
+      "groundedness": 2,
+      "answer_relevance": 2,
       "notes": ""
     }
   },
@@ -313,9 +313,9 @@
       ]
     },
     "manual_evaluation": {
-      "correctness": null,
-      "groundedness": null,
-      "answer_relevance": null,
+      "correctness": 2,
+      "groundedness": 2,
+      "answer_relevance": 2,
       "notes": ""
     }
   },
@@ -353,9 +353,9 @@
       ]
     },
     "manual_evaluation": {
-      "correctness": null,
-      "groundedness": null,
-      "answer_relevance": null,
+      "correctness": 2,
+      "groundedness": 2,
+      "answer_relevance": 2,
       "notes": ""
     }
   },
@@ -393,9 +393,9 @@
       ]
     },
     "manual_evaluation": {
-      "correctness": null,
-      "groundedness": null,
-      "answer_relevance": null,
+      "correctness": 2,
+      "groundedness": 2,
+      "answer_relevance": 2,
       "notes": ""
     }
   },
@@ -433,9 +433,9 @@
       ]
     },
     "manual_evaluation": {
-      "correctness": null,
-      "groundedness": null,
-      "answer_relevance": null,
+      "correctness": 2,
+      "groundedness": 2,
+      "answer_relevance": 2,
       "notes": ""
     }
   },
@@ -473,9 +473,9 @@
       ]
     },
     "manual_evaluation": {
-      "correctness": null,
-      "groundedness": null,
-      "answer_relevance": null,
+      "correctness": 2,
+      "groundedness": 2,
+      "answer_relevance": 2,
       "notes": ""
     }
   },
@@ -513,9 +513,9 @@
       ]
     },
     "manual_evaluation": {
-      "correctness": null,
-      "groundedness": null,
-      "answer_relevance": null,
+      "correctness": 2,
+      "groundedness": 2,
+      "answer_relevance": 2,
       "notes": ""
     }
   },
@@ -553,9 +553,9 @@
       ]
     },
     "manual_evaluation": {
-      "correctness": null,
-      "groundedness": null,
-      "answer_relevance": null,
+      "correctness": 2,
+      "groundedness": 2,
+      "answer_relevance": 2,
       "notes": ""
     }
   },
@@ -593,9 +593,9 @@
       ]
     },
     "manual_evaluation": {
-      "correctness": null,
-      "groundedness": null,
-      "answer_relevance": null,
+      "correctness": 1,
+      "groundedness": 1,
+      "answer_relevance": 2,
       "notes": ""
     }
   },

@@ -33,9 +33,16 @@ class QAService:
                 {
                     "role": "system",
                     "content": (
-                        "Answer the question using only the provided context. "
-                        "If the context does not contain the answer, say: "
-                        '"I don\'t know based on the provided context."'
+                        "Answer the question using only the provided context.\n\n"
+                        "Rules:\n"
+                        "- Use only information explicitly supported by the context.\n"
+                        "- Do not add assumptions, interpretations, background knowledge, "
+                        "or inferred details that are not stated in the context.\n"
+                        "- If the context contains multiple possible cases or behaviors, "
+                        "preserve those distinctions and do not generalize one case to all cases.\n"
+                        "- Answer directly and concisely.\n"
+                        "- If the context does not contain enough information to answer the question, "
+                        'say exactly: "I don\'t know based on the provided context."'
                     ),
                 },
                 {
@@ -46,6 +53,7 @@ class QAService:
                     ),
                 },
             ],
+            temperature=0,
         )
 
         return {
